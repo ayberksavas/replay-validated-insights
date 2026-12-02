@@ -38,6 +38,7 @@ def add_replay_args(p, demo=False):
                         "auto = live if Anthropic credentials are found")
     p.add_argument("--model", default=None, help="Claude model for claude_insight (default claude-opus-5-5)")
     p.add_argument("--token-budget", type=int, default=300_000, help="stop calling Claude after this many tokens")
+    p.add_argument("--max-cost", type=float, default=None, metavar="USD", help="stop calling Claude once this many dollars are spent")
     p.add_argument("--memory", default=None, metavar="NOTEBOOK",
                    help="claude_insight: read/write dated insight notes in this per-repo JSONL notebook and put the "
                         "relevant ones in its prompts (a notebook with notes newer than the first T is refused)")
@@ -60,7 +61,7 @@ def make_llm(a, d, names):
         return None
     from .llm import LLMGateway, DEFAULT_MODEL
     return LLMGateway(model=a.model or DEFAULT_MODEL, cache_path=os.path.join(d, "llm_cache.jsonl"),
-                      budget_tokens=a.token_budget, mode=a.llm)
+                      budget_tokens=a.token_budget, mode=a.llm, max_cost_usd=a.max_cost)
 
 
 def main():

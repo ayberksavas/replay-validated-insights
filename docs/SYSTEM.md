@@ -141,6 +141,26 @@ previous one: about 370 commits, 280 re-parsed modules and 220 rewritten pages f
 in the sandbox on django: Watcher 153 s (mostly the host's `git show` per diff), architecture 28 s, Writer
 66 s, detectors 0.1 s.
 
+### Live Claude: how many bugs does it find? (2026-12-02)
+python-on-whales, 2021-01 to 2025-01, every 30 days (47 steps), `tm coverage` with `--llm live` and a hard
+dollar cap (`--max-cost`). Script and outputs: `runs/live/`. Total spent: **$1.66**.
+
+| run | cost | bugs flagged (of 24 reachable) | Out1 precision | Out1 recall | Out1 F1 | median lead | Out2 F1 |
+|---|---|---|---|---|---|---|---|
+| random | - | 1 | 0.07 | 0.03 | 0.04 | | 0.44 |
+| kb_heuristic | - | **12** | 0.51 | 0.54 | **0.49** | | **0.62** |
+| Claude Sonnet 5.5 | $0.39 | 9 | 0.26 | 0.41 | 0.30 | 17 d | 0.61 |
+| Sonnet 5.5 + notes from its own mistakes (`model_miss`, `model_false_alarm`) | $0.52 | 10 | 0.38 | 0.41 | 0.36 | 22 d | 0.59 |
+| Claude Opus 5.5 | $0.75 | 11 | 0.38 | 0.51 | 0.40 | 28 d | 0.61 |
+
+By type, every model misses the 3 build/CI bugs and the performance bug: the prefilter sends Claude only the
+top half of the heuristic ranking and CI-only commits rank low. Opus is the only one that beats the heuristic
+on a type (crash/exception: 2 of 3 vs 1 of 3). The notes made Sonnet's flags more precise (0.26 -> 0.38, 27
+`model_miss` and 86 `model_false_alarm` notes written, 435 note uses) at +35% tokens, without finding more
+bugs. With 24 bugs in total, a difference of one or two bugs is within noise. None of the Claude runs beats
+the KB heuristic on Output 1; reviewing with Claude is still worth it for the explanation per flag and for
+Output 8 (next change), where it was far ahead in earlier runs.
+
 ## Limits
 - Architecture is parsed for Python (ast) and JS/TS (relative imports); other languages get change records,
   findings from history and the wiki, but no import graph.

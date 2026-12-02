@@ -1,0 +1,37 @@
+bugs in candidate windows: 24
+
+recall by bug type (flagged in the top share at T):
+  type                  bugs      claude_insight        kb_heuristic              random
+  logic (other)           12           7 (0.583)            9 (0.75)           1 (0.083)
+  docs/typo                5             1 (0.2)             2 (0.4)             0 (0.0)
+  crash/exception          3           1 (0.333)           1 (0.333)             0 (0.0)
+  build/packaging          3             0 (0.0)             0 (0.0)             0 (0.0)
+  performance              1             0 (0.0)             0 (0.0)             0 (0.0)
+
+what a commit-level warning at T can reach:
+  fixes in the windows: 383, untraceable (no blamed line): 86
+  bug-introducing commits: 499: reachable 24, older than the lookback 393, introduced after T 82, not in store 0 (share reachable 0.048)
+  fixes of out-of-reach bugs that touched a file an open systemic finding pointed at: 98 of 159
+
+review budget vs recall (tokens/commit 258):
+   share  commits   ~tokens      claude_insight        kb_heuristic              random
+    0.05       53     13674                0.25               0.417               0.042
+     0.1       72     18576               0.292               0.458               0.042
+     0.2      118     30444               0.417                 0.5               0.125
+     0.3      172     44376               0.625               0.583               0.292
+     0.5      258     66564                0.75                0.75               0.417
+    0.75      390    100620               0.833               0.958               0.833
+     1.0      498    128484                 1.0                 1.0                 1.0
+
+missed by every predictor (examples):
+  [docs/typo] d7db4e3c15 Added the license to the main readme.  <- fixed by: fix spelling (#153)  ranks {'claude_insight': 48, 'kb_heuristic': 48, 'random': 48}/65
+  [logic (other)] 62fc6e8be1 Added more attributes on the volumes. (#38)  <- fixed by: Fix two bugs. The anonymous volume wasn't remove and parsing  ranks {'claude_insight': 28, 'kb_heuristic': 28, 'random': 18}/65
+  [crash/exception] 20291d0dd3 Added tasks objects and task.inspect. (#88)  <- fixed by: Fix parsing error for services and tasks (#132)  ranks {'claude_insight': 12, 'kb_heuristic': 12, 'random': 44}/47
+  [performance] a893d3664b ✨ Add docker.compose.restart() (#268)  <- fixed by: Fixed compose.restart by adding services and made timeout pa  ranks {'claude_insight': 5, 'kb_heuristic': 6, 'random': 5}/17
+  [crash/exception] d34b2ff64f :bug: Fix parsing of a podman container (#336)  <- fixed by: Fix NetworkBindings parsing error (#362)  ranks {'claude_insight': 6, 'kb_heuristic': 4, 'random': 3}/6
+  [build/packaging] bc9a3cb399 fix: Constrain the minimum bound of pydantic. (#389)  <- fixed by: :bug: Prevent the user from installing pydantic v2 (#430)  ranks {'claude_insight': 4, 'kb_heuristic': 4, 'random': 2}/4
+  [build/packaging] bf907b7189 :wrench: Rework the CI, fix connection reset by peer (#414)  <- fixed by: :bug: Fixing the ci (#445)  ranks {'claude_insight': 13, 'kb_heuristic': 10, 'random': 8}/14
+  [build/packaging] 751e284f99 :zap: CI - Run some tests in parralel (#417)  <- fixed by: :bug: Fixing the ci (#445)  ranks {'claude_insight': 7, 'kb_heuristic': 6, 'random': 6}/14
+  [docs/typo] 5ad0153112 :writing_hand: Made the arguments part prettier in docs (#610)  <- fixed by: Fix "Render docs" CI job (#628)  ranks {'claude_insight': 6, 'kb_heuristic': 7, 'random': 3}/11
+  [docs/typo] db2bd7ce9c Add test for rendering of docs (#611)  <- fixed by: Fix "Render docs" CI job (#628)  ranks {'claude_insight': 7, 'kb_heuristic': 6, 'random': 10}/11
+  [logic (other)] 5fe0ea5e37 Bump version to 0.74.0 (#652)  <- fixed by: Fixed secrets and added tests (#673)  ranks {'claude_insight': 4, 'kb_heuristic': 3, 'random': 3}/4
