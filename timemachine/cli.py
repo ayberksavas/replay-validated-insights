@@ -84,6 +84,11 @@ def main():
     nc.add_argument("--top-k", type=int, default=10)
     nc.add_argument("--quiet", action="store_true")
     nc.add_argument("--html", help="report path (default data/<slug>/nextchange_report.html)")
+    cv = sub.add_parser("coverage", help="which bugs are caught / missed by type, which are out of reach, and recall per "
+                                         "review budget (tokens)")
+    add_replay_args(cv)
+    cv.add_argument("--watch", default=None, metavar="WATCH_JSON",
+                    help="a `tm watch` result for the same repo: also check old bugs against the systemic findings")
     w = sub.add_parser("watch", help="run the monitoring system (Watcher, architecture, systemic findings, Writer wiki) "
                                      "through history in the sandbox and score its findings")
     w.add_argument("slug"); w.add_argument("--workdir", default="data")
@@ -151,7 +156,18 @@ def main():
         return
     llm = make_llm(a, d, names)
     mem = {"memory_paths": {"claude_insight": a.memory}, "options": {"claude_insight": {"memory": a.memory_mode}}} if a.memory else {}
-    if a.cmd == "replay":
+    if a.cmd == "coverage":
+        from .coverage import bug_coverage, render
+        res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,
+                                 redact=redact, llm=llm, runtime=a.sandbox, image=a.docker_image, **mem)
+        watch_steps = None
+        if a.watch:
+            with open(a.watch, encoding="utf-8") as f:
+                watch_steps = json.load(f)["steps"]
+        cov = bug_coverage(db, repo, res, window_days=a.window_days, lookback_days=a.lookback_days, watch_steps=watch_steps)
+        print(render(cov))
+        res = {"coverage": cov, "results": res["results"], "run": res["run"]}
+    elif a.cmd == "replay":
         res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,
                                  redact=redact, llm=llm, runtime=a.sandbox, image=a.docker_image, **mem)
         print(json.dumps(res["results"], indent=2)); print(json.dumps(res["run"], indent=2))

@@ -146,9 +146,10 @@ def replay_incremental(db_path, repo, predictors, replay_times, window_days=180,
                 n_top = max(1, int(len(cands) * top_frac))
                 buggy = {s: t for s, t in oracle.buggy_commits(T, window_days).items() if s in set(cands)}
                 covered = oracle.untested_later_covered(T, window_days, set(cands))
-                step.update(positives_risky=len(buggy), positives_tests=len(covered))
+                step.update(positives_risky=len(buggy), positives_tests=len(covered), buggy=buggy, n_top=n_top)
                 for n, h in hosts.items():
-                    top_r = _top(h.risky(cands), n_top)
+                    ranked = _top(h.risky(cands), len(cands))
+                    top_r = ranked[:n_top]
                     flagged = {f.target for f in top_r}
                     if buggy:
                         rows[n]["risky"].append(prf(flagged, set(buggy)) + (len(cands), len(buggy)))
@@ -159,7 +160,8 @@ def replay_incremental(db_path, repo, predictors, replay_times, window_days=180,
                     step["by_predictor"][n] = {
                         "risky": [{"sha": f.target, "score": round(f.score, 3), "why": f.why,
                                    "bug_fixed_at": buggy.get(f.target)} for f in top_r],
-                        "tests": [{"sha": f.target, "why": f.why, "covered_at": covered.get(f.target)} for f in top_t]}
+                        "tests": [{"sha": f.target, "why": f.why, "covered_at": covered.get(f.target)} for f in top_t],
+                        "ranking": [f.target for f in ranked]}       # every candidate, best first (coverage analysis)
                 steps.append(step)
                 if probe and not probes:
                     probes = {n: h.probe() for n, h in hosts.items()}
