@@ -7,6 +7,8 @@ the oracle and the API key. The sandbox gets:
 - the events with visibility time <= T, appended to its own store as T advances,
 - optionally a git repo with the code as of T (history up to T, nothing after),
 - answers to diff()/file_at() for commits already released (the host refuses later ones),
+- introducers(fix): the SZZ blame of a released fix (which earlier commits wrote the lines it changed);
+  it reads only the fix and its ancestors, so it is history <= T like diff(),
 - LLM calls through the host's gateway (cached, metered, budgeted); the sandbox has no network.
 """
 import json
@@ -17,7 +19,7 @@ import sys
 import tempfile
 from collections import Counter
 
-from ..gitutil import run_git, require_repo
+from ..gitutil import run_git, require_repo, szz_introducers
 from ..predictor import Flag
 from ..snapshot import IncrementalSnapshot
 from ..timeline import Timeline
@@ -138,6 +140,7 @@ class SandboxHost:
         self.llm = llm
         self.memory_path, self._warm = memory_path, memory_path is None   # per-repo notebook (JSONL), see kb/memory.py
         self.stats = Counter()
+        self._szz = {}
         self.code = IncrementalSnapshot(self._repo, os.path.join(self.root, "code")) if code_snapshot else None
         self._log = open(os.path.join(self.root, "worker.log"), "wb")
         self.runtime, self.container = runtime, None
@@ -195,7 +198,7 @@ class SandboxHost:
         """Requests from the sandbox. Every git access is checked against the cursor."""
         op = r["rpc"]
         try:
-            if op in ("diff", "file_at"):
+            if op in ("diff", "file_at", "introducers"):
                 sha = r["sha"]
                 if sha not in self.timeline.released_commits:
                     self.stats["blocked_requests"] += 1
@@ -203,6 +206,10 @@ class SandboxHost:
                 self.stats["git_" + op] += 1
                 if op == "diff":
                     return {"result": run_git(self._repo, "show", "--format=", "-U3", "--no-color", sha)}
+                if op == "introducers":
+                    if sha not in self._szz:
+                        self._szz[sha] = sorted(szz_introducers(self._repo, sha))
+                    return {"result": self._szz[sha]}
                 return {"result": run_git(self._repo, "show", f"{sha}:{r['path']}")}
             if op == "llm":
                 self.stats["llm_requests"] += 1
@@ -218,35 +225,47 @@ class SandboxHost:
         events = self.timeline.advance(t)
         if not self._warm:
             self._warm = True
-            stored = self._read_notebook()
-            if stored:   # refused by the sandbox if any stored note is newer than this first T
-                self._call({"op": "memory_import", "notes": stored, "start": t})
+            stored, preds = self._read_jsonl(self.memory_path), self._read_jsonl(self.predictions_path)
+            if stored or preds:   # refused by the sandbox if anything stored is newer than this first T
+                self._call({"op": "memory_import", "notes": stored, "predictions": preds, "start": t})
                 self.stats["notes_imported"] += len(stored)
+                self.stats["predictions_imported"] += len(preds)
         # the code moves to T before the sandbox processes the step, so whatever runs in this step
         # (the monitoring system, a predictor) sees the code of the same T as the data
         code_sha = self.code.update(t) if snapshot and self.code is not None else None
         out = self._call({"op": "advance", "as_of": t, "events": events})
-        self._write_notebook(out.get("notes") or [])
+        self._store_memory(out)
         self.stats["events_sent"] += len(events)
         self.stats["steps"] += 1
         if code_sha is not None:
             out["code_sha"] = code_sha
         return out
 
-    def _read_notebook(self):
-        if not self.memory_path or not os.path.exists(self.memory_path):
+    @property
+    def predictions_path(self):
+        """The system's own predictions, stored next to the notebook (outcome notes are derived from them)."""
+        if not self.memory_path:
+            return None
+        base = self.memory_path[:-6] if self.memory_path.endswith(".jsonl") else self.memory_path
+        return base + ".predictions.jsonl"
+
+    @staticmethod
+    def _read_jsonl(path):
+        if not path or not os.path.exists(path):
             return []
-        with open(self.memory_path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             return [json.loads(l) for l in f if l.strip()]
 
-    def _write_notebook(self, notes):
-        if not notes or not self.memory_path:
-            return
-        os.makedirs(os.path.dirname(os.path.abspath(self.memory_path)), exist_ok=True)
-        with open(self.memory_path, "a", encoding="utf-8") as f:
-            for n in notes:
-                f.write(json.dumps(n, sort_keys=True) + "\n")
-        self.stats["notes_written"] += len(notes)
+    def _store_memory(self, out):
+        for key, path in (("notes", self.memory_path), ("predictions", self.predictions_path)):
+            rows = out.get(key) or []
+            if not rows or not path:
+                continue
+            os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+            with open(path, "a", encoding="utf-8") as f:
+                for n in rows:
+                    f.write(json.dumps(n, sort_keys=True) + "\n")
+            self.stats[f"{key}_written"] += len(rows)
 
     def risky(self, shas):
         return [Flag(*f) for f in self._call({"op": "risky", "candidates": list(shas)})]
@@ -291,6 +310,8 @@ class SandboxHost:
     def close(self):
         if self.proc.poll() is None:
             try:
+                if self.memory_path and self._warm:   # predictions made after the last advance
+                    self._store_memory(self._call({"op": "memory_drain"}))
                 self._call({"op": "shutdown"})
                 self.proc.wait(timeout=10)
             except Exception:  # noqa: BLE001

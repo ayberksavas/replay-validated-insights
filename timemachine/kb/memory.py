@@ -188,3 +188,130 @@ def derive_notes(kb, mem: InsightMemory, as_of: int) -> list[dict]:
     for d in DERIVERS:
         out.extend(d(kb, mem, as_of))
     return out
+
+
+# ---- the system's own predictions, and notes from the ones that turned out wrong ----
+FLAG_FRAC = 0.2         # a commit counts as "flagged" if it was in the top 20% of a step's ranking (as evaluated)
+OUTCOME_WINDOW = 180    # days: a flagged commit with no fix traced to it after this long is a false alarm
+PRED_FIELDS = ("as_of", "task", "target", "rank", "n", "score", "flagged", "why")
+
+
+class PredictionLog:
+    """What the system predicted at each step (Output 1 rankings for now). Private working state: it is
+    never shown to the model; notes are derived from it once an outcome is visible (outcome_notes).
+    Append-only like the notebook; the host stores it next to it (<notebook>.predictions.jsonl)."""
+
+    def __init__(self):
+        self.entries, self._keys, self._pending = [], set(), []
+        self.seen_fixes = set()     # fixes already traced back (SZZ) by outcome_notes
+        self.blamed = {}            # introducer sha -> (fix sha, fix ts) of the earliest fix that blamed it
+
+    def record(self, as_of: int, task: str, flags, top_frac: float = FLAG_FRAC) -> list[dict]:
+        """flags: [(target, score, why)] in any order. Stores rank (1 = most risky) and whether it was flagged."""
+        ranked = sorted(flags, key=lambda f: (-f[1], f[0]))
+        n, n_top = len(ranked), max(1, int(len(ranked) * top_frac))
+        out = []
+        for i, (target, score, why) in enumerate(ranked):
+            e = {"as_of": as_of, "task": task, "target": target, "rank": i + 1, "n": n, "score": round(float(score), 4),
+                 "flagged": i < n_top, "why": (why or "")[:200]}
+            out += self._add(e)
+        return out
+
+    def _add(self, e):
+        key = (e["as_of"], e["task"], e["target"])
+        if key in self._keys:       # the same step ranked twice (e.g. a resumed run): keep the first
+            return []
+        self._keys.add(key)
+        self.entries.append(e)
+        self._pending.append(e)
+        return [e]
+
+    def of(self, target, task="risky", as_of=None):
+        return [e for e in self.entries if e["target"] == target and e["task"] == task
+                and (as_of is None or e["as_of"] <= as_of)]
+
+    def targets(self, task="risky"):
+        return {e["target"] for e in self.entries if e["task"] == task}
+
+    def drain(self) -> list[dict]:
+        out, self._pending = self._pending, []
+        return out
+
+    def import_entries(self, entries: list[dict], start: int):
+        late = [e["target"][:12] for e in entries if e["as_of"] > start]
+        if late:
+            raise NoteError(f"stored prediction log has {len(late)} predictions after the run's start T={start}: {late[:3]}")
+        for e in sorted(entries, key=lambda e: (e["as_of"], e["task"], e["rank"])):
+            if not all(f in e for f in PRED_FIELDS):
+                raise NoteError(f"stored prediction for {e.get('target')!r} is missing fields")
+            self._add({k: e[k] for k in PRED_FIELDS})
+        self._pending = []          # already stored
+
+
+def _subject(kb, sha, n=80):
+    c = kb.commit(sha)
+    s = (c["message"] or "").splitlines()[0] if c and c["message"] else ""
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+def _code_files(kb, sha):
+    return [f["path"] for f in kb.commit_files(sha) if not f["is_test"] and not f["is_doc"]]
+
+
+def outcome_notes(kb, mem: InsightMemory, log: PredictionLog, introducers, as_of: int,
+                  window_days: int = OUTCOME_WINDOW) -> list[dict]:
+    """Compare earlier predictions with what is known at T and write a note for each mistake:
+    model_miss         a commit ranked below the flag cut that a bug fix (<= T) was later traced back to (SZZ)
+    model_false_alarm  a flagged commit with no fix traced back to it `window_days` after it was flagged
+    `introducers(fix_sha)` asks the host for the SZZ blame of a released fix. Only fixes the KB knows at T
+    are traced, and a fix that touches none of the predicted commits' files is skipped (no blame needed)."""
+    targets = log.targets("risky")
+    if not targets:
+        return []
+    files = {}
+    for t in targets:
+        for p in _code_files(kb, t):
+            files.setdefault(p, set()).add(t)
+    for fx in sorted(kb.fix_shas - log.seen_fixes, key=lambda s: (kb.commit(s)["ts"], s)):
+        log.seen_fixes.add(fx)
+        if not any(p in files for p in _code_files(kb, fx)):
+            continue
+        fts = kb.commit(fx)["ts"]
+        for s in introducers(fx):
+            if s in targets and s != fx and (s not in log.blamed or fts < log.blamed[s][1]):
+                log.blamed[s] = (fx, fts)
+    out = []
+    for t in sorted(targets):
+        preds = log.of(t, as_of=as_of)
+        if not preds or not _code_files(kb, t):
+            continue
+        scope = _code_files(kb, t)
+        where = ", ".join(scope[:3]) + (f" (+{len(scope) - 3})" if len(scope) > 3 else "")
+        flagged = [e for e in preds if e["flagged"]]
+        if t in log.blamed:
+            fa = mem.latest(f"falsealarm:{t}", as_of)
+            if fa and fa["status"] in ACTIVE:     # a fix came after all (later than the window)
+                out.append(mem.mark(fa["id"], "retired", as_of, f"fix {log.blamed[t][0][:7]} traced back to it later"))
+            nid = f"miss:{t}"
+            if flagged or mem.latest(nid, as_of):
+                continue
+            e = min(preds, key=lambda e: (e["rank"], e["as_of"]))      # its best rank: still not flagged
+            fx, fts = log.blamed[t]
+            why = f'; my reason: "{e["why"]}"' if e["why"] else ""
+            claim = (f'{where}: on {_day(e["as_of"])} I ranked commit {t[:7]} "{_subject(kb, t)}" {e["rank"]} of '
+                     f'{e["n"]}, not risky{why}. Bug fix {fx[:7]} "{_subject(kb, fx)}" ({_day(fts)}) changed lines '
+                     f"it wrote: I under-rated a change here.")
+            out.append(mem.add({"id": nid, "kind": "model_miss", "scope": scope, "claim": claim, "evidence": [t, fx],
+                                "confidence": 0.7, "source": "outcome"}, as_of, kb=kb))
+        elif flagged:
+            nid = f"falsealarm:{t}"
+            e = flagged[0]
+            if as_of - e["as_of"] < window_days * 86400 or mem.latest(nid, as_of):
+                continue
+            why = f'; my reason: "{e["why"]}"' if e["why"] else ""
+            claim = (f'{where}: on {_day(e["as_of"])} I flagged commit {t[:7]} "{_subject(kb, t)}" as risky '
+                     f'({e["rank"]} of {e["n"]}{why}). {window_days} days later no bug fix traces back to it: '
+                     f"I over-rated a change here.")
+            out.append(mem.add({"id": nid, "kind": "model_false_alarm", "scope": scope, "claim": claim, "evidence": [t],
+                                "confidence": 0.5, "source": "outcome"}, as_of, kb=kb))
+    return out

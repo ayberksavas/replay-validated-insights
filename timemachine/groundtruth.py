@@ -3,7 +3,7 @@ Never imported by predictors."""
 import re
 from functools import lru_cache
 from .store import connect
-from .gitutil import run_git, require_repo
+from .gitutil import run_git, require_repo, szz_introducers
 
 FIX_RE = re.compile(r"\b(fix(e[sd])?|bug(fix)?|hotfix|regression|resolve[sd]?|patch)\b", re.I)
 DUP_RE = re.compile(r"duplicate\s+of\s+#(\d+)|dup(licate)?\s*(of)?:?\s*#(\d+)", re.I)
@@ -31,30 +31,9 @@ class Oracle:
 
     def introducers(self, fix_sha):
         """SZZ: blame the lines a fix deleted/changed in the parent revision."""
-        if fix_sha in self._szz_cache:
-            return self._szz_cache[fix_sha]
-        out, path = set(), None
-        if not self._git("rev-list", "--parents", "-n", "1", fix_sha).split()[1:]:
-            self._szz_cache[fix_sha] = out  # root commit: no parent to blame
-            return out
-        diff = self._git("diff", "-U0", "--no-renames", f"{fix_sha}^", fix_sha)
-        for line in diff.splitlines():
-            if line.startswith("--- a/"):
-                path = line[6:]
-            elif line.startswith("--- "):
-                path = None
-            elif line.startswith("@@") and path:
-                m = re.match(r"@@ -(\d+)(?:,(\d+))? ", line)
-                start, n = int(m.group(1)), int(m.group(2) or 1)
-                if n == 0:
-                    continue
-                if re.search(r"(^|/)tests?/|test_|_test\.|\.md$|\.rst$", path):
-                    continue
-                blame = self._git("blame", "-w", "--porcelain", "-L", f"{start},{start+n-1}",
-                                  f"{fix_sha}^", "--", path)
-                out |= {l.split()[0] for l in blame.splitlines() if re.match(r"^[0-9a-f]{40} \d+ \d+", l)}
-        self._szz_cache[fix_sha] = out
-        return out
+        if fix_sha not in self._szz_cache:
+            self._szz_cache[fix_sha] = szz_introducers(self.repo, fix_sha)
+        return self._szz_cache[fix_sha]
 
     def buggy_commits(self, T, window_days):
         """{introducing_sha: earliest fix ts} for fixes landing in (T, T+window]."""

@@ -44,6 +44,9 @@ def add_replay_args(p, demo=False):
     p.add_argument("--memory-mode", choices=["real", "generic", "shuffled"], default="real",
                    help="with --memory: real = the notes as written; generic / shuffled = placebo controls with the same "
                         "notes retrieved but no facts / another file's facts (use a separate notebook path)")
+    p.add_argument("--note-kinds", default=None, metavar="K1,K2",
+                   help="with --memory: only retrieve these note kinds (file_hotspot, model_miss, model_false_alarm); "
+                        "default all. model_* notes are the system's own past mistakes, from its stored predictions")
     p.add_argument("--keep-dup-markers", action="store_true",
                    help="do not redact 'duplicate of #N' from Output 3 queries (they leak the answer)")
     p.add_argument("--json", dest="json_out", help="write the full result as JSON")
@@ -162,7 +165,7 @@ def main():
         print(json.dumps(out, indent=2))
         return
     llm = make_llm(a, d, names)
-    mem = {"memory_paths": {"claude_insight": a.memory}, "options": {"claude_insight": {"memory": a.memory_mode}}} if a.memory else {}
+    mem = {"memory_paths": {"claude_insight": a.memory}, "options": {"claude_insight": {"memory": a.memory_mode, **({"note_kinds": a.note_kinds} if a.note_kinds else {})}}} if a.memory else {}
     if a.cmd == "coverage":
         from .coverage import bug_coverage, render
         res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,
