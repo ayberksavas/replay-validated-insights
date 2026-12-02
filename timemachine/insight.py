@@ -67,10 +67,13 @@ Return exactly one entry per packet id, using the ids as given."""
 
 MEMORY_SYSTEM = """
 
-You may also get NOTES FROM EARLIER STEPS above the packets: short, dated observations this assistant \
-wrote about this repository at earlier points in its history (for example files that kept needing bug \
-fixes). They are hints, not facts about the packets in front of you: they can be outdated, and the \
-evidence in the packet wins when they disagree. Use a note only when the packet touches what it names."""
+Some packets or requests carry NOTES FROM EARLIER STEPS: short, dated notes this assistant wrote about \
+this repository at earlier points in its history. Two kinds: facts about the history (for example files \
+that kept needing bug fixes), and checks of its own earlier judgements against what happened later (a \
+change it ranked as safe that a later bug fix was traced back to, or one it flagged that never needed a \
+fix). Read the second kind as hints about where your judgement has been off for this repository. Notes \
+are not facts about the packet in front of you: they can be outdated, and the evidence in the packet wins \
+when they disagree. Use a note only when the packet touches what it names."""
 
 COMMIT_SCHEMA = {
     "type": "object",
@@ -289,12 +292,17 @@ class ClaudeInsight(KBHeuristic):
 
     def __init__(self, prefilter=0.5, min_llm=3, max_llm=12, diff_lines=40, per_file=12, issue_pool=8,
                  gate_ratio=2.0, effort="low", measure_naive=True, change_pool=8, patch_files=2, patch_lines=300,
-                 patch_effort="medium", write_patches=True, memory=False, notes_per_request=6, note_chars=220):
+                 patch_effort="medium", write_patches=True, memory=False, notes_per_request=6, note_chars=320,
+                 notes_per_packet=2, note_kinds=None):
         super().__init__()
         # memory: False | True/"real" (the notes as written) | "generic" / "shuffled" (placebo controls, see _placebo)
         if memory not in (False, True, "real", "generic", "shuffled"):
             raise ValueError(f"memory must be one of False, True, real, generic, shuffled; got {memory!r}")
         self.memory, self.notes_per_request, self.note_chars = memory, notes_per_request, note_chars
+        # notes_per_packet: commit review puts each commit's notes inside its own packet
+        # note_kinds: only these note kinds are retrieved (None = all; e.g. ("model_miss", "model_false_alarm"))
+        self.notes_per_packet = notes_per_packet
+        self.note_kinds = tuple(note_kinds.split(",")) if isinstance(note_kinds, str) else (tuple(note_kinds) if note_kinds else None)
         self.change_pool, self.patch_files, self.patch_lines = change_pool, patch_files, patch_lines
         self.patch_effort, self.write_patches = patch_effort, write_patches
         self.prefilter, self.min_llm, self.max_llm = prefilter, min_llm, max_llm
@@ -315,7 +323,7 @@ class ClaudeInsight(KBHeuristic):
         mem = getattr(view, "memory", None) if self.memory else None
         if mem is None or view.as_of is None:
             return ""
-        notes = mem.retrieve(view.as_of, paths=paths, text=text, k=k or self.notes_per_request)
+        notes = mem.retrieve(view.as_of, paths=paths, text=text, k=k or self.notes_per_request, kinds=self.note_kinds)
         if not notes:
             return ""
         if self.memory in ("generic", "shuffled"):
@@ -327,28 +335,30 @@ class ClaudeInsight(KBHeuristic):
         self.stats["notes_chars"] += len(block)
         return block
 
+    GENERIC = {"file_hotspot": "changed before; changes here deserve extra review and tests.",
+               "model_miss": "an earlier judgement about a change here was checked later; review changes here with care.",
+               "model_false_alarm": "an earlier judgement about a change here was checked later; review changes here with care."}
+
     def _placebo(self, mem, notes, as_of):
         """Control for the memory experiment: the same notes are retrieved (same files, same dates, same
         count, same place in the prompt) but their content is replaced.
-        generic:  "<path>: changed before; changes here deserve extra review and tests."  (no facts, same nudge)
-        shuffled: the fact part ("4 of 18 commits ... fixes") of a different note, deterministically chosen
-                  (wrong facts for the file). Both keep the note's own date and path."""
+        generic:  "<files>: <a fixed sentence for the note's kind>"  (no facts, same nudge)
+        shuffled: the fact part of a different note of the same kind, deterministically chosen (wrong
+                  facts for these files). Both keep the note's own date and files."""
         out = []
-        pool = [n for n in mem.active(as_of) if n["kind"] == "file_hotspot"]
         for n in notes:
-            path = n["scope"][0] if n["scope"] else n["id"]
+            where = n["claim"].split(": ", 1)[0] if ": " in n["claim"] else (n["scope"][0] if n["scope"] else n["id"])
             if self.memory == "shuffled":
-                others = [m for m in pool if m["id"] != n["id"]]
+                others = [m for m in mem.active(as_of) if m["kind"] == n["kind"] and m["id"] != n["id"]]
                 if others:
                     m = others[zlib.crc32(f"{n['id']}@{as_of}".encode()) % len(others)]
-                    fact = m["claim"].split(": ", 1)[-1]
-                    out.append({**n, "claim": f"{path}: {fact}"})
+                    out.append({**n, "claim": f"{where}: {m['claim'].split(': ', 1)[-1]}"})
                     continue
-            out.append({**n, "claim": f"{path}: changed before; changes here deserve extra review and tests."})
+            out.append({**n, "claim": f"{where}: {self.GENERIC.get(n['kind'], self.GENERIC['file_hotspot'])}"})
         return out
 
     # ---- Outputs 1 + 2: one batched review per step ----
-    def _packet(self, view, kb, cid, sha, f, compact=True):
+    def _packet(self, view, kb, cid, sha, f, compact=True, notes=""):
         c = kb.commit(sha)
         code = [x for x in kb.commit_files(sha) if not x["is_test"] and not x["is_doc"]]
         lines = [f"{cid} | {clip(c['message'].splitlines()[0] if c['message'] else '', 100)}",
@@ -359,6 +369,8 @@ class ClaudeInsight(KBHeuristic):
         if len(code) > 8:
             lines.append(f"  … {len(code) - 8} more code files")
         lines.append(f"tests touched: {'yes' if f['touches_tests'] else 'no'}")
+        if notes:
+            lines.append(notes.rstrip("\n"))
         if self._diffs[0] != view.as_of:
             self._diffs = (view.as_of, {})
         raw = self._diffs[1].get(sha)
@@ -395,8 +407,10 @@ class ClaudeInsight(KBHeuristic):
         result = {}
         if chosen:
             ids = {f"c{i + 1}": s for i, s in enumerate(chosen)}
-            paths = [x["path"] for s in ids.values() for x in kb.commit_files(s) if not x["is_test"] and not x["is_doc"]]
-            user = self._notes(view, paths=paths) + "\n\n".join(self._packet(view, kb, cid, s, feats[s]) for cid, s in ids.items())
+            code_paths = lambda s: [x["path"] for x in kb.commit_files(s) if not x["is_test"] and not x["is_doc"]]
+            user = "\n\n".join(self._packet(view, kb, cid, s, feats[s],
+                                             notes=self._notes(view, paths=code_paths(s), k=self.notes_per_packet))
+                                for cid, s in ids.items())
             system = self._sys(COMMIT_SYSTEM)
             self.stats["requests"] += 1
             self.stats["prompt_chars"] += len(system) + len(user)

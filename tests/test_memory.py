@@ -167,7 +167,7 @@ def test_notes_reach_the_prompt_only_when_memory_is_on_and_only_from_the_past(hi
     prompts = [(c["system"][0]["text"], c["messages"][0]["content"]) for c in fake.calls]
     with_notes = [(s, u) for s, u in prompts if BLOCK in u]
     assert with_notes, "no prompt contained notes"
-    assert all("NOTES FROM EARLIER STEPS above the packets" in s for s, _ in prompts)   # system explains them
+    assert all("carry NOTES FROM EARLIER STEPS" in s for s, _ in prompts)   # system explains them
     stored = InsightMemory.loads(open(path).read())
     first_note = min(n["created_at"] for n in stored)
     for c in fake.calls:
@@ -230,3 +230,77 @@ def test_compare_reports_flips(history, tmp_path):
         outs.append(str(p))
     from timemachine import compare
     compare.main(outs)
+
+
+# ---- the system's own predictions -> notes about its past mistakes ----
+from timemachine.groundtruth import Oracle
+from timemachine.kb.memory import PredictionLog
+
+MONTHS = [ts(f"2020-{m:02d}-28T00:00:00Z") for m in range(1, 13)] + [ts("2021-03-28T00:00:00Z"), ts("2021-08-28T00:00:00Z")]
+
+
+def run_with_predictions(db, repo, times, path=None):
+    c = connect(db)
+    rows = c.execute("SELECT sha, ts FROM commits").fetchall()
+    c.close()
+    notes, preds = [], []
+    with SandboxHost(db, repo, "kb_heuristic", memory_path=path) as h:
+        for t in times:
+            out = h.advance(t)
+            notes += out["notes"]; preds += out["predictions"]
+            cands = [s for s, x in rows if t - 30 * 86400 <= x <= t]
+            if cands:
+                h.risky(cands)
+        stats = h.worker_stats()["memory"]
+    return notes, preds, stats
+
+
+def test_outcome_notes_are_the_systems_own_mistakes_and_never_early(history):
+    db, repo = history
+    notes, preds, _ = run_with_predictions(db, repo, MONTHS)
+    c = connect(db)
+    when = dict(c.execute("SELECT sha, ts FROM commits").fetchall())
+    c.close()
+    oracle = Oracle(db, repo)
+    misses = [n for n in notes if n["kind"] == "model_miss"]
+    alarms = [n for n in notes if n["kind"] == "model_false_alarm"]
+    assert misses and alarms
+    for n in misses:
+        target, fix = n["evidence"]
+        assert when[fix] <= n["created_at"]                      # the fix was visible when the note was written
+        assert target in oracle.introducers(fix)                 # same SZZ link the evaluator uses
+        mine = [p for p in preds if p["target"] == target and p["as_of"] <= n["created_at"]]
+        assert mine and not any(p["flagged"] for p in mine)      # it really was ranked below the cut
+        assert target[:7] in n["claim"] and "under-rated" in n["claim"]
+    for n in alarms:
+        (target,) = n["evidence"]
+        first = min(p["as_of"] for p in preds if p["target"] == target and p["flagged"])
+        assert n["created_at"] - first >= 180 * 86400            # only once the outcome window has passed
+        assert not any(target in oracle.introducers(f["sha"]) for f in oracle.fix_commits(0, n["created_at"]))
+
+
+def test_introducers_of_a_fix_after_t_are_refused(history):
+    db, repo = history
+    c = connect(db)
+    later = c.execute("SELECT sha FROM commits WHERE ts>? ORDER BY ts LIMIT 1", (T[0],)).fetchone()[0]
+    c.close()
+    with SandboxHost(db, repo, "kb_heuristic") as h:
+        h.advance(T[0])
+        r = h._serve({"rpc": "introducers", "sha": later})
+        assert "LeakageError" in r["error"]
+
+
+def test_prediction_log_is_stored_and_resume_matches_a_continuous_run(history):
+    db, repo = history
+    path = os.path.join(tempfile.mkdtemp(), "insights.jsonl")
+    run_with_predictions(db, repo, MONTHS[:8], path)
+    stored = InsightMemory.loads(open(path.replace(".jsonl", ".predictions.jsonl")).read())
+    assert stored and all(p["as_of"] <= MONTHS[7] for p in stored)
+    assert {p["as_of"] for p in stored} >= {MONTHS[7]}            # the last step's ranking is flushed on close
+    _, _, resumed = run_with_predictions(db, repo, MONTHS[7:], path)
+    _, _, cont = run_with_predictions(db, repo, MONTHS)
+    assert resumed == cont
+    with pytest.raises(NoteError):                                  # a log from the future is refused
+        PredictionLog().import_entries(stored, start=MONTHS[0])
+    with pytest.raises(SandboxError, match="after the run's start"):
+        run_with_predictions(db, repo, MONTHS[:1], path)

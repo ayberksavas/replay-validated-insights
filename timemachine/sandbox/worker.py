@@ -7,7 +7,7 @@ diff()/file_at() and LLM calls are requests to the host, which checks T and mete
 
 Protocol (one JSON object per line):
   host -> worker  {"op": ...}                       worker -> host  {"result": ...} | {"error": ...}
-  worker -> host  {"rpc": "diff"|"file_at"|"llm"}   host -> worker  {"result": ...} | {"error": ...}
+  worker -> host  {"rpc": "diff"|"file_at"|"introducers"|"llm"}   host -> worker  {"result": ...} | {"error": ...}
 """
 import json
 import os
@@ -18,7 +18,7 @@ from ..store import SCHEMA
 from ..kb import KnowledgeBase
 from ..kb.code import CodeIndex
 from ..kb.events import COMMIT, ISSUE, ISSUE_EVENT, COMMENT
-from ..kb.memory import InsightMemory, NoteError, derive_notes
+from ..kb.memory import InsightMemory, NoteError, PredictionLog, derive_notes, outcome_notes
 from ..predictor import Flag, RandomBaseline, MostChangedFiles
 from ..heuristics import KBHeuristic
 from ..insight import ClaudeInsight
@@ -108,6 +108,10 @@ class SandboxView:
     def file_at(self, sha, path):
         return self._ch.rpc("file_at", sha=sha, path=path)
 
+    def introducers(self, fix_sha):
+        """Commits whose lines this (released) fix changed: SZZ, answered by the host."""
+        return self._ch.rpc("introducers", sha=fix_sha)
+
     def llm(self, **request):
         """Ask the host's LLM gateway (cache, token meter, budget). Returns {"text": str|None, ...}."""
         return self._ch.rpc("llm", request=request)
@@ -123,6 +127,7 @@ class Worker:
         self.memory = InsightMemory()      # dated notes this system wrote at earlier steps (per repo)
         self.view = SandboxView(self.store_path, channel, self.kb)
         self.view.memory = self.memory
+        self.predictions = PredictionLog()  # what this system predicted at earlier steps (never shown to the model)
         self.view.code = CodeIndex(os.path.join(root, "code"))   # the code as of T, kept there by the host
         self.predictor = PREDICTORS[predictor](**(options or {}))
 
@@ -148,11 +153,14 @@ class Worker:
         self.kb.apply(events, as_of=as_of)
         self.view.as_of = as_of
         derive_notes(self.kb, self.memory, as_of)        # deterministic notes first; a predictor may add more
+        outcome_notes(self.kb, self.memory, self.predictions, self.view.introducers, as_of)   # my past mistakes
         reflect = getattr(self.predictor, "reflect", None)
         if reflect:
             reflect(self.view, events)
-        return {"as_of": as_of, "new_events": len(events), "kb": self.kb.summary(),
-                "notes": self.memory.drain()}
+        return {"as_of": as_of, "new_events": len(events), "kb": self.kb.summary(), **self._drain()}
+
+    def _drain(self):
+        return {"notes": self.memory.drain(), "predictions": self.predictions.drain()}
 
     def change_task(self, ref):
         """The host names a task only by kind + number; its words come from the sandbox's own store,
@@ -184,12 +192,17 @@ class Worker:
             if self.view.as_of is not None:
                 raise LeakageError("a notebook can only be imported before the first step")
             try:
-                self.memory.import_notes(msg["notes"], msg["start"])
+                self.memory.import_notes(msg.get("notes") or [], msg["start"])
+                self.predictions.import_entries(msg.get("predictions") or [], msg["start"])
             except NoteError as e:
                 raise LeakageError(str(e)) from e
-            return {"imported": len(msg["notes"])}
+            return {"imported": len(msg.get("notes") or []), "predictions": len(msg.get("predictions") or [])}
+        if op == "memory_drain":
+            return self._drain()
         if op == "risky":
-            return self._out(self.predictor.risky_commits(self.view, self._rows(msg["candidates"])))
+            out = self._out(self.predictor.risky_commits(self.view, self._rows(msg["candidates"])))
+            self.predictions.record(self.view.as_of, "risky", out)
+            return out
         if op == "tests":
             return self._out(self.predictor.missing_tests(self.view, self._rows(msg["candidates"])))
         if op == "similar":
