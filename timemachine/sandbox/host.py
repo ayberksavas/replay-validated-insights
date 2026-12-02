@@ -27,7 +27,7 @@ SANDBOX_MODULES = ("__init__.py", "store.py", "predictor.py", "heuristics.py", "
                    "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py",
                    "sandbox/__init__.py", "sandbox/jail.py", "sandbox/worker.py",
                    "system/__init__.py", "system/watcher.py", "system/arch.py", "system/systemic.py",
-                   "system/writer.py", "system/monitor.py")
+                   "system/writer.py", "system/monitor.py", "system/testwriter.py")
 PKG_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -274,6 +274,10 @@ class SandboxHost:
             with open(path, "w", encoding="utf-8") as f:
                 f.write(text)
         return len(pages)
+
+    def write_test(self, sha, feedback=None, previous=None) -> dict:
+        """The Writer's test for a suspected bug in a released commit (sandbox side: system/testwriter.py)."""
+        return self._call({"op": "write_test", "sha": sha, "feedback": feedback, "previous": previous})
 
     def system_stats(self) -> dict | None:
         return self._call({"op": "system_stats"})

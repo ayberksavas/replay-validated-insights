@@ -96,13 +96,23 @@ def _r(x):
 
 
 def watch(db_path, repo, replay_times, window_days=180, title="repository", wiki_dir=None, runtime="process",
-          image=None, detail_days=365, on_step=None, sandbox_dir=None):
+          image=None, detail_days=365, on_step=None, sandbox_dir=None, llm=None, verify_top=0, lookback_days=30,
+          verify_image=None):
+    """verify_top: at each replay point, the Writer writes a test for this many of the riskiest recent
+    commits (KB heuristic ranking) and the host runs it in a container (verify.py; needs Docker + an LLM)."""
     from .sandbox.host import SandboxHost
     t0 = time.perf_counter()
     oracle = Oracle(db_path, repo)
-    steps = []
+    steps, checks = [], []
+    runner = None
+    if verify_top:
+        from .verify import TestRunner, ensure_verify_image, docker_ok, VERIFY_IMAGE
+        if not docker_ok():
+            raise RuntimeError("--verify-top needs Docker: start Docker Desktop (or the docker service) and retry")
+        ensure_verify_image(verify_image or VERIFY_IMAGE)
+        runner = TestRunner(repo, image=verify_image or VERIFY_IMAGE)
     system = {"title": title, "detail_days": detail_days}
-    with SandboxHost(db_path, repo, "kb_heuristic", system=system, runtime=runtime, root=sandbox_dir,
+    with SandboxHost(db_path, repo, "kb_heuristic", system=system, runtime=runtime, root=sandbox_dir, llm=llm,
                      **({"image": image} if image else {})) as h:
         for T in sorted(replay_times):
             t = time.perf_counter()
@@ -113,6 +123,14 @@ def watch(db_path, repo, replay_times, window_days=180, title="repository", wiki
                     "arch": s["arch"], "new_findings": s["findings"]["new"], "resolved": s["findings"]["resolved"],
                     "open": s["findings"]["open"], "writer": s["writer"], "wiki_pages_mirrored": mirrored,
                     "sandbox_seconds": s["seconds"], "step_seconds": round(time.perf_counter() - t, 2)}
+            if runner is not None:
+                from .verify import verify_commits
+                cands = [r[0] for r in oracle.db.execute("SELECT sha FROM commits WHERE ts>=? AND ts<=? ORDER BY ts, sha",
+                                                         (T - lookback_days * DAY, T))]
+                top = [f.target for f in sorted(h.risky(cands), key=lambda f: -f.score)[:verify_top]] if cands else []
+                rows = verify_commits(h, runner, oracle, repo, T, top, window_days)
+                checks += rows
+                step["verification"] = [{k: v for k, v in r.items() if k not in ("code", "output_at_T")} for r in rows]
             steps.append(step)
             if on_step:
                 on_step(step)
@@ -121,7 +139,12 @@ def watch(db_path, repo, replay_times, window_days=180, title="repository", wiki
                    "host_requests": dict(h.stats)}
     scores = score_findings(oracle, repo, steps, window_days)
     checks = [s["writer"]["check"] for s in steps]
-    return {"steps": steps, "scores": scores, "system": stats, "sandbox": sandbox,
+    verification = None
+    if runner is not None:
+        from .verify import summarize as vsum
+        verification = {**vsum(checks), "container_runs": runner.runs, "tests": checks,
+                        "llm": llm.report() if llm else None}
+    return {"steps": steps, "scores": scores, "system": stats, "sandbox": sandbox, "verification": verification,
             "writer_checks": {"steps": len(checks), "passed": sum(c["ok"] for c in checks),
                               "broken_links": sum(len(c["broken_links"]) for c in checks),
                               "not_visible": sum(len(c["not_visible"]) for c in checks),

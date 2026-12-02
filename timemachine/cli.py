@@ -101,6 +101,13 @@ def main():
     w.add_argument("--sandbox", choices=["process", "docker"], default="process")
     w.add_argument("--docker-image", default=None)
     w.add_argument("--quiet", action="store_true")
+    w.add_argument("--verify-top", type=int, default=0,
+                   help="at each step the Writer writes a test for this many of the riskiest recent commits; the host runs "
+                        "it in a locked-down container at the commit's parent, at T and at the real fix (needs Docker + Claude)")
+    w.add_argument("--verify-image", default=None, help="image with the project's runtime dependencies (default: python 3.12 + pytest)")
+    w.add_argument("--llm", choices=["auto", "live", "dry-run"], default="auto")
+    w.add_argument("--model", default=None)
+    w.add_argument("--token-budget", type=int, default=200_000)
     s = sub.add_parser("snapshot", help="export the code as of T into a fresh repo (no future history)")
     s.add_argument("slug"); s.add_argument("--workdir", default="data")
     s.add_argument("--at", required=True); s.add_argument("--out", required=True)
@@ -212,8 +219,19 @@ def run_watch(a, d, repo, db):
         for f in st["new_findings"][:3]:
             print(f"      new {f['kind']}: {f['claim'][:110]}")
 
+    llm = None
+    if a.verify_top:
+        from .llm import LLMGateway, DEFAULT_MODEL
+        llm = LLMGateway(model=a.model or DEFAULT_MODEL, cache_path=os.path.join(d, "llm_cache.jsonl"),
+                         budget_tokens=a.token_budget, mode=a.llm)
+        print(f"verification: top {a.verify_top} risky commits per step | Claude {llm.model} ({llm.mode})")
     res = watch(db, repo, times, window_days=a.window_days, title=a.slug, wiki_dir=wiki, runtime=a.sandbox,
-                image=a.docker_image, detail_days=a.detail_days, on_step=on_step)
+                image=a.docker_image, detail_days=a.detail_days, on_step=on_step, llm=llm, verify_top=a.verify_top,
+                verify_image=a.verify_image)
+    if res.get("verification"):
+        v = res["verification"]
+        print(f"\nwriter test checks: {v['tests_written']} test(s) for {v['flagged']} flagged commit(s), {v['revised']} revised "
+              f"after an error; outcomes {v['outcomes']}; {v['container_runs']} container run(s)")
     sc = res["scores"]
     print("\nsystemic findings vs bug fixes in the next", a.window_days, "days (lift > 1 = better than random files):")
     for k, v in sc["by_kind"].items():
