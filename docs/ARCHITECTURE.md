@@ -35,7 +35,12 @@ Data lives in `data/<owner>__<repo>/{repo,tm.db,llm_cache.jsonl,demo_report.html
 - `groundtruth.py`: `Oracle`, full-history labeler. Host only; never copied into a sandbox.
 - `evaluate.py`: `replay` (rebuild, in-process) and `replay_incremental` (sandboxed, default).
 - `snapshot.py`: `export_snapshot` (one-off) and `IncrementalSnapshot` (code at T inside a sandbox).
-- `report.py`, `cli.py`: `tm ingest | replay | demo | snapshot`.
+- `system/` (sandbox side, see `docs/SYSTEM.md`): `watcher.py` (change record per commit), `arch.py` (modules, imports,
+  cycles from the code at T), `systemic.py` (system-level findings), `writer.py` (Markdown wiki + self-check and repair),
+  `testwriter.py` (a pytest file for a suspected bug), `monitor.py` (runs them once per step). On with `SandboxHost(system=...)`.
+- `watch.py` (host): replays the monitor, mirrors its wiki, scores findings against later fixes. `verify.py` (host): runs
+  the Writer's tests in a locked-down container. `coverage.py` (host): caught / missed bugs by type, reach, budget curve.
+- `report.py`, `cli.py`: `tm ingest | replay | demo | snapshot | nextchange | watch | coverage`.
 
 ## Leakage guarantee (spec: "enforced in code")
 1. **Data**: a sandbox store only ever receives events with visibility time <= T (the worker also rejects any later event). Tested: sandbox store == TimeView(T) at every T.
