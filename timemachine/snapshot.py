@@ -13,7 +13,7 @@ REF = "refs/tm/snapshot"
 
 def git(repo, *args, env=None):
     return subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True,
-                          text=True, errors="replace", env=env).stdout.strip()
+                          text=True, encoding="utf-8", errors="replace", env=env).stdout.strip()
 
 
 def commit_at(repo: str, as_of: int, ref: str = "HEAD") -> str:

@@ -8,7 +8,7 @@ class GitError(RuntimeError):
 
 
 def run_git(repo: str, *args: str) -> str:
-    p = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, errors="replace")
+    p = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if p.returncode:
         raise GitError(f"git {' '.join(args[:3])} failed in {repo!r}: {p.stderr.strip()[:300]}")
     return p.stdout
