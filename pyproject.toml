@@ -12,4 +12,4 @@ dev = ["pytest"]
 tm = "timemachine.cli:main"
 
 [tool.setuptools]
-packages = ["timemachine", "timemachine.kb", "timemachine.sandbox"]
+packages = ["timemachine", "timemachine.kb", "timemachine.sandbox", "timemachine.system"]

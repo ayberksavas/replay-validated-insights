@@ -84,6 +84,18 @@ def main():
     nc.add_argument("--top-k", type=int, default=10)
     nc.add_argument("--quiet", action="store_true")
     nc.add_argument("--html", help="report path (default data/<slug>/nextchange_report.html)")
+    w = sub.add_parser("watch", help="run the monitoring system (Watcher, architecture, systemic findings, Writer wiki) "
+                                     "through history in the sandbox and score its findings")
+    w.add_argument("slug"); w.add_argument("--workdir", default="data")
+    w.add_argument("--from", dest="start", required=True); w.add_argument("--to", dest="end", required=True)
+    w.add_argument("--every-days", type=int, default=90); w.add_argument("--window-days", type=int, default=180)
+    w.add_argument("--detail-days", type=int, default=365,
+                   help="commits older than this before the first step get a numstat-only change record (no diff)")
+    w.add_argument("--wiki", default=None, help="mirror the Writer's wiki here (default data/<slug>/wiki)")
+    w.add_argument("--json", dest="json_out", help="write the full result as JSON")
+    w.add_argument("--sandbox", choices=["process", "docker"], default="process")
+    w.add_argument("--docker-image", default=None)
+    w.add_argument("--quiet", action="store_true")
     s = sub.add_parser("snapshot", help="export the code as of T into a fresh repo (no future history)")
     s.add_argument("slug"); s.add_argument("--workdir", default="data")
     s.add_argument("--at", required=True); s.add_argument("--out", required=True)
@@ -108,6 +120,8 @@ def main():
         sha = export_snapshot(repo, parse_date(a.at), a.out, history=a.history)
         print(f"{a.out}: tree of {sha} (last commit at or before {a.at})")
         return
+    if a.cmd == "watch":
+        return run_watch(a, d, repo, db)
     names = [n.strip() for n in a.predictors.split(",") if n.strip()]
     if a.cmd == "nextchange":
         from .nextchange import replay_next_change, Console as ChangeConsole
@@ -160,3 +174,38 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def run_watch(a, d, repo, db):
+    import shutil
+    from .watch import watch, save
+    wiki = a.wiki or os.path.join(d, "wiki")
+    if os.path.isdir(wiki):
+        shutil.rmtree(wiki)          # the wiki is rebuilt from the replay; it is the Writer's output for this run
+    times = list(range(parse_date(a.start), parse_date(a.end), a.every_days * DAY))
+    print(f"\n== WATCH ==  {a.slug}  {a.start} -> {a.end} every {a.every_days}d | sandbox: {a.sandbox} | wiki: {wiki}")
+
+    def on_step(st):
+        if a.quiet:
+            return
+        c = st["writer"]["check"]
+        print(f"{day(st['T'])}  +{st['new_records']:>5} change records  {st['arch'] and st['arch']['parsed'] or 0:>4} modules parsed  "
+              f"findings +{len(st['new_findings'])}/-{len(st['resolved'])} (open {len(st['open'])})  "
+              f"wiki {st['writer']['pages_rewritten']}/{st['writer']['pages']} pages  "
+              f"self-check {'ok' if c['ok'] else 'FAILED'}  {st['step_seconds']}s")
+        for f in st["new_findings"][:3]:
+            print(f"      new {f['kind']}: {f['claim'][:110]}")
+
+    res = watch(db, repo, times, window_days=a.window_days, title=a.slug, wiki_dir=wiki, runtime=a.sandbox,
+                image=a.docker_image, detail_days=a.detail_days, on_step=on_step)
+    sc = res["scores"]
+    print("\nsystemic findings vs bug fixes in the next", a.window_days, "days (lift > 1 = better than random files):")
+    for k, v in sc["by_kind"].items():
+        print(f"  {k:<16} {v['finding_steps']:>4} finding-steps  hit {v['hit_rate']}  chance {v['expected_by_chance']}  "
+              f"lift {v['lift']}  new: {v['new_findings']} (lift {v['new_lift']})  lead {v['median_lead_days']}d")
+    print("  overall:", sc["overall"])
+    print("writer self-checks:", res["writer_checks"])
+    print("time in sandbox (s):", res["system"]["seconds"], "| wall:", res["wall_seconds"], "s")
+    out = a.json_out or os.path.join(d, "watch.json")
+    save(res, out)
+    print(f"wiki: {os.path.abspath(os.path.join(wiki, 'index.md'))}\njson: {os.path.abspath(out)}")

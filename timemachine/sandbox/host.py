@@ -25,7 +25,9 @@ from ..timeline import Timeline
 # The only modules that exist inside the sandbox.
 SANDBOX_MODULES = ("__init__.py", "store.py", "predictor.py", "heuristics.py", "insight.py",
                    "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py",
-                   "sandbox/__init__.py", "sandbox/jail.py", "sandbox/worker.py")
+                   "sandbox/__init__.py", "sandbox/jail.py", "sandbox/worker.py",
+                   "system/__init__.py", "system/watcher.py", "system/arch.py", "system/systemic.py",
+                   "system/writer.py", "system/monitor.py")
 PKG_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -116,9 +118,12 @@ def _inside(path, root):
 class SandboxHost:
     def __init__(self, db_path, repo, predictor="kb_heuristic", options=None, root=None, llm=None,
                  code_snapshot=False, timeline: Timeline | None = None, runtime="process", image=DEFAULT_IMAGE,
-                 memory_path=None):
+                 memory_path=None, system=None):
         """runtime: "process" (local python -I + audit-hook jail) or "docker" (the same worker inside a
-        container: no network, read-only root fs, no capabilities, unprivileged user, jail still on)."""
+        container: no network, read-only root fs, no capabilities, unprivileged user, jail still on).
+        system: options for the in-sandbox monitoring system (Watcher, architecture, findings, Writer),
+        e.g. {"title": "owner/repo"}; None = off. It needs the code as of T, so it turns the snapshot on."""
+        code_snapshot = code_snapshot or system is not None
         require_repo(repo)
         self._repo, self._db_path = os.path.abspath(repo), os.path.abspath(db_path)
         self.root = os.path.abspath(root or tempfile.mkdtemp(prefix=f"tm_sandbox_{predictor}_"))
@@ -153,7 +158,7 @@ class SandboxHost:
             self.proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self._log)
         except FileNotFoundError as e:
             raise SandboxError(f"cannot start the {runtime} sandbox: {e}") from e
-        info = self._call({"op": "init", "predictor": predictor, "options": options or {}})
+        info = self._call({"op": "init", "predictor": predictor, "options": options or {}, "system": system})
         self.pid, self.predictor = info["pid"], info["predictor"]
 
     # ---- channel ----
@@ -217,12 +222,15 @@ class SandboxHost:
             if stored:   # refused by the sandbox if any stored note is newer than this first T
                 self._call({"op": "memory_import", "notes": stored, "start": t})
                 self.stats["notes_imported"] += len(stored)
+        # the code moves to T before the sandbox processes the step, so whatever runs in this step
+        # (the monitoring system, a predictor) sees the code of the same T as the data
+        code_sha = self.code.update(t) if snapshot and self.code is not None else None
         out = self._call({"op": "advance", "as_of": t, "events": events})
         self._write_notebook(out.get("notes") or [])
         self.stats["events_sent"] += len(events)
         self.stats["steps"] += 1
-        if snapshot and self.code is not None:
-            out["code_sha"] = self.code.update(t)
+        if code_sha is not None:
+            out["code_sha"] = code_sha
         return out
 
     def _read_notebook(self):
@@ -256,6 +264,19 @@ class SandboxHost:
 
     def worker_stats(self) -> dict:
         return self._call({"op": "stats"})
+
+    def wiki(self, dest: str) -> int:
+        """Mirror the pages the Writer changed since the last call into `dest` (host side)."""
+        pages = self._call({"op": "wiki"})
+        for rel, text in pages.items():
+            path = os.path.join(dest, *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+        return len(pages)
+
+    def system_stats(self) -> dict | None:
+        return self._call({"op": "system_stats"})
 
     def probe(self) -> dict:
         """Ask the sandbox to try to read the future in several ways; returns what happened."""
