@@ -203,6 +203,7 @@ class PredictionLog:
 
     def __init__(self):
         self.entries, self._keys, self._pending = [], set(), []
+        self._by = {}               # (task, target) -> its entries in insertion order: of() / targets() stay O(1) per target
         self.seen_fixes = set()     # fixes already traced back (SZZ) by outcome_notes
         self.blamed = {}            # introducer sha -> (fix sha, fix ts) of the earliest fix that blamed it
 
@@ -223,15 +224,15 @@ class PredictionLog:
             return []
         self._keys.add(key)
         self.entries.append(e)
+        self._by.setdefault((e["task"], e["target"]), []).append(e)
         self._pending.append(e)
         return [e]
 
     def of(self, target, task="risky", as_of=None):
-        return [e for e in self.entries if e["target"] == target and e["task"] == task
-                and (as_of is None or e["as_of"] <= as_of)]
+        return [e for e in self._by.get((task, target), ()) if as_of is None or e["as_of"] <= as_of]
 
     def targets(self, task="risky"):
-        return {e["target"] for e in self.entries if e["task"] == task}
+        return {t for k, t in self._by if k == task}
 
     def drain(self) -> list[dict]:
         out, self._pending = self._pending, []
