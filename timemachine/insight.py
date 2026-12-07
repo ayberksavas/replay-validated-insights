@@ -293,7 +293,7 @@ class ClaudeInsight(KBHeuristic):
     def __init__(self, prefilter=0.5, min_llm=3, max_llm=12, diff_lines=40, per_file=12, issue_pool=8,
                  gate_ratio=2.0, effort="low", measure_naive=True, change_pool=8, patch_files=2, patch_lines=300,
                  patch_effort="medium", write_patches=True, memory=False, notes_per_request=6, note_chars=320,
-                 notes_per_packet=2, note_kinds=None):
+                 notes_per_packet=2, note_kinds=None, use_kb=True, kb_select=None, kb_facts=None, arch_context=False):
         super().__init__()
         # memory: False | True/"real" (the notes as written) | "generic" / "shuffled" (placebo controls, see _placebo)
         if memory not in (False, True, "real", "generic", "shuffled"):
@@ -309,6 +309,16 @@ class ClaudeInsight(KBHeuristic):
         self.diff_lines, self.per_file = diff_lines, per_file
         self.issue_pool, self.gate_ratio, self.effort = issue_pool, gate_ratio, effort
         self.measure_naive = measure_naive
+        # use_kb=False is the control for "how much does the knowledge base help Claude": the commits Claude
+        # reviews are a seeded random sample (same number) instead of the KB's riskiest, packets carry no
+        # history (file commits/fixes, author experience), and unreviewed commits are ordered at random
+        self.use_kb = use_kb
+        # the two ways Claude uses the KB, switchable on their own to see which one helps:
+        # kb_select = the KB picks which commits Claude reviews; kb_facts = file/author history in each packet
+        self.kb_select = use_kb if kb_select is None else kb_select
+        self.kb_facts = use_kb if kb_facts is None else kb_facts
+        # arch_context: architecture facts from the code at T (who imports the file, import cycles, tests)
+        self.arch_context, self._arch, self._arch_step = arch_context, None, (None, {}, set())
         self.stats = Counter()
         self._review_key, self._review = None, None
         self._diffs = (None, {})      # diffs of the current step, fetched from the host once
@@ -361,11 +371,19 @@ class ClaudeInsight(KBHeuristic):
     def _packet(self, view, kb, cid, sha, f, compact=True, notes=""):
         c = kb.commit(sha)
         code = [x for x in kb.commit_files(sha) if not x["is_test"] and not x["is_doc"]]
-        lines = [f"{cid} | {clip(c['message'].splitlines()[0] if c['message'] else '', 100)}",
-                 f"author: {f['author_prior_commits']} earlier commits in this repo", "files:"]
+        lines = [f"{cid} | {clip(c['message'].splitlines()[0] if c['message'] else '', 100)}"]
+        if self.kb_facts:
+            lines.append(f"author: {f['author_prior_commits']} earlier commits in this repo")
+        lines.append("files:")
+        fan, cyc = self._arch_facts(view)
         for x in code[:8]:
-            h = kb.file_stats(x["path"], exclude_sha=sha)
-            lines.append(f"  {x['path']} +{x['added'] or 0}/-{x['deleted'] or 0} hist={h['commits']}c/{h['fixes']}f")
+            arch = (f" imported_by={fan.get(x['path'], 0)}" + (" in_import_cycle" if x["path"] in cyc else "")
+                    + f" tests_import_it={len(self._arch.tested_by.get(x['path'], ()))}") if self.arch_context and self._arch else ""
+            if self.kb_facts:
+                h = kb.file_stats(x["path"], exclude_sha=sha)
+                lines.append(f"  {x['path']} +{x['added'] or 0}/-{x['deleted'] or 0} hist={h['commits']}c/{h['fixes']}f{arch}")
+            else:
+                lines.append(f"  {x['path']} +{x['added'] or 0}/-{x['deleted'] or 0}{arch}")
         if len(code) > 8:
             lines.append(f"  … {len(code) - 8} more code files")
         lines.append(f"tests touched: {'yes' if f['touches_tests'] else 'no'}")
@@ -394,8 +412,10 @@ class ClaudeInsight(KBHeuristic):
         feats = {c["sha"]: kb.commit_features(c["sha"]) for c in candidates}
         code = [s for s, f in feats.items() if not f["docs_only"] and f["n_code_files"]]
         m = max(self.min_llm, min(self.max_llm, math.ceil(self.prefilter * len(candidates))))
-        by_risk = sorted(code, key=lambda s: -self.risk_score(feats[s]))[:m]
-        by_tests = sorted((s for s in code if self.needs_tests_candidate(feats[s])), key=lambda s: -self.tests_score(feats[s]))[:m]
+        rank = (lambda s: -self.risk_score(feats[s])) if self.kb_select else (lambda s: self._coin(view, s))
+        by_risk = sorted(code, key=rank)[:m]
+        by_tests = sorted((s for s in code if self.needs_tests_candidate(feats[s])),
+                          key=(lambda s: -self.tests_score(feats[s])) if self.kb_select else (lambda s: self._coin(view, s)))[:m]
         chosen = list(dict.fromkeys(by_risk + by_tests))
         self.stats["commits_seen"] += len(candidates)
         self.stats["commits_sent"] += len(chosen)
@@ -432,6 +452,27 @@ class ClaudeInsight(KBHeuristic):
         self._review_key, self._review = key, result
         return result
 
+    def _arch_facts(self, view):
+        """(fan-in per module, modules in an import cycle) from the code at T, once per step."""
+        if not self.arch_context:
+            return {}, set()
+        if self._arch_step[0] != view.as_of:
+            code = getattr(view, "code", None)
+            if code is None:
+                return {}, set()
+            from .system.arch import Architecture
+            code.refresh()
+            if self._arch is None:
+                self._arch = Architecture(code)
+            self._arch.refresh()
+            self._arch_step = (view.as_of, dict(self._arch.fan_in()), {p for c in self._arch.cycles() for p in c})
+        return self._arch_step[1], self._arch_step[2]
+
+    @staticmethod
+    def _coin(view, sha):
+        """Deterministic pseudo-random number per (T, commit): the no-KB control's ordering."""
+        return zlib.crc32(f"{view.as_of}:{sha}".encode()) / 2 ** 32
+
     @staticmethod
     def _norm(scores):
         lo, hi = min(scores.values(), default=0), max(scores.values(), default=0)
@@ -439,7 +480,8 @@ class ClaudeInsight(KBHeuristic):
 
     def risky_commits(self, view, candidates):
         kb = self.kb(view)
-        h = {c["sha"]: self.risk_score(kb.commit_features(c["sha"])) for c in candidates}
+        h = {c["sha"]: (self.risk_score(kb.commit_features(c["sha"])) if self.kb_select else self._coin(view, c["sha"]))
+             for c in candidates}
         rev = self._reviewed(view, candidates)
         if rev is None:   # no LLM answer: exactly the heuristic ranking
             return [Flag(s, v) for s, v in h.items()]

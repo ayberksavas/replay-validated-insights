@@ -39,6 +39,11 @@ def add_replay_args(p, demo=False):
     p.add_argument("--model", default=None, help="Claude model for claude_insight (default claude-opus-5-5)")
     p.add_argument("--token-budget", type=int, default=300_000, help="stop calling Claude after this many tokens")
     p.add_argument("--max-cost", type=float, default=None, metavar="USD", help="stop calling Claude once this many dollars are spent")
+    p.add_argument("--kb-parts", default=None, metavar="P1,P2",
+                   help="claude_insight: which KB uses are on: select (KB picks the commits Claude reviews), facts (file and "
+                        "author history in the prompt), arch (architecture of the code at T in the prompt)")
+    p.add_argument("--no-kb", action="store_true", help="claude_insight without the knowledge base: a random sample of commits "
+                                                        "to review and no history in the prompt (control run)")
     p.add_argument("--memory", default=None, metavar="NOTEBOOK",
                    help="claude_insight: read/write dated insight notes in this per-repo JSONL notebook and put the "
                         "relevant ones in its prompts (a notebook with notes newer than the first T is refused)")
@@ -167,6 +172,14 @@ def main():
         return
     llm = make_llm(a, d, names)
     mem = {"memory_paths": {"claude_insight": a.memory}, "options": {"claude_insight": {"memory": a.memory_mode, **({"note_kinds": a.note_kinds} if a.note_kinds else {})}}} if a.memory else {}
+    if a.no_kb:   # control run: Claude without the knowledge base (random review sample, no history in packets)
+        mem.setdefault("options", {}).setdefault("claude_insight", {})["use_kb"] = False
+    if a.kb_parts:  # which part of the KB helps: select, facts, arch (comma list; parts not named are off)
+        parts = {x.strip() for x in a.kb_parts.split(",")}
+        mem.setdefault("options", {}).setdefault("claude_insight", {}).update(
+            kb_select="select" in parts, kb_facts="facts" in parts, arch_context="arch" in parts)
+        if "arch" in parts:
+            mem["code_snapshot"] = {"claude_insight"}
     if a.cmd == "coverage":
         from .coverage import bug_coverage, render
         res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,

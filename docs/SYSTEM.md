@@ -161,6 +161,22 @@ bugs. With 24 bugs in total, a difference of one or two bugs is within noise. No
 the KB heuristic on Output 1; reviewing with Claude is still worth it for the explanation per flag and for
 Output 8 (next change), where it was far ahead in earlier runs.
 
+### Does the knowledge base help Claude?
+Same setting, each model run with the KB and without it (`--no-kb`: Claude reviews a seeded random sample of
+the same size and its prompt has no file or author history, only the commit message and the diff). Script:
+`runs/live/run_kb_ablation.sh`; report: `runs/live/make_report.py` builds an HTML page from the run files.
+
+| model | bugs found without KB | with KB | precision without -> with |
+|---|---|---|---|
+| Opus 5.5 | 7 | 11 | 0.18 -> 0.38 |
+| Sonnet 5.5 | 6 | 9 | 0.11 -> 0.26 |
+| Haiku 5.5 | 8 | 10 | 0.24 -> 0.32 |
+
+Every model finds more bugs, and is right more often, with the KB. With Sonnet, notes from the system's own
+earlier mistakes on top of the KB found 10. `--kb-parts select,facts,arch` switches the KB's uses on one at a
+time (which commits Claude reviews, history in the prompt, architecture of the code at T in the prompt);
+those runs have not been done yet. Total API spend for all live runs: about $2.5.
+
 ## Limits
 - Architecture is parsed for Python (ast) and JS/TS (relative imports); other languages get change records,
   findings from history and the wiki, but no import graph.

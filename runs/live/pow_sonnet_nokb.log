@@ -1,0 +1,36 @@
+bugs in candidate windows: 24
+
+recall by bug type (flagged in the top share at T):
+  type                  bugs      claude_insight        kb_heuristic
+  logic (other)           12           4 (0.333)            9 (0.75)
+  docs/typo                5             1 (0.2)             2 (0.4)
+  crash/exception          3           1 (0.333)           1 (0.333)
+  build/packaging          3             0 (0.0)             0 (0.0)
+  performance              1             0 (0.0)             0 (0.0)
+
+what a commit-level warning at T can reach:
+  fixes in the windows: 383, untraceable (no blamed line): 86
+  bug-introducing commits: 499: reachable 24, older than the lookback 393, introduced after T 82, not in store 0 (share reachable 0.048)
+
+review budget vs recall (tokens/commit 233):
+   share  commits   ~tokens      claude_insight        kb_heuristic
+    0.05       53     12349               0.125               0.417
+     0.1       72     16776               0.167               0.458
+     0.2      118     27494               0.333                 0.5
+     0.3      172     40076               0.458               0.583
+     0.5      258     60114                 0.5                0.75
+    0.75      390     90870               0.667               0.958
+     1.0      498    116034                 1.0                 1.0
+
+missed by every predictor (examples):
+  [docs/typo] d7db4e3c15 Added the license to the main readme.  <- fixed by: fix spelling (#153)  ranks {'claude_insight': 16, 'kb_heuristic': 48}/65
+  [crash/exception] 20291d0dd3 Added tasks objects and task.inspect. (#88)  <- fixed by: Fix parsing error for services and tasks (#132)  ranks {'claude_insight': 39, 'kb_heuristic': 12}/47
+  [logic (other)] 6b1b9586cb Added docker-compose ps. (#124)  <- fixed by: Fix bug when checking for the experimental message when ther  ranks {'claude_insight': 12, 'kb_heuristic': 8}/20
+  [performance] a893d3664b ✨ Add docker.compose.restart() (#268)  <- fixed by: Fixed compose.restart by adding services and made timeout pa  ranks {'claude_insight': 4, 'kb_heuristic': 6}/17
+  [crash/exception] d34b2ff64f :bug: Fix parsing of a podman container (#336)  <- fixed by: Fix NetworkBindings parsing error (#362)  ranks {'claude_insight': 5, 'kb_heuristic': 4}/6
+  [build/packaging] bc9a3cb399 fix: Constrain the minimum bound of pydantic. (#389)  <- fixed by: :bug: Prevent the user from installing pydantic v2 (#430)  ranks {'claude_insight': 4, 'kb_heuristic': 4}/4
+  [build/packaging] 751e284f99 :zap: CI - Run some tests in parralel (#417)  <- fixed by: :bug: Fixing the ci (#445)  ranks {'claude_insight': 14, 'kb_heuristic': 6}/14
+  [build/packaging] bf907b7189 :wrench: Rework the CI, fix connection reset by peer (#414)  <- fixed by: :bug: Fixing the ci (#445)  ranks {'claude_insight': 13, 'kb_heuristic': 10}/14
+  [docs/typo] db2bd7ce9c Add test for rendering of docs (#611)  <- fixed by: Fix "Render docs" CI job (#628)  ranks {'claude_insight': 7, 'kb_heuristic': 6}/11
+  [docs/typo] 5ad0153112 :writing_hand: Made the arguments part prettier in docs (#610)  <- fixed by: Fix "Render docs" CI job (#628)  ranks {'claude_insight': 6, 'kb_heuristic': 7}/11
+  [logic (other)] 5fe0ea5e37 Bump version to 0.74.0 (#652)  <- fixed by: Fixed secrets and added tests (#673)  ranks {'claude_insight': 4, 'kb_heuristic': 3}/4

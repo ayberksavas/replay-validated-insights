@@ -1,0 +1,397 @@
+{
+  "coverage": {
+    "positives": 24,
+    "by_category": {
+      "logic (other)": {
+        "bugs": 12,
+        "claude_insight": {
+          "caught": 5,
+          "recall": 0.417
+        },
+        "kb_heuristic": {
+          "caught": 9,
+          "recall": 0.75
+        }
+      },
+      "docs/typo": {
+        "bugs": 5,
+        "claude_insight": {
+          "caught": 1,
+          "recall": 0.2
+        },
+        "kb_heuristic": {
+          "caught": 2,
+          "recall": 0.4
+        }
+      },
+      "crash/exception": {
+        "bugs": 3,
+        "claude_insight": {
+          "caught": 1,
+          "recall": 0.333
+        },
+        "kb_heuristic": {
+          "caught": 1,
+          "recall": 0.333
+        }
+      },
+      "build/packaging": {
+        "bugs": 3,
+        "claude_insight": {
+          "caught": 0,
+          "recall": 0.0
+        },
+        "kb_heuristic": {
+          "caught": 0,
+          "recall": 0.0
+        }
+      },
+      "performance": {
+        "bugs": 1,
+        "claude_insight": {
+          "caught": 0,
+          "recall": 0.0
+        },
+        "kb_heuristic": {
+          "caught": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    "reach": {
+      "fixes": 383,
+      "untraceable_fixes": 86,
+      "introduced_before_lookback": 393,
+      "reachable": 24,
+      "introduced_after_T": 82,
+      "introducers": 499,
+      "share_reachable": 0.048
+    },
+    "budget_curve": {
+      "tokens_per_reviewed_commit": 233,
+      "points": [
+        {
+          "review_share": 0.05,
+          "commits_reviewed": 53,
+          "est_tokens": 12349,
+          "claude_insight": 0.167,
+          "kb_heuristic": 0.417
+        },
+        {
+          "review_share": 0.1,
+          "commits_reviewed": 72,
+          "est_tokens": 16776,
+          "claude_insight": 0.208,
+          "kb_heuristic": 0.458
+        },
+        {
+          "review_share": 0.2,
+          "commits_reviewed": 118,
+          "est_tokens": 27494,
+          "claude_insight": 0.375,
+          "kb_heuristic": 0.5
+        },
+        {
+          "review_share": 0.3,
+          "commits_reviewed": 172,
+          "est_tokens": 40076,
+          "claude_insight": 0.458,
+          "kb_heuristic": 0.583
+        },
+        {
+          "review_share": 0.5,
+          "commits_reviewed": 258,
+          "est_tokens": 60114,
+          "claude_insight": 0.5,
+          "kb_heuristic": 0.75
+        },
+        {
+          "review_share": 0.75,
+          "commits_reviewed": 390,
+          "est_tokens": 90870,
+          "claude_insight": 0.667,
+          "kb_heuristic": 0.958
+        },
+        {
+          "review_share": 1.0,
+          "commits_reviewed": 498,
+          "est_tokens": 116034,
+          "claude_insight": 1.0,
+          "kb_heuristic": 1.0
+        }
+      ]
+    },
+    "missed_by_all": [
+      {
+        "T": 1609459200,
+        "sha": "d7db4e3c15",
+        "category": "docs/typo",
+        "commit": "Added the license to the main readme.",
+        "fixed_by": "fix spelling (#153)",
+        "rank": {
+          "claude_insight": 16,
+          "kb_heuristic": 48
+        },
+        "candidates": 65
+      },
+      {
+        "T": 1612051200,
+        "sha": "20291d0dd3",
+        "category": "crash/exception",
+        "commit": "Added tasks objects and task.inspect. (#88)",
+        "fixed_by": "Fix parsing error for services and tasks (#132)",
+        "rank": {
+          "claude_insight": 39,
+          "kb_heuristic": 12
+        },
+        "candidates": 47
+      },
+      {
+        "T": 1614643200,
+        "sha": "6b1b9586cb",
+        "category": "logic (other)",
+        "commit": "Added docker-compose ps. (#124)",
+        "fixed_by": "Fix bug when checking for the experimental message when there is no output.(#141)",
+        "rank": {
+          "claude_insight": 12,
+          "kb_heuristic": 8
+        },
+        "candidates": 20
+      },
+      {
+        "T": 1635379200,
+        "sha": "a893d3664b",
+        "category": "performance",
+        "commit": "\u2728 Add docker.compose.restart() (#268)",
+        "fixed_by": "Fixed compose.restart by adding services and made timeout parameter optional (#278)",
+        "rank": {
+          "claude_insight": 5,
+          "kb_heuristic": 6
+        },
+        "candidates": 17
+      },
+      {
+        "T": 1656115200,
+        "sha": "d34b2ff64f",
+        "category": "crash/exception",
+        "commit": ":bug: Fix parsing of a podman container (#336)",
+        "fixed_by": "Fix NetworkBindings parsing error (#362)",
+        "rank": {
+          "claude_insight": 5,
+          "kb_heuristic": 4
+        },
+        "candidates": 6
+      },
+      {
+        "T": 1671667200,
+        "sha": "bc9a3cb399",
+        "category": "build/packaging",
+        "commit": "fix: Constrain the minimum bound of pydantic. (#389)",
+        "fixed_by": ":bug: Prevent the user from installing pydantic v2 (#430)",
+        "rank": {
+          "claude_insight": 4,
+          "kb_heuristic": 4
+        },
+        "candidates": 4
+      },
+      {
+        "T": 1676851200,
+        "sha": "bf907b7189",
+        "category": "build/packaging",
+        "commit": ":wrench: Rework the CI, fix connection reset by peer (#414)",
+        "fixed_by": ":bug: Fixing the ci (#445)",
+        "rank": {
+          "claude_insight": 13,
+          "kb_heuristic": 10
+        },
+        "candidates": 14
+      },
+      {
+        "T": 1676851200,
+        "sha": "751e284f99",
+        "category": "build/packaging",
+        "commit": ":zap: CI - Run some tests in parralel (#417)",
+        "fixed_by": ":bug: Fixing the ci (#445)",
+        "rank": {
+          "claude_insight": 14,
+          "kb_heuristic": 6
+        },
+        "candidates": 14
+      },
+      {
+        "T": 1723507200,
+        "sha": "5ad0153112",
+        "category": "docs/typo",
+        "commit": ":writing_hand: Made the arguments part prettier in docs (#610)",
+        "fixed_by": "Fix \"Render docs\" CI job (#628)",
+        "rank": {
+          "claude_insight": 6,
+          "kb_heuristic": 7
+        },
+        "candidates": 11
+      },
+      {
+        "T": 1723507200,
+        "sha": "db2bd7ce9c",
+        "category": "docs/typo",
+        "commit": "Add test for rendering of docs (#611)",
+        "fixed_by": "Fix \"Render docs\" CI job (#628)",
+        "rank": {
+          "claude_insight": 7,
+          "kb_heuristic": 6
+        },
+        "candidates": 11
+      },
+      {
+        "T": 1733875200,
+        "sha": "5fe0ea5e37",
+        "category": "logic (other)",
+        "commit": "Bump version to 0.74.0 (#652)",
+        "fixed_by": "Fixed secrets and added tests (#673)",
+        "rank": {
+          "claude_insight": 4,
+          "kb_heuristic": 3
+        },
+        "candidates": 4
+      }
+    ]
+  },
+  "results": [
+    {
+      "predictor": "kb_heuristic",
+      "output1_risky_change": {
+        "precision": 0.51,
+        "recall": 0.544,
+        "f1": 0.493,
+        "positives": 24,
+        "replay_points": 15,
+        "median_lead_days": 29.7
+      },
+      "output2_missing_tests": {
+        "precision": 0.775,
+        "recall": 0.571,
+        "f1": 0.624,
+        "positives": 146,
+        "replay_points": 40
+      },
+      "output3_similar_issue_hit@k": {
+        "hit_rate": null,
+        "n_dup_issues": 0,
+        "replay_points": 0
+      },
+      "sandbox": {
+        "pid": 11420,
+        "dir": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_sandbox_kb_heuristic_qi20cmjn",
+        "runtime": "process",
+        "container": null,
+        "events_received": 5463,
+        "steps": 49,
+        "host_requests": {
+          "git_introducers": 77
+        },
+        "kb": {
+          "as_of": 1733875200,
+          "events": 5463,
+          "commits": 739,
+          "files": 377,
+          "issues": 196,
+          "prs": 454,
+          "fixes": 97,
+          "bug_issues": 14
+        },
+        "predictor_stats": {}
+      }
+    },
+    {
+      "predictor": "claude_insight",
+      "output1_risky_change": {
+        "precision": 0.177,
+        "recall": 0.244,
+        "f1": 0.182,
+        "positives": 24,
+        "replay_points": 15,
+        "median_lead_days": 16.8
+      },
+      "output2_missing_tests": {
+        "precision": 0.71,
+        "recall": 0.547,
+        "f1": 0.584,
+        "positives": 146,
+        "replay_points": 40
+      },
+      "output3_similar_issue_hit@k": {
+        "hit_rate": null,
+        "n_dup_issues": 0,
+        "replay_points": 0
+      },
+      "sandbox": {
+        "pid": 68680,
+        "dir": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_sandbox_claude_insight_z1nqb82z",
+        "runtime": "process",
+        "container": null,
+        "events_received": 5463,
+        "steps": 49,
+        "host_requests": {
+          "git_diff": 498,
+          "llm_requests": 47,
+          "git_introducers": 77
+        },
+        "kb": {
+          "as_of": 1733875200,
+          "events": 5463,
+          "commits": 739,
+          "files": 377,
+          "issues": 196,
+          "prs": 454,
+          "fixes": 97,
+          "bug_issues": 14
+        },
+        "predictor_stats": {
+          "commits_seen": 498,
+          "commits_sent": 300,
+          "diff_chars_raw": 4648874,
+          "diff_chars_naive": 3008134,
+          "naive_chars": 4192176,
+          "naive_requests": 498,
+          "diff_chars_sent": 129340,
+          "requests": 47,
+          "prompt_chars": 280546,
+          "system_chars": 104857,
+          "llm_scored": 300
+        }
+      }
+    }
+  ],
+  "run": {
+    "checkpoints": 49,
+    "replay_points": 49,
+    "issue_queries": 0,
+    "events_total": 6086,
+    "events_fed_once": 5463,
+    "rows_a_rebuild_would_copy": 159595,
+    "wall_seconds": 264.3,
+    "llm": {
+      "model": "claude-opus-5-5",
+      "mode": "live",
+      "calls": {
+        "requests": 47,
+        "requests_commits": 47,
+        "api_calls": 47
+      },
+      "usage": {
+        "input_tokens": 79972,
+        "output_tokens": 12245,
+        "cache_creation_input_tokens": 1071,
+        "cache_read_input_tokens": 49266
+      },
+      "tokens_spent": 142554,
+      "cost_usd": 0.5799962,
+      "budget": 5000000,
+      "max_cost_usd": 1.2,
+      "errors": []
+    },
+    "probe": null,
+    "runtime": "process",
+    "container_check": null
+  }
+}
