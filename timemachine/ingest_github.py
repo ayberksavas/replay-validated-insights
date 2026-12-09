@@ -9,14 +9,17 @@ issues and comments updated since then and stops paging events once a page is en
 `full=True` re-fetches everything."""
 import json
 import os
+import re
 import shutil
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from .store import connect
 
 API = "https://api.github.com/"
+PAGE_CAP = 99      # GitHub answers HTTP 422 for page 100 of large listings (observed on spacetelescope/jwst: 9,900 items)
 
 
 def ts(s):
@@ -32,6 +35,7 @@ class GitHub:
         self.gh = shutil.which("gh")
         self.token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
         self.requests = 0
+        self.capped = []
 
     @property
     def transport(self):
@@ -41,7 +45,11 @@ class GitHub:
         url = f"{endpoint}{'&' if '?' in endpoint else '?'}page={n}"
         self.requests += 1
         if self.gh:
-            p = subprocess.run([self.gh, "api", url], capture_output=True, text=True, encoding="utf-8")
+            for attempt in range(5):         # GitHub answers 5xx / drops streams now and then: wait and retry
+                p = subprocess.run([self.gh, "api", url], capture_output=True, text=True, encoding="utf-8")
+                if not p.returncode or not re.search(r"HTTP 5\d\d|stream error|timeout|timed out|connection|EOF", p.stderr, re.I) or attempt == 4:
+                    break
+                time.sleep(2 ** attempt * 3)
             if p.returncode:
                 raise RuntimeError(f"gh api {url}: {p.stderr.strip()[:300]}")
             return json.loads(p.stdout)
@@ -57,7 +65,10 @@ class GitHub:
                                    "Install gh and run `gh auth login`, or set GITHUB_TOKEN, then re-run.") from e
             raise
 
-    def pages(self, endpoint, stop=None):
+    def pages(self, endpoint, stop=None, resume=None):
+        """Yield pages until a short page. GitHub refuses page 100 of a large listing (HTTP 422): `resume(endpoint, last_page)`
+        returns the endpoint to continue from (sorted-by-updated lists restart with `since=<last updated_at>`);
+        without it the listing stops there and `self.capped` records the endpoint (partial data, not an error)."""
         n = 1
         while True:
             items = self.page(endpoint, n)
@@ -66,7 +77,20 @@ class GitHub:
             yield items
             if len(items) < 100 or (stop and stop(items)):
                 return
-            n += 1
+            if n >= PAGE_CAP:
+                nxt = resume(endpoint, items) if resume else None
+                if not nxt or nxt == endpoint:
+                    self.capped.append(endpoint.split("?")[0])
+                    return
+                endpoint, n = nxt, 1
+            else:
+                n += 1
+
+
+def restart_since(endpoint, items):
+    """Continue a `sort=updated&direction=asc` listing from the last item seen (boundary rows repeat; inserts are idempotent)."""
+    base = re.sub(r"&since=[^&]*", "", endpoint)
+    return f"{base}&since={items[-1]['updated_at']}"
 
 
 def ingest_github(slug: str, db_path: str, full: bool = False, log=print):
@@ -82,7 +106,7 @@ def ingest_github(slug: str, db_path: str, full: bool = False, log=print):
     counts = {"issues": 0, "events": 0, "comments": 0}
 
     def issues():
-        for items in gh.pages(f"repos/{slug}/issues?state=all&per_page=100&sort=updated&direction=asc{upd}"):
+        for items in gh.pages(f"repos/{slug}/issues?state=all&per_page=100&sort=updated&direction=asc{upd}", resume=restart_since):
             for i in items:
                 db.execute("INSERT OR REPLACE INTO issues VALUES(?,?,?,?,?,?)",
                            (i["number"], int("pull_request" in i), ts(i["created_at"]),
@@ -90,7 +114,7 @@ def ingest_github(slug: str, db_path: str, full: bool = False, log=print):
             counts["issues"] += len(items)
 
     def comments(kind, endpoint, url_key):
-        for items in gh.pages(f"repos/{slug}/{endpoint}?per_page=100&sort=updated&direction=asc{upd}"):
+        for items in gh.pages(f"repos/{slug}/{endpoint}?per_page=100&sort=updated&direction=asc{upd}", resume=restart_since):
             for c in items:
                 num = int(c[url_key].rsplit("/", 1)[-1])
                 db.execute("INSERT OR REPLACE INTO comments VALUES(?,?,?,?,?,?)",
@@ -130,6 +154,9 @@ def ingest_github(slug: str, db_path: str, full: bool = False, log=print):
             log(f"github: kept {counts} ({gh.requests} requests); re-run later to complete")
             counts["incomplete"] = label
             return counts
+    for c in gh.capped:
+        log(f"github: WARNING {c} has more than {PAGE_CAP * 100:,} entries and GitHub cannot page further: "
+            "only the newest are stored (events come newest first, so the oldest are missing)")
     db.execute("INSERT OR REPLACE INTO meta VALUES(?,?)", (key, started))
     db.commit()
     log(f"github: {counts['issues']} issues/PRs, {counts['events']} new events, {counts['comments']} comments "
