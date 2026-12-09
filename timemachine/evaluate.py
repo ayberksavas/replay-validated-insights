@@ -11,6 +11,7 @@ import time
 from collections import Counter, defaultdict
 
 from .groundtruth import Oracle, DAY, DUP_RE
+from .metrics import pool_step, pooled
 from .view import TimeView
 
 
@@ -38,7 +39,7 @@ def _top(flags, n_top):
 
 def replay(db_path, repo, predictor, replay_times, window_days=180, lookback_days=30, top_frac=0.2, k=5, redact=True):
     oracle = Oracle(db_path, repo)
-    rows = {"risky": [], "tests": [], "dups": []}
+    rows = {"risky": [], "tests": [], "dups": [], "risky_pool": [], "tests_pool": []}
     lead = []
     for T in replay_times:
         view = TimeView(db_path, repo, T)
@@ -50,12 +51,15 @@ def replay(db_path, repo, predictor, replay_times, window_days=180, lookback_day
         # Output 1
         buggy = {s: t for s, t in oracle.buggy_commits(T, window_days).items() if s in shas}
         flagged = {f.target for f in _top(predictor.risky_commits(view, cands), n_top)}
-        if buggy:  # no positives at this T: precision/recall are undefined, so skip rather than score 0
+        rows["risky_pool"].append(pool_step(flagged, set(buggy), len(cands)))   # every step: flags in quiet steps are false alarms
+        if buggy:  # no positives at this T: macro precision/recall are undefined, so the macro average skips it
             rows["risky"].append(prf(flagged, set(buggy)) + (len(cands), len(buggy)))
         lead += [(buggy[s] - T) / DAY for s in flagged & set(buggy)]
         # Output 2
         covered = oracle.untested_later_covered(T, window_days, shas)
-        flags = _top(predictor.missing_tests(view, cands), n_top)
+        all_flags = predictor.missing_tests(view, cands)
+        flags = _top(all_flags, n_top)
+        rows["tests_pool"].append(pool_step({f.target for f in flags}, set(covered), len(all_flags)))
         if covered:
             rows["tests"].append(prf({f.target for f in flags}, set(covered)) + (len(cands), len(covered)))
         # Output 3: each new issue is queried with the view as of just before its creation
@@ -79,10 +83,13 @@ def summarize(rows, lead, name):
     return {
         "predictor": name,
         "output1_risky_change": {"precision": avg(rows["risky"], 0), "recall": avg(rows["risky"], 1), "f1": avg(rows["risky"], 2),
+                                  "pooled": pooled(rows.get("risky_pool", [])),
                                   "positives": sum(r[4] for r in rows["risky"]), "replay_points": len(rows["risky"]), "median_lead_days": round(statistics.median(lead), 1) if lead else None},
         "output2_missing_tests": {"precision": avg(rows["tests"], 0), "recall": avg(rows["tests"], 1), "f1": avg(rows["tests"], 2),
+                                   "pooled": pooled(rows.get("tests_pool", [])),
                                    "positives": sum(r[4] for r in rows["tests"]), "replay_points": len(rows["tests"])},
-        "output3_similar_issue_hit@k": {"hit_rate": avg(rows["dups"], 0), "n_dup_issues": sum(r[1] for r in rows["dups"]), "replay_points": len(rows["dups"])},
+        "output3_similar_issue_hit@k": {"hit_rate": avg(rows["dups"], 0), "n_dup_issues": sum(r[1] for r in rows["dups"]), "replay_points": len(rows["dups"]),
+                                        "hit_rate_pooled": round(sum(r[0] * r[1] for r in rows["dups"]) / sum(r[1] for r in rows["dups"]), 3) if rows["dups"] else None},
     }
 
 
@@ -126,7 +133,7 @@ def replay_incremental(db_path, repo, predictors, replay_times, window_days=180,
                                       root=(sandbox_dirs or {}).get(name), memory_path=(memory_paths or {}).get(name),
                                       code_snapshot=(name in code_snapshot) if isinstance(code_snapshot, (set, list, tuple)) else code_snapshot,
                                       timeline=timeline, runtime=runtime, **({"image": image} if image else {}))
-        rows = {n: {"risky": [], "tests": [], "dups": defaultdict(lambda: [0, 0])} for n in hosts}
+        rows = {n: {"risky": [], "tests": [], "dups": defaultdict(lambda: [0, 0]), "risky_pool": [], "tests_pool": []} for n in hosts}
         lead = {n: [] for n in hosts}
         active, steps, probes = set(), [], {}
         plan = plan_checkpoints(oracle, replay_times, lookback_days)
@@ -151,13 +158,17 @@ def replay_incremental(db_path, repo, predictors, replay_times, window_days=180,
                     ranked = _top(h.risky(cands), len(cands))
                     top_r = ranked[:n_top]
                     flagged = {f.target for f in top_r}
+                    rows[n]["risky_pool"].append(pool_step(flagged, set(buggy), len(cands)))
                     if buggy:
                         rows[n]["risky"].append(prf(flagged, set(buggy)) + (len(cands), len(buggy)))
                     lead[n] += [(buggy[s] - T) / DAY for s in flagged & set(buggy)]
-                    top_t = _top(h.tests(cands), n_top)
+                    all_t = h.tests(cands)
+                    top_t = _top(all_t, n_top)
+                    rows[n]["tests_pool"].append(pool_step({f.target for f in top_t}, set(covered), len(all_t)))
                     if covered:
                         rows[n]["tests"].append(prf({f.target for f in top_t}, set(covered)) + (len(cands), len(covered)))
                     step["by_predictor"][n] = {
+                        "tests_pool": len(all_t),
                         "risky": [{"sha": f.target, "score": round(f.score, 3), "why": f.why,
                                    "bug_fixed_at": buggy.get(f.target)} for f in top_r],
                         "tests": [{"sha": f.target, "why": f.why, "covered_at": covered.get(f.target)} for f in top_t],

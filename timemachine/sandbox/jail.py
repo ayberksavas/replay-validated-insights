@@ -59,6 +59,12 @@ def install_jail(root: str) -> str:
         return any(n == r or n.startswith(r.rstrip(os.sep) + os.sep) for r in roots)
 
     def deny(event, args):
+        # leave a trace the host reads after the run, even if the code under test swallows the exception
+        # (fd 2 is the host-owned worker log; os.write is not an audited event, so this cannot recurse)
+        try:
+            os.write(2, f"TM_JAIL_DENY\t{event}\t{args!r:.200}\n".replace("\r", " ").encode("utf-8", "replace"))
+        except OSError:
+            pass
         raise PermissionError(f"sandbox: {event} blocked {args!r:.200}")
 
     def hook(event, args):
