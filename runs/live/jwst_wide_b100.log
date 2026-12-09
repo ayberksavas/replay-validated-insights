@@ -1,0 +1,123 @@
+audit: 0 HIGH, 0 warnings, 2651 host requests, 55 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/jwst_wide_b100/tm_sandbox_claude_insight_z02l504t
+[
+  {
+    "predictor": "claude_insight",
+    "output1_risky_change": {
+      "precision": 0.159,
+      "recall": 0.499,
+      "f1": 0.223,
+      "pooled": {
+        "precision": 0.14,
+        "recall": 0.518,
+        "f1": 0.22,
+        "hits": 58,
+        "flagged": 415,
+        "positives": 112,
+        "candidates": 2192,
+        "steps": 49,
+        "steps_with_positives": 41,
+        "base_rate": 0.051,
+        "random_precision": 0.051,
+        "random_recall": 0.189,
+        "lift": 2.74
+      },
+      "positives": 112,
+      "replay_points": 41,
+      "median_lead_days": 84.1
+    },
+    "output2_missing_tests": {
+      "precision": 0.937,
+      "recall": 0.312,
+      "f1": 0.464,
+      "pooled": {
+        "precision": 0.901,
+        "recall": 0.311,
+        "f1": 0.463,
+        "hits": 374,
+        "flagged": 415,
+        "positives": 1201,
+        "candidates": 1113,
+        "steps": 49,
+        "steps_with_positives": 49,
+        "base_rate": 0.848,
+        "random_precision": 0.849,
+        "random_recall": 0.293,
+        "lift": 1.06
+      },
+      "positives": 1201,
+      "replay_points": 49
+    },
+    "output3_similar_issue_hit@k": {
+      "hit_rate": 0.0,
+      "n_dup_issues": 6,
+      "replay_points": 5,
+      "hit_rate_pooled": 0.0
+    },
+    "sandbox": {
+      "pid": 88728,
+      "dir": "/var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_claude_insight_z02l504t",
+      "runtime": "process",
+      "container": null,
+      "events_received": 56181,
+      "steps": 55,
+      "host_requests": {
+        "git_diff": 2192,
+        "llm_requests": 55,
+        "git_introducers": 459
+      },
+      "kb": {
+        "as_of": 1733875200,
+        "events": 56181,
+        "commits": 6873,
+        "files": 6742,
+        "issues": 4240,
+        "prs": 4727,
+        "fixes": 1297,
+        "bug_issues": 0
+      },
+      "predictor_stats": {
+        "commits_seen": 2192,
+        "commits_sent": 1579,
+        "diff_chars_raw": 318537327,
+        "diff_chars_naive": 163991691,
+        "naive_chars": 169756875,
+        "naive_requests": 2198,
+        "diff_chars_sent": 1090155,
+        "requests": 55,
+        "prompt_chars": 1599788,
+        "system_chars": 115601,
+        "llm_scored": 1579,
+        "issue_queries": 6,
+        "issue_llm": 6
+      }
+    }
+  }
+]
+{
+  "checkpoints": 55,
+  "replay_points": 49,
+  "issue_queries": 6,
+  "events_total": 87901,
+  "events_fed_once": 56181,
+  "rows_a_rebuild_would_copy": 2234510,
+  "wall_seconds": 140.5,
+  "llm": {
+    "model": "claude-haiku-5-5",
+    "mode": "live",
+    "calls": {
+      "requests": 55,
+      "requests_commits": 49,
+      "response_cache_hits": 55,
+      "requests_issues": 6
+    },
+    "usage": {},
+    "tokens_spent": 0,
+    "cost_usd": 0.0,
+    "budget": 5000000,
+    "max_cost_usd": 3.0,
+    "errors": []
+  },
+  "probe": null,
+  "runtime": "process",
+  "container_check": null
+}
