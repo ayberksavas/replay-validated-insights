@@ -1,0 +1,9 @@
+{
+ "dir": "/Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/pow_haiku/tm_sandbox_claude_insight_9npg95s8",
+ "requests": 575,
+ "prompts": 47,
+ "high": 0,
+ "warn": 0,
+ "counts": {},
+ "findings": {}
+}

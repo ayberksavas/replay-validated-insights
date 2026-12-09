@@ -1,0 +1,9 @@
+{
+ "dir": "/Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/click_haiku/tm_sandbox_kb_heuristic_r_ko_5xm.audit",
+ "requests": 199,
+ "prompts": 0,
+ "high": 0,
+ "warn": 0,
+ "counts": {},
+ "findings": {}
+}
