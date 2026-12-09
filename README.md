@@ -16,6 +16,7 @@ Spec of inputs, outputs and ground-truth rules: `PROJECT.pdf`. Original notes: `
 - `docs/INSIGHT_PLAN.md`: design and task list for the insight system.
 - `docs/DEMO.md`: demo script.
 - `docs/NEXT_CHANGE.md`: Output 8, predicting the next code change (files + patch) for an issue or PR.
+- `docs/SYSTEM.md`: the monitoring system (Watcher, architecture, systemic findings, Writer wiki and its checks), bug coverage, scale.
 
 ## Quick start
 ```
@@ -24,5 +25,7 @@ tm ingest pallets/click                       # clone + git + GitHub data (gh lo
 tm demo pallets/click --from 2021-01-01 --to 2025-06-01   # sandboxed incremental replay, live timeline + HTML report
 tm replay pallets/click --from 2021-01-01 --to 2025-06-01 --every-days 60
 tm nextchange gabrieldemarmiesse/python-on-whales --from 2020-08-01 --to 2026-11-01 --kinds issue   # Output 8
+tm watch pallets/click --from 2021-01-01 --to 2025-01-01      # Watcher + Writer in the sandbox: wiki + scored findings
+tm coverage pallets/click --from 2021-01-01 --to 2025-01-01 --watch data/pallets__click/watch.json
 python -m pytest tests
 ```

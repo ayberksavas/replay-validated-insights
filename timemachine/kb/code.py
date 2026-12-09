@@ -27,9 +27,11 @@ class CodeIndex:
         self._sig = {}          # path -> (size, mtime_ns)
         self._bm25 = BM25()
         self.reindexed = 0      # files (re)read so far: shows the incremental refresh at work
+        self.last_changed, self.last_removed = set(), set()   # what the latest refresh re-read / dropped
 
     def refresh(self) -> int:
         """Bring the index in line with the files on disk. Returns how many files were re-read."""
+        self.last_changed, self.last_removed = set(), set()
         if not os.path.isdir(self.root):
             return 0
         seen, changed = set(), 0
@@ -54,10 +56,12 @@ class CodeIndex:
                 path_toks = tokenize(rel.replace("/", " ").replace("_", " ").replace(".", " "))
                 self._bm25.add(rel, path_toks * 3 + tokenize(self.read(rel)))
                 self._sig[rel] = sig
+                self.last_changed.add(rel)
                 changed += 1
         for gone in set(self._sig) - seen:
             self._bm25.remove(gone)
             del self._sig[gone]
+            self.last_removed.add(gone)
         self.reindexed += changed
         return changed
 

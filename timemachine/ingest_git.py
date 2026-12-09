@@ -11,7 +11,7 @@ SEP = "\x1e"
 
 def git(repo, *args):
     return subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True,
-                          text=True, errors="replace").stdout
+                          text=True, encoding="utf-8", errors="replace").stdout
 
 
 def ingest_git(repo: str, db_path: str):

@@ -9,7 +9,7 @@ class GitError(RuntimeError):
 
 
 def run_git(repo: str, *args: str) -> str:
-    p = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, errors="replace")
+    p = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if p.returncode:
         raise GitError(f"git {' '.join(args[:3])} failed in {repo!r}: {p.stderr.strip()[:300]}")
     return p.stdout
@@ -47,6 +47,9 @@ def szz_introducers(repo: str, fix_sha: str) -> set[str]:
             start, n = int(m.group(1)), int(m.group(2) or 1)
             if n == 0 or SZZ_SKIP.search(path):
                 continue
-            blame = run_git(repo, "blame", "-w", "--porcelain", "-L", f"{start},{start + n - 1}", f"{fix_sha}^", "--", path)
+            try:
+                blame = run_git(repo, "blame", "-w", "--porcelain", "-L", f"{start},{start + n - 1}", f"{fix_sha}^", "--", path)
+            except GitError:
+                continue   # one hunk git cannot blame must not stop a whole replay; the others still count
             out |= {l.split()[0] for l in blame.splitlines() if re.match(r"^[0-9a-f]{40} \d+ \d+", l)}
     return out

@@ -38,6 +38,12 @@ def add_replay_args(p, demo=False):
                         "auto = live if Anthropic credentials are found")
     p.add_argument("--model", default=None, help="Claude model for claude_insight (default claude-opus-5-5)")
     p.add_argument("--token-budget", type=int, default=300_000, help="stop calling Claude after this many tokens")
+    p.add_argument("--max-cost", type=float, default=None, metavar="USD", help="stop calling Claude once this many dollars are spent")
+    p.add_argument("--kb-parts", default=None, metavar="P1,P2",
+                   help="claude_insight: which KB uses are on: select (KB picks the commits Claude reviews), facts (file and "
+                        "author history in the prompt), arch (architecture of the code at T in the prompt)")
+    p.add_argument("--no-kb", action="store_true", help="claude_insight without the knowledge base: a random sample of commits "
+                                                        "to review and no history in the prompt (control run)")
     p.add_argument("--memory", default=None, metavar="NOTEBOOK",
                    help="claude_insight: read/write dated insight notes in this per-repo JSONL notebook and put the "
                         "relevant ones in its prompts (a notebook with notes newer than the first T is refused)")
@@ -60,7 +66,7 @@ def make_llm(a, d, names):
         return None
     from .llm import LLMGateway, DEFAULT_MODEL
     return LLMGateway(model=a.model or DEFAULT_MODEL, cache_path=os.path.join(d, "llm_cache.jsonl"),
-                      budget_tokens=a.token_budget, mode=a.llm)
+                      budget_tokens=a.token_budget, mode=a.llm, max_cost_usd=a.max_cost)
 
 
 def main():
@@ -87,6 +93,30 @@ def main():
     nc.add_argument("--top-k", type=int, default=10)
     nc.add_argument("--quiet", action="store_true")
     nc.add_argument("--html", help="report path (default data/<slug>/nextchange_report.html)")
+    cv = sub.add_parser("coverage", help="which bugs are caught / missed by type, which are out of reach, and recall per "
+                                         "review budget (tokens)")
+    add_replay_args(cv)
+    cv.add_argument("--watch", default=None, metavar="WATCH_JSON",
+                    help="a `tm watch` result for the same repo: also check old bugs against the systemic findings")
+    w = sub.add_parser("watch", help="run the monitoring system (Watcher, architecture, systemic findings, Writer wiki) "
+                                     "through history in the sandbox and score its findings")
+    w.add_argument("slug"); w.add_argument("--workdir", default="data")
+    w.add_argument("--from", dest="start", required=True); w.add_argument("--to", dest="end", required=True)
+    w.add_argument("--every-days", type=int, default=90); w.add_argument("--window-days", type=int, default=180)
+    w.add_argument("--detail-days", type=int, default=365,
+                   help="commits older than this before the first step get a numstat-only change record (no diff)")
+    w.add_argument("--wiki", default=None, help="mirror the Writer's wiki here (default data/<slug>/wiki)")
+    w.add_argument("--json", dest="json_out", help="write the full result as JSON")
+    w.add_argument("--sandbox", choices=["process", "docker"], default="process")
+    w.add_argument("--docker-image", default=None)
+    w.add_argument("--quiet", action="store_true")
+    w.add_argument("--verify-top", type=int, default=0,
+                   help="at each step the Writer writes a test for this many of the riskiest recent commits; the host runs "
+                        "it in a locked-down container at the commit's parent, at T and at the real fix (needs Docker + Claude)")
+    w.add_argument("--verify-image", default=None, help="image with the project's runtime dependencies (default: python 3.12 + pytest)")
+    w.add_argument("--llm", choices=["auto", "live", "dry-run"], default="auto")
+    w.add_argument("--model", default=None)
+    w.add_argument("--token-budget", type=int, default=200_000)
     s = sub.add_parser("snapshot", help="export the code as of T into a fresh repo (no future history)")
     s.add_argument("slug"); s.add_argument("--workdir", default="data")
     s.add_argument("--at", required=True); s.add_argument("--out", required=True)
@@ -111,6 +141,8 @@ def main():
         sha = export_snapshot(repo, parse_date(a.at), a.out, history=a.history)
         print(f"{a.out}: tree of {sha} (last commit at or before {a.at})")
         return
+    if a.cmd == "watch":
+        return run_watch(a, d, repo, db)
     names = [n.strip() for n in a.predictors.split(",") if n.strip()]
     if a.cmd == "nextchange":
         from .nextchange import replay_next_change, Console as ChangeConsole
@@ -140,7 +172,26 @@ def main():
         return
     llm = make_llm(a, d, names)
     mem = {"memory_paths": {"claude_insight": a.memory}, "options": {"claude_insight": {"memory": a.memory_mode, **({"note_kinds": a.note_kinds} if a.note_kinds else {})}}} if a.memory else {}
-    if a.cmd == "replay":
+    if a.no_kb:   # control run: Claude without the knowledge base (random review sample, no history in packets)
+        mem.setdefault("options", {}).setdefault("claude_insight", {})["use_kb"] = False
+    if a.kb_parts:  # which part of the KB helps: select, facts, arch (comma list; parts not named are off)
+        parts = {x.strip() for x in a.kb_parts.split(",")}
+        mem.setdefault("options", {}).setdefault("claude_insight", {}).update(
+            kb_select="select" in parts, kb_facts="facts" in parts, arch_context="arch" in parts)
+        if "arch" in parts:
+            mem["code_snapshot"] = {"claude_insight"}
+    if a.cmd == "coverage":
+        from .coverage import bug_coverage, render
+        res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,
+                                 redact=redact, llm=llm, runtime=a.sandbox, image=a.docker_image, **mem)
+        watch_steps = None
+        if a.watch:
+            with open(a.watch, encoding="utf-8") as f:
+                watch_steps = json.load(f)["steps"]
+        cov = bug_coverage(db, repo, res, window_days=a.window_days, lookback_days=a.lookback_days, watch_steps=watch_steps)
+        print(render(cov))
+        res = {"coverage": cov, "results": res["results"], "run": res["run"]}
+    elif a.cmd == "replay":
         res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,
                                  redact=redact, llm=llm, runtime=a.sandbox, image=a.docker_image, **mem)
         print(json.dumps(res["results"], indent=2)); print(json.dumps(res["run"], indent=2))
@@ -163,3 +214,49 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def run_watch(a, d, repo, db):
+    import shutil
+    from .watch import watch, save
+    wiki = a.wiki or os.path.join(d, "wiki")
+    if os.path.isdir(wiki):
+        shutil.rmtree(wiki)          # the wiki is rebuilt from the replay; it is the Writer's output for this run
+    times = list(range(parse_date(a.start), parse_date(a.end), a.every_days * DAY))
+    print(f"\n== WATCH ==  {a.slug}  {a.start} -> {a.end} every {a.every_days}d | sandbox: {a.sandbox} | wiki: {wiki}")
+
+    def on_step(st):
+        if a.quiet:
+            return
+        c = st["writer"]["check"]
+        print(f"{day(st['T'])}  +{st['new_records']:>5} change records  {st['arch'] and st['arch']['parsed'] or 0:>4} modules parsed  "
+              f"findings +{len(st['new_findings'])}/-{len(st['resolved'])} (open {len(st['open'])})  "
+              f"wiki {st['writer']['pages_rewritten']}/{st['writer']['pages']} pages  "
+              f"self-check {'ok' if c['ok'] else 'FAILED'}  {st['step_seconds']}s")
+        for f in st["new_findings"][:3]:
+            print(f"      new {f['kind']}: {f['claim'][:110]}")
+
+    llm = None
+    if a.verify_top:
+        from .llm import LLMGateway, DEFAULT_MODEL
+        llm = LLMGateway(model=a.model or DEFAULT_MODEL, cache_path=os.path.join(d, "llm_cache.jsonl"),
+                         budget_tokens=a.token_budget, mode=a.llm)
+        print(f"verification: top {a.verify_top} risky commits per step | Claude {llm.model} ({llm.mode})")
+    res = watch(db, repo, times, window_days=a.window_days, title=a.slug, wiki_dir=wiki, runtime=a.sandbox,
+                image=a.docker_image, detail_days=a.detail_days, on_step=on_step, llm=llm, verify_top=a.verify_top,
+                verify_image=a.verify_image)
+    if res.get("verification"):
+        v = res["verification"]
+        print(f"\nwriter test checks: {v['tests_written']} test(s) for {v['flagged']} flagged commit(s), {v['revised']} revised "
+              f"after an error; outcomes {v['outcomes']}; {v['container_runs']} container run(s)")
+    sc = res["scores"]
+    print("\nsystemic findings vs bug fixes in the next", a.window_days, "days (lift > 1 = better than random files):")
+    for k, v in sc["by_kind"].items():
+        print(f"  {k:<16} {v['finding_steps']:>4} finding-steps  hit {v['hit_rate']}  chance {v['expected_by_chance']}  "
+              f"lift {v['lift']}  new: {v['new_findings']} (lift {v['new_lift']})  lead {v['median_lead_days']}d")
+    print("  overall:", sc["overall"])
+    print("writer self-checks:", res["writer_checks"])
+    print("time in sandbox (s):", res["system"]["seconds"], "| wall:", res["wall_seconds"], "s")
+    out = a.json_out or os.path.join(d, "watch.json")
+    save(res, out)
+    print(f"wiki: {os.path.abspath(os.path.join(wiki, 'index.md'))}\njson: {os.path.abspath(out)}")

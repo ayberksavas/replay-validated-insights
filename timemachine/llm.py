@@ -32,9 +32,13 @@ def has_credentials() -> bool:
 
 
 class LLMGateway:
-    def __init__(self, model=DEFAULT_MODEL, cache_path=None, budget_tokens=None, mode="auto", client=None):
-        """mode: auto (live if credentials are found, else dry-run) | live | dry-run."""
+    def __init__(self, model=DEFAULT_MODEL, cache_path=None, budget_tokens=None, mode="auto", client=None, max_cost_usd=None):
+        """mode: auto (live if credentials are found, else dry-run) | live | dry-run.
+        max_cost_usd: stop calling once the spend (at PRICES) reaches this; overshoots by at most one request."""
         self.model, self.cache_path, self.budget = model, cache_path, budget_tokens
+        self.max_cost = max_cost_usd
+        if max_cost_usd is not None and model not in PRICES:
+            raise ValueError(f"no prices for {model}: cannot enforce a dollar cap")
         self.usage, self.calls = Counter(), Counter()
         self.errors = []
         self._cache = {}
@@ -79,6 +83,9 @@ class LLMGateway:
         if self.budget is not None and self.spent() >= self.budget:
             self.calls["budget_skipped"] += 1
             return {"text": None, "skipped": "budget"}
+        if self.max_cost is not None and self.cost_usd() >= self.max_cost:
+            self.calls["cost_cap_skipped"] += 1
+            return {"text": None, "skipped": "cost cap"}
         try:
             resp = self._create(req)
         except Exception as e:  # noqa: BLE001 - the replay continues on the heuristic
@@ -128,5 +135,5 @@ class LLMGateway:
 
     def report(self) -> dict:
         return {"model": self.model, "mode": self.mode, "calls": dict(self.calls), "usage": dict(self.usage),
-                "tokens_spent": self.spent(), "cost_usd": self.cost_usd(), "budget": self.budget,
+                "tokens_spent": self.spent(), "cost_usd": self.cost_usd(), "budget": self.budget, "max_cost_usd": self.max_cost,
                 "errors": self.errors[:5]}

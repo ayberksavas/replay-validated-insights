@@ -22,6 +22,8 @@ from ..kb.memory import InsightMemory, NoteError, PredictionLog, derive_notes, o
 from ..predictor import Flag, RandomBaseline, MostChangedFiles
 from ..heuristics import KBHeuristic
 from ..insight import ClaudeInsight
+from ..system.monitor import SystemMonitor
+from ..system.testwriter import TestWriter
 from .jail import install_jail
 
 PREDICTORS = {p.name: p for p in (RandomBaseline, MostChangedFiles, KBHeuristic, ClaudeInsight)}
@@ -118,7 +120,7 @@ class SandboxView:
 
 
 class Worker:
-    def __init__(self, root, channel, predictor, options):
+    def __init__(self, root, channel, predictor, options, system=None):
         self.root, self.ch = root, channel
         self.store_path = os.path.join(root, "store.db")
         self.store = sqlite3.connect(self.store_path)
@@ -130,6 +132,9 @@ class Worker:
         self.predictions = PredictionLog()  # what this system predicted at earlier steps (never shown to the model)
         self.view.code = CodeIndex(os.path.join(root, "code"))   # the code as of T, kept there by the host
         self.predictor = PREDICTORS[predictor](**(options or {}))
+        # the monitoring system (Watcher, architecture, systemic findings, Writer); off unless the host asks
+        self.system = SystemMonitor(root, self.view.code, **system) if system is not None else None
+        self.testwriter = None     # the Writer's test-based check, created on the first request
 
     def advance(self, as_of, events):
         if self.view.as_of is not None and as_of < self.view.as_of:
@@ -157,7 +162,11 @@ class Worker:
         reflect = getattr(self.predictor, "reflect", None)
         if reflect:
             reflect(self.view, events)
-        return {"as_of": as_of, "new_events": len(events), "kb": self.kb.summary(), **self._drain()}
+        out = {"as_of": as_of, "new_events": len(events), "kb": self.kb.summary()}
+        if self.system is not None:
+            out["system"] = self.system.step(self.view, events, self.kb, self.memory, as_of)
+        out.update(self._drain())
+        return out
 
     def _drain(self):
         return {"notes": self.memory.drain(), "predictions": self.predictions.drain()}
@@ -219,6 +228,18 @@ class Worker:
                     "code_files_reindexed": self.view.code.reindexed}
         if op == "probe":
             return self.probe(msg)
+        if op == "write_test":
+            if self.testwriter is None:
+                self.testwriter = TestWriter()
+            sha = msg["sha"]
+            if self.view.commit(sha) is None:
+                raise LeakageError(f"host asked for a test on commit {sha[:12]}, which is not visible in the sandbox")
+            return self.testwriter.write(self.view, self.kb, self.system.watcher if self.system else None, sha,
+                                         feedback=msg.get("feedback"), previous=msg.get("previous"))
+        if op == "wiki":
+            return self.system.writer.collect() if self.system else {}
+        if op == "system_stats":
+            return self.system.summary() if self.system else None
         raise ValueError(f"unknown op {op!r}")
 
     def probe(self, msg):
@@ -251,7 +272,7 @@ def main():
     ch = Channel(inp, out)
     init = ch.recv()
     try:
-        w = Worker(root, ch, init["predictor"], init.get("options"))
+        w = Worker(root, ch, init["predictor"], init.get("options"), init.get("system"))
         ch.send({"result": {"ready": True, "pid": os.getpid(), "predictor": w.predictor.name}})
     except Exception as e:  # noqa: BLE001
         ch.send({"error": f"{type(e).__name__}: {e}"})
