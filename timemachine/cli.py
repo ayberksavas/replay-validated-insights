@@ -72,6 +72,13 @@ def make_llm(a, d, names):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if len(sys.argv) > 1 and sys.argv[1] == "audit":      # tm audit DIR... --db tm.db [--canary X]
+        from .audit import main as audit_main
+        raise SystemExit(audit_main(sys.argv[2:]))
+    if len(sys.argv) > 1 and sys.argv[1] == "canary":     # tm canary SRC_DB DST_DB TOKEN
+        from .audit import plant_canary
+        n = plant_canary(*sys.argv[2:5])
+        raise SystemExit(f"planted {sys.argv[4]!r} in {n} rows of {sys.argv[3]}")
     ap = argparse.ArgumentParser(prog="tm")
     sub = ap.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("ingest", help="clone/fetch + ingest a repo (owner/name); incremental on re-runs")

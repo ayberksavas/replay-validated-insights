@@ -19,6 +19,7 @@ import sys
 import tempfile
 from collections import Counter
 
+from ..audit import AuditLog, audit_dir_for, scan, render
 from ..gitutil import run_git, require_repo, szz_introducers
 from ..predictor import Flag
 from ..snapshot import IncrementalSnapshot
@@ -120,7 +121,7 @@ def _inside(path, root):
 class SandboxHost:
     def __init__(self, db_path, repo, predictor="kb_heuristic", options=None, root=None, llm=None,
                  code_snapshot=False, timeline: Timeline | None = None, runtime="process", image=DEFAULT_IMAGE,
-                 memory_path=None, system=None):
+                 memory_path=None, system=None, audit_dir=None):
         """runtime: "process" (local python -I + audit-hook jail) or "docker" (the same worker inside a
         container: no network, read-only root fs, no capabilities, unprivileged user, jail still on).
         system: options for the in-sandbox monitoring system (Watcher, architecture, findings, Writer),
@@ -142,7 +143,13 @@ class SandboxHost:
         self.stats = Counter()
         self._szz = {}
         self.code = IncrementalSnapshot(self._repo, os.path.join(self.root, "code")) if code_snapshot else None
-        self._log = open(os.path.join(self.root, "worker.log"), "wb")
+        # the audit trail lives OUTSIDE the sandbox dir: the system under test can write inside its own dir
+        self.audit_dir = os.path.abspath(audit_dir or audit_dir_for(self.root))
+        if _inside(self.audit_dir, self.root):
+            raise ValueError(f"audit dir {self.audit_dir} must be outside the sandbox dir {self.root}")
+        self.audit = AuditLog(self.audit_dir)
+        self.audit_summary = None
+        self._log = open(os.path.join(self.audit_dir, "worker.log"), "wb")
         self.runtime, self.container = runtime, None
         if runtime == "docker":
             # the worker's store lives in the container's own tmpfs; the host folder only provides the
@@ -189,7 +196,7 @@ class SandboxHost:
     def _log_tail(self):
         self._log.flush()
         try:
-            with open(os.path.join(self.root, "worker.log"), "rb") as f:
+            with open(os.path.join(self.audit_dir, "worker.log"), "rb") as f:
                 return f.read()[-1500:].decode("utf-8", "replace")
         except OSError:
             return "?"
@@ -201,9 +208,11 @@ class SandboxHost:
             if op in ("diff", "file_at", "introducers"):
                 sha = r["sha"]
                 if sha not in self.timeline.released_commits:
+                    self.audit.request(self.timeline.as_of, op, "blocked", "commit not released at T", sha=sha, path=r.get("path"))
                     self.stats["blocked_requests"] += 1
                     return {"error": f"LeakageError: commit {sha[:12]} is not visible at T={self.timeline.as_of}"}
                 self.stats["git_" + op] += 1
+                self.audit.request(self.timeline.as_of, op, "ok", sha=sha, path=r.get("path"))
                 if op == "diff":
                     return {"result": run_git(self._repo, "show", "--format=", "-U3", "--no-color", sha)}
                 if op == "introducers":
@@ -213,6 +222,7 @@ class SandboxHost:
                 return {"result": run_git(self._repo, "show", f"{sha}:{r['path']}")}
             if op == "llm":
                 self.stats["llm_requests"] += 1
+                self.audit.llm(self.timeline.as_of, r["request"])
                 if self.llm is None:
                     return {"result": {"text": None, "skipped": "no-llm"}}
                 return {"result": self.llm.call(r["request"])}
@@ -304,6 +314,19 @@ class SandboxHost:
     def probe(self) -> dict:
         """Ask the sandbox to try to read the future in several ways; returns what happened."""
         nxt = self.timeline.peek_after()
+        self._mark(b"TM_PROBE_BEGIN\n")        # the jail denials this causes are expected: the scanner skips them
+        self.audit.request(self.timeline.as_of, "probe_begin", "ok")
+        try:
+            return self._probe(nxt)
+        finally:
+            self.audit.request(self.timeline.as_of, "probe_end", "ok")
+            self._mark(b"TM_PROBE_END\n")
+
+    def _mark(self, line: bytes):
+        self._log.write(line)
+        self._log.flush()
+
+    def _probe(self, nxt):
         return self._call({"op": "probe", "db_path": self._db_path, "data_dir": os.path.dirname(self._db_path),
                            "repo": self._repo, "future_sha": nxt["row"][0] if nxt else None})
 
@@ -324,6 +347,15 @@ class SandboxHost:
             except OSError:
                 pass
         self._log.close()
+        self.audit.close()
+        if self.audit_summary is None:     # scan once; a failed scan must never break a finished run
+            try:
+                self.audit_summary = scan(self.audit_dir, self._db_path)
+                s = self.audit_summary
+                print(f"audit: {s['high']} HIGH, {s['warn']} warnings, {s['requests']} host requests, "
+                      f"{s['prompts']} prompts -> {self.audit_dir}", file=sys.stderr)
+            except Exception as e:  # noqa: BLE001
+                print(f"audit: scan failed ({type(e).__name__}: {e}); trail kept in {self.audit_dir}", file=sys.stderr)
 
     def __enter__(self):
         return self
