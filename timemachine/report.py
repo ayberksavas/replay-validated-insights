@@ -18,6 +18,14 @@ def fmt(v, nd=3):
     return "n/a" if v is None else (f"{v:.{nd}f}" if isinstance(v, float) else f"{v:,}")
 
 
+def _pr(x):
+    return "n/a" if not x else f"{x['precision']:.2f} / {x['recall']:.2f}"
+
+
+def _lift(x):
+    return "n/a" if not x or x["lift"] is None else f"{x['lift']}x"
+
+
 def token_summary(res):
     """Numbers for the token panel: what claude_insight sent vs a naive design."""
     r = next((x for x in res["results"] if x["predictor"] == "claude_insight"), None)
@@ -87,13 +95,17 @@ class Console:
         rs = res["results"]
         names = [r["predictor"] for r in rs]
         w = max(14, *(len(n) + 2 for n in names))
-        print("\n== RESULTS ==  averaged over replay points that have positives")
+        print("\n== RESULTS ==  F1 and P/R: mean over replay points that have positives (flatters precision);\n   pooled P/R: hits / all flags over EVERY point, quiet ones count as false alarms; lift: pooled P vs a random flagger")
         print(" " * 32 + "".join(f"{n:>{w}}" for n in names))
         for key, label, metric in OUTPUTS:
             print(f"{label:<32}" + "".join(f"{fmt(r[key][metric]):>{w}}" for r in rs))
             if metric == "f1":
                 print(f"{'    precision / recall':<32}" + "".join(
                     f"{fmt(r[key]['precision'], 2) + ' / ' + fmt(r[key]['recall'], 2):>{w}}" for r in rs))
+            if metric == "f1":
+                pl = [r[key].get("pooled") for r in rs]
+                print(f"{'  pooled P / R (all steps)':<32}" + "".join(f"{_pr(x):>{w}}" for x in pl))
+                print(f"{'  lift vs random':<32}" + "".join(f"{_lift(x):>{w}}" for x in pl))
             n = rs[0][key].get("positives", rs[0][key].get("n_dup_issues"))
             print(f"{'    positives, points':<32}" + f"{str(n) + ', ' + str(rs[0][key]['replay_points']):>{w}}")
         run = res["run"]
