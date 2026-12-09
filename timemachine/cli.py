@@ -42,6 +42,12 @@ def add_replay_args(p, demo=False):
     p.add_argument("--kb-parts", default=None, metavar="P1,P2",
                    help="claude_insight: which KB uses are on: select (KB picks the commits Claude reviews), facts (file and "
                         "author history in the prompt), arch (architecture of the code at T in the prompt)")
+    p.add_argument("--review", choices=["top", "all"], default="top",
+                   help="claude_insight: top = Claude reviews the heuristic's top half (at most 12 per step, default); "
+                        "all = it reads every code commit of the step (costs more tokens)")
+    p.add_argument("--blend", type=float, default=None, metavar="W",
+                   help="claude_insight: rank-average Claude's risk (weight W) with the heuristic score (1-W) over the "
+                        "reviewed commits; default = Claude's risk alone")
     p.add_argument("--no-kb", action="store_true", help="claude_insight without the knowledge base: a random sample of commits "
                                                         "to review and no history in the prompt (control run)")
     p.add_argument("--memory", default=None, metavar="NOTEBOOK",
@@ -179,6 +185,9 @@ def main():
         return
     llm = make_llm(a, d, names)
     mem = {"memory_paths": {"claude_insight": a.memory}, "options": {"claude_insight": {"memory": a.memory_mode, **({"note_kinds": a.note_kinds} if a.note_kinds else {})}}} if a.memory else {}
+    if a.review == "all" or a.blend is not None:
+        mem.setdefault("options", {}).setdefault("claude_insight", {}).update(
+            review_all=(a.review == "all"), **({"blend": a.blend} if a.blend is not None else {}))
     if a.no_kb:   # control run: Claude without the knowledge base (random review sample, no history in packets)
         mem.setdefault("options", {}).setdefault("claude_insight", {})["use_kb"] = False
     if a.kb_parts:  # which part of the KB helps: select, facts, arch (comma list; parts not named are off)

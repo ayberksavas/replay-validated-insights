@@ -59,7 +59,8 @@ def replay(db_path, repo, predictor, replay_times, window_days=180, lookback_day
         covered = oracle.untested_later_covered(T, window_days, shas)
         all_flags = predictor.missing_tests(view, cands)
         flags = _top(all_flags, n_top)
-        rows["tests_pool"].append(pool_step({f.target for f in flags}, set(covered), len(all_flags)))
+        pool_set = {f.target for f in all_flags}
+        rows["tests_pool"].append(pool_step({f.target for f in flags}, set(covered), len(all_flags), len(set(covered) & pool_set)))
         if covered:
             rows["tests"].append(prf({f.target for f in flags}, set(covered)) + (len(cands), len(covered)))
         # Output 3: each new issue is queried with the view as of just before its creation
@@ -164,11 +165,13 @@ def replay_incremental(db_path, repo, predictors, replay_times, window_days=180,
                     lead[n] += [(buggy[s] - T) / DAY for s in flagged & set(buggy)]
                     all_t = h.tests(cands)
                     top_t = _top(all_t, n_top)
-                    rows[n]["tests_pool"].append(pool_step({f.target for f in top_t}, set(covered), len(all_t)))
+                    pool_set = {f.target for f in all_t}
+                    rows[n]["tests_pool"].append(pool_step({f.target for f in top_t}, set(covered), len(all_t),
+                                                           len(set(covered) & pool_set)))
                     if covered:
                         rows[n]["tests"].append(prf({f.target for f in top_t}, set(covered)) + (len(cands), len(covered)))
                     step["by_predictor"][n] = {
-                        "tests_pool": len(all_t),
+                        "tests_pool": len(all_t), "tests_pool_pos": len(set(covered) & pool_set),
                         "risky": [{"sha": f.target, "score": round(f.score, 3), "why": f.why,
                                    "bug_fixed_at": buggy.get(f.target)} for f in top_r],
                         "tests": [{"sha": f.target, "why": f.why, "covered_at": covered.get(f.target)} for f in top_t],

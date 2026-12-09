@@ -8,13 +8,18 @@ same, so wrong flags in quiet steps cost nothing and tiny steps count as much as
     base_rate = positives / candidates  random = hits a uniformly random flagger of the same size expects
     lift      = precision / random precision
 
-A step is a tuple (hits, flagged, positives, pool): `pool` is the number of items the flags were chosen from.
+A step is a tuple (hits, flagged, positives, pool, positives_in_pool): `pool` is the number of items the flags were
+chosen from, `positives_in_pool` how many of the positives the predictor could have flagged at all (Output 2 only
+considers commits that touch code but no tests, while the oracle's positives can include others). Recall divides by
+all positives; the random baseline draws from the pool, so it uses positives_in_pool. None = not logged.
 """
 
 
-def pool_step(flagged, positives, pool):
-    """One scored step. `positives` are restricted to the flagged pool by the caller."""
-    return (len(set(flagged) & set(positives)), len(flagged), len(positives), pool)
+def pool_step(flagged, positives, pool, in_pool=None):
+    """One scored step. pool: size of the set the flags were drawn from; in_pool: positives inside it
+    (default: all of them, right for Output 1 where every candidate can be flagged)."""
+    return (len(set(flagged) & set(positives)), len(flagged), len(positives), pool,
+            len(positives) if in_pool is None else in_pool)
 
 
 def pooled(steps):
@@ -24,16 +29,18 @@ def pooled(steps):
     hits = sum(s[0] for s in steps)
     flagged = sum(s[1] for s in steps)
     pos = sum(s[2] for s in steps)
-    known = all(s[3] is not None for s in steps)             # pool None = size not logged (old runs): no random expectation
+    steps = [s if len(s) > 4 else s + (s[2],) for s in steps]
+    known = all(s[3] is not None and s[4] is not None for s in steps)   # not logged (old runs): no random expectation
     pool = sum(s[3] or 0 for s in steps)
-    exp = sum(s[1] * s[2] / s[3] for s in steps if s[3])      # expected hits of a random flagger of the same size
+    pool_pos = sum(s[4] or 0 for s in steps)
+    exp = sum(s[1] * s[4] / s[3] for s in steps if s[3] and s[4] is not None)   # random flagger of the same size
     p = hits / flagged if flagged else 0.0
     r = hits / pos if pos else 0.0
     rp = exp / flagged if flagged else 0.0
     return {"precision": round(p, 3), "recall": round(r, 3), "f1": round(2 * p * r / (p + r), 3) if p + r else 0.0,
             "hits": hits, "flagged": flagged, "positives": pos, "candidates": pool, "steps": len(steps),
             "steps_with_positives": sum(1 for s in steps if s[2]),
-            "base_rate": round(pos / pool, 3) if known and pool else None,
+            "base_rate": round(pool_pos / pool, 3) if known and pool else None,
             "random_precision": round(rp, 3) if known else None,
             "random_recall": round(exp / pos, 3) if known and pos else None,
             "lift": round(p / rp, 2) if known and rp else None}
@@ -51,7 +58,9 @@ def pooled_from_steps(steps, name, key):
             continue
         fl = p[key]
         pool = st["candidates"] if key == "risky" else p.get("tests_pool")
-        out.append((sum(1 for f in fl if f[flag]), len(fl), st.get("positives_" + key, 0), pool))
+        in_pool = None if key == "risky" else p.get("tests_pool_pos")        # missing in runs saved before this field
+        out.append((sum(1 for f in fl if f[flag]), len(fl), st.get("positives_" + key, 0), pool,
+                    st.get("positives_" + key, 0) if key == "risky" else in_pool))
     return pooled(out)
 
 

@@ -1,0 +1,9 @@
+{
+ "dir": "/Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/jwst_wide_b100/tm_sandbox_claude_insight_z02l504t",
+ "requests": 2651,
+ "prompts": 55,
+ "high": 0,
+ "warn": 0,
+ "counts": {},
+ "findings": {}
+}

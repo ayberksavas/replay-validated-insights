@@ -29,3 +29,12 @@ def test_pooled_from_saved_steps():
           {"T": 2, "candidates": 10, "n_top": 2, "positives_risky": 0,
            "by_predictor": {"p": {"risky": [{"sha": "c", "bug_fixed_at": None}, {"sha": "d", "bug_fixed_at": None}]}}}]
     assert pooled_from_steps(st, "p", "risky")["precision"] == 0.25
+
+
+def test_output2_random_baseline_only_counts_positives_the_predictor_could_flag():
+    from timemachine.metrics import pool_step, pooled
+    # 10 commits could be flagged, 4 flagged; the oracle has 6 positives but only 2 of them are in the pool
+    out = pooled([pool_step({"a", "b", "c", "d"}, {"a", "b", "x", "y", "z", "w"}, 10, 2)])
+    assert out["recall"] == round(2 / 6, 3)               # recall still divides by every positive
+    assert out["random_precision"] == 0.2                 # 4 flags * 2/10 = 0.8 expected hits / 4
+    assert out["random_precision"] <= 1 and out["base_rate"] == 0.2
