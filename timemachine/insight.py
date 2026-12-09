@@ -293,7 +293,8 @@ class ClaudeInsight(KBHeuristic):
     def __init__(self, prefilter=0.5, min_llm=3, max_llm=12, diff_lines=40, per_file=12, issue_pool=8,
                  gate_ratio=2.0, effort="low", measure_naive=True, change_pool=8, patch_files=2, patch_lines=300,
                  patch_effort="medium", write_patches=True, memory=False, notes_per_request=6, note_chars=320,
-                 notes_per_packet=2, note_kinds=None, use_kb=True, kb_select=None, kb_facts=None, arch_context=False):
+                 notes_per_packet=2, note_kinds=None, use_kb=True, kb_select=None, kb_facts=None, arch_context=False,
+                 review_all=False, blend=None):
         super().__init__()
         # memory: False | True/"real" (the notes as written) | "generic" / "shuffled" (placebo controls, see _placebo)
         if memory not in (False, True, "real", "generic", "shuffled"):
@@ -306,6 +307,13 @@ class ClaudeInsight(KBHeuristic):
         self.change_pool, self.patch_files, self.patch_lines = change_pool, patch_files, patch_lines
         self.patch_effort, self.write_patches = patch_effort, write_patches
         self.prefilter, self.min_llm, self.max_llm = prefilter, min_llm, max_llm
+        # review_all: Claude reads every code commit of the step, not just the heuristic's top half (the default
+        #   lets it only re-order a short list the formula already chose, so it cannot add anything outside it)
+        # blend: None = Claude's risk orders the reviewed commits alone (default); w in [0,1] = rank-average of
+        #   Claude's risk (weight w) and the heuristic score (weight 1-w) over the reviewed commits
+        if blend is not None and not 0 <= blend <= 1:
+            raise ValueError(f"blend must be between 0 and 1; got {blend!r}")
+        self.review_all, self.blend = review_all, blend
         self.diff_lines, self.per_file = diff_lines, per_file
         self.issue_pool, self.gate_ratio, self.effort = issue_pool, gate_ratio, effort
         self.measure_naive = measure_naive
@@ -411,7 +419,7 @@ class ClaudeInsight(KBHeuristic):
         kb = self.kb(view)
         feats = {c["sha"]: kb.commit_features(c["sha"]) for c in candidates}
         code = [s for s, f in feats.items() if not f["docs_only"] and f["n_code_files"]]
-        m = max(self.min_llm, min(self.max_llm, math.ceil(self.prefilter * len(candidates))))
+        m = len(code) if self.review_all else max(self.min_llm, min(self.max_llm, math.ceil(self.prefilter * len(candidates))))
         rank = (lambda s: -self.risk_score(feats[s])) if self.kb_select else (lambda s: self._coin(view, s))
         by_risk = sorted(code, key=rank)[:m]
         by_tests = sorted((s for s in code if self.needs_tests_candidate(feats[s])),
@@ -436,7 +444,7 @@ class ClaudeInsight(KBHeuristic):
             self.stats["prompt_chars"] += len(system) + len(user)
             self.stats["system_chars"] += len(system)
             resp = view.llm(system=system, user=user, schema=COMMIT_SCHEMA, effort=self.effort,
-                            max_tokens=4000, tag="commits")
+                            max_tokens=max(4000, 90 * len(ids)), tag="commits")
             rows = _parse(resp, "commits")
             if rows is None:
                 self.stats["fallback_requests"] += 1
@@ -474,6 +482,27 @@ class ClaudeInsight(KBHeuristic):
         return zlib.crc32(f"{view.as_of}:{sha}".encode()) / 2 ** 32
 
     @staticmethod
+    def _pct(values):
+        """{key: percentile rank in [0,1]} of a score dict; ties share their average rank."""
+        items = sorted(values.items(), key=lambda kv: kv[1])
+        n, out, i = len(items), {}, 0
+        while i < n:
+            j = i
+            while j + 1 < n and items[j + 1][1] == items[i][1]:
+                j += 1
+            for k in range(i, j + 1):
+                out[items[k][0]] = ((i + j) / 2) / (n - 1) if n > 1 else 0.5
+            i = j + 1
+        return out
+
+    def _order(self, hscore, claude, hn):
+        """Score for each reviewed commit: Claude alone (default) or the rank-average with the heuristic."""
+        if self.blend is None:
+            return {s: c / 100 + 1e-3 * hn[s] for s, c in claude.items()}
+        pc, ph = self._pct(claude), self._pct({s: hscore[s] for s in claude})
+        return {s: self.blend * pc[s] + (1 - self.blend) * ph[s] + 1e-3 * hn[s] for s in claude}
+
+    @staticmethod
     def _norm(scores):
         lo, hi = min(scores.values(), default=0), max(scores.values(), default=0)
         return {s: (v - lo) / (hi - lo) if hi > lo else 0.0 for s, v in scores.items()}
@@ -486,10 +515,11 @@ class ClaudeInsight(KBHeuristic):
         if rev is None:   # no LLM answer: exactly the heuristic ranking
             return [Flag(s, v) for s, v in h.items()]
         hn = self._norm(h)
+        ordered = self._order(h, {s: r["risk"] for s, r in rev.items() if s in h}, hn)
         out = []
-        for s in h:     # reviewed commits rank above unreviewed ones; Claude orders the short list
+        for s in h:     # reviewed commits rank above unreviewed ones; Claude (or the blend) orders them
             r = rev.get(s)
-            out.append(Flag(s, 1 + r["risk"] / 100 + 1e-3 * hn[s], r["why"]) if r else Flag(s, 0.999 * hn[s]))
+            out.append(Flag(s, 1 + ordered[s], r["why"]) if r else Flag(s, 0.999 * hn[s]))
         return out
 
     def missing_tests(self, view, candidates):
@@ -500,10 +530,11 @@ class ClaudeInsight(KBHeuristic):
         if rev is None:
             return [Flag(s, v) for s, v in h.items()]
         hn = self._norm(h)
+        ordered = self._order(h, {s: r["needs_tests"] for s, r in rev.items() if s in h}, hn)
         out = []
         for s in h:
             r = rev.get(s)
-            out.append(Flag(s, 1 + r["needs_tests"] / 100 + 1e-3 * hn[s], r["why"]) if r else Flag(s, 0.999 * hn[s]))
+            out.append(Flag(s, 1 + ordered[s], r["why"]) if r else Flag(s, 0.999 * hn[s]))
         return out
 
     # ---- Output 3: BM25 retrieve, Claude rerank when ambiguous ----
