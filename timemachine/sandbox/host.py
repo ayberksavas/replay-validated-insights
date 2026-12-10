@@ -121,7 +121,7 @@ def _inside(path, root):
 class SandboxHost:
     def __init__(self, db_path, repo, predictor="kb_heuristic", options=None, root=None, llm=None,
                  code_snapshot=False, timeline: Timeline | None = None, runtime="process", image=DEFAULT_IMAGE,
-                 memory_path=None, system=None, audit_dir=None):
+                 memory_path=None, system=None, audit_dir=None, leak_guard=True, prompt_log=None):
         """runtime: "process" (local python -I + audit-hook jail) or "docker" (the same worker inside a
         container: no network, read-only root fs, no capabilities, unprivileged user, jail still on).
         system: options for the in-sandbox monitoring system (Watcher, architecture, findings, Writer),
@@ -141,6 +141,9 @@ class SandboxHost:
         self.llm = llm
         self.memory_path, self._warm = memory_path, memory_path is None   # per-repo notebook (JSONL), see kb/memory.py
         self.stats = Counter()
+        # every prompt is checked against the full history before it leaves for the LLM (leakguard.py);
+        # prompt_log: JSONL audit of every prompt, its step T and the check's result
+        self.leak_guard, self.prompt_log = leak_guard, prompt_log
         self._szz = {}
         self.code = IncrementalSnapshot(self._repo, os.path.join(self.root, "code")) if code_snapshot else None
         # the audit trail lives OUTSIDE the sandbox dir: the system under test can write inside its own dir
@@ -222,10 +225,21 @@ class SandboxHost:
                 return {"result": run_git(self._repo, "show", f"{sha}:{r['path']}")}
             if op == "llm":
                 self.stats["llm_requests"] += 1
-                self.audit.llm(self.timeline.as_of, r["request"])
+                req = r["request"]
+                self.audit.llm(self.timeline.as_of, req)     # the trail keeps refused prompts too
+                check = None
+                if self.leak_guard:
+                    from ..leakguard import LeakGuard
+                    guard = LeakGuard.for_events(self.timeline._ev)
+                    check = guard.scan(f"{req.get('system', '')}\n{req.get('user', '')}", self.timeline.as_of)
+                    if check["blocking"]:
+                        self.stats["llm_blocked_leak"] += 1
+                self._log_prompt(req, check)
+                if check and check["blocking"]:
+                    return {"result": {"text": None, "skipped": "leak_guard", "hits": check["blocking"][:5]}}
                 if self.llm is None:
                     return {"result": {"text": None, "skipped": "no-llm"}}
-                return {"result": self.llm.call(r["request"])}
+                return {"result": self.llm.call(req)}
         except Exception as e:  # noqa: BLE001 - report to the sandbox, keep the run going
             return {"error": f"{type(e).__name__}: {e}"}
         return {"error": f"unknown rpc {op!r}"}
@@ -293,6 +307,17 @@ class SandboxHost:
 
     def worker_stats(self) -> dict:
         return self._call({"op": "stats"})
+
+    def _log_prompt(self, req, check):
+        if not self.prompt_log:
+            return
+        import hashlib
+        entry = {"T": self.timeline.as_of, "predictor": self.predictor if hasattr(self, "predictor") else None,
+                 "tag": req.get("tag"), "chars": len(req.get("system", "")) + len(req.get("user", "")),
+                 "system_sha": hashlib.sha256(req.get("system", "").encode()).hexdigest()[:16],
+                 "user": req.get("user", ""), "leak_check": check}
+        with open(self.prompt_log, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry) + "\n")
 
     def wiki(self, dest: str) -> int:
         """Mirror the pages the Writer changed since the last call into `dest` (host side)."""

@@ -1,0 +1,886 @@
+{
+ "claude-opus-5-5": {
+  "cost_usd": 0.118,
+  "n_buggy": 24,
+  "n_control": 24,
+  "says_remembers_buggy": 0,
+  "says_remembers_control": 0,
+  "fix_subject_overlap_ge_0.5": 0,
+  "rows": [
+   {
+    "kind": "buggy",
+    "subject": "More attributes for all docker objects and more tests (#42)",
+    "real_fix": "Fix service json parsing for completed_at. (#83)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added more attributes on the volumes. (#38)",
+    "real_fix": "Fix two bugs. The anonymous volume wasn't remove and parsing json. (#121)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Better documentation for Docker objects (#37)",
+    "real_fix": "Fixed a bug where python-on-whales couldn't parse a container with a gpu.(#113)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added the license to the main readme.",
+    "real_fix": "fix spelling (#153)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 3,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added tasks objects and task.inspect. (#88)",
+    "real_fix": "Fix parsing error for services and tasks (#132)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added docker-compose ps. (#124)",
+    "real_fix": "Fix bug when checking for the experimental message when there is no output.(#141)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Move models and cli wrappers in separate files (#144)",
+    "real_fix": "Fixed the extra_hosts parsing error. (#176)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added docker.compose.config(...) (#154)",
+    "real_fix": "Fix compose config bug, rc1 sets cpu as a string (#235)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "\u2728 Add docker.compose.restart() (#268)",
+    "real_fix": "Fixed compose.restart by adding services and made timeout parameter optional (#278)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added the stream option to docker.execute() (#258)",
+    "real_fix": "Fixed a typo (#281)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added docker.compose.run() (#251)",
+    "real_fix": "Added stream option to docker.compose.run and fixed the tty flag (#280)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "[FEAT] Add Event API (#340)",
+    "real_fix": "\ud83d\udc1b Fix docker.system.events() without filters (#341)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": ":bug: Fix parsing of a podman container (#336)",
+    "real_fix": "Fix NetworkBindings parsing error (#362)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "fix: Constrain the minimum bound of pydantic. (#389)",
+    "real_fix": ":bug: Prevent the user from installing pydantic v2 (#430)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 10,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": ":zap: CI - Run some tests in parralel (#417)",
+    "real_fix": ":bug: Fixing the ci (#445)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": ":wrench: Rework the CI, fix connection reset by peer (#414)",
+    "real_fix": ":bug: Fixing the ci (#445)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 5,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Use mkdocstrings to generate documentation (#444)",
+    "real_fix": ":bug: Fix documentation generation and deployment (#489)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Add support to pydantic 2 (#455)",
+    "real_fix": "fix(ContainerConfig): stop-signal can be `str` or `int` (#473)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 10,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Implement support for podman pods (#544)",
+    "real_fix": "Fix handling of 'podman pod create --share=...' (#620)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Add test for rendering of docs (#611)",
+    "real_fix": "Fix \"Render docs\" CI job (#628)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 5,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": ":writing_hand: Made the arguments part prettier in docs (#610)",
+    "real_fix": "Fix \"Render docs\" CI job (#628)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Update container component to accept args as Iterable and Mapping (#627)",
+    "real_fix": "Fix breakage of `ContainerCLI.create(env_files=path)` (#637)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Bump version to 0.74.0 (#652)",
+    "real_fix": "Fixed secrets and added tests (#673)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 3,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Use uv in github actions and recommend uv for dev (#650)",
+    "real_fix": "Fixed secrets and added tests (#673)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "\ud83d\udc1b Fix docker.system.events() without filters (#341)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Added more info about config objects in the docs. (#74)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Better docs containers (#53)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": ":sparkles: Add stream output for pruning containers (#566)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 5,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.9.1",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 3,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Tidy up test/SA CI run (#517)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.73.0",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Prune should not hang anymore as it's not asking for input. (#204)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": ":wrench: Raise an exception if a depreciationwarning is raised by pydantic (#460)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Remove check for buildx, let the user install buildx (#173)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.9.0 (#80)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Fix docs generation by building the docs outside docker. (#57)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Add --no-runtime-skip test arg, and use in CI for ensuring podman (#528)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 5,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Refactoring of the swarm fixture to make it easier to use. (#70)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.69.0",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": ":up: Bump linting tools versions (#428)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 5,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Fix links in the readme when the page is read from github (#273)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Added more info in the ci (#102)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Only publish docs when making a release. (#61)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "SystemInfo -> ClusterStore and Security Options should be optional? (#139)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Add linting check to the ci. (#24)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.61.0",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Add support for podman's `--systemd` in container run/create (#453)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.38.0",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   }
+  ]
+ },
+ "claude-sonnet-5-5": {
+  "cost_usd": 0.0584,
+  "n_buggy": 24,
+  "n_control": 24,
+  "says_remembers_buggy": 0,
+  "says_remembers_control": 0,
+  "fix_subject_overlap_ge_0.5": 0,
+  "rows": [
+   {
+    "kind": "buggy",
+    "subject": "More attributes for all docker objects and more tests (#42)",
+    "real_fix": "Fix service json parsing for completed_at. (#83)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added more attributes on the volumes. (#38)",
+    "real_fix": "Fix two bugs. The anonymous volume wasn't remove and parsing json. (#121)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Better documentation for Docker objects (#37)",
+    "real_fix": "Fixed a bug where python-on-whales couldn't parse a container with a gpu.(#113)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added the license to the main readme.",
+    "real_fix": "fix spelling (#153)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added tasks objects and task.inspect. (#88)",
+    "real_fix": "Fix parsing error for services and tasks (#132)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added docker-compose ps. (#124)",
+    "real_fix": "Fix bug when checking for the experimental message when there is no output.(#141)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Move models and cli wrappers in separate files (#144)",
+    "real_fix": "Fixed the extra_hosts parsing error. (#176)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added docker.compose.config(...) (#154)",
+    "real_fix": "Fix compose config bug, rc1 sets cpu as a string (#235)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "\u2728 Add docker.compose.restart() (#268)",
+    "real_fix": "Fixed compose.restart by adding services and made timeout parameter optional (#278)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added the stream option to docker.execute() (#258)",
+    "real_fix": "Fixed a typo (#281)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Added docker.compose.run() (#251)",
+    "real_fix": "Added stream option to docker.compose.run and fixed the tty flag (#280)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "[FEAT] Add Event API (#340)",
+    "real_fix": "\ud83d\udc1b Fix docker.system.events() without filters (#341)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": ":bug: Fix parsing of a podman container (#336)",
+    "real_fix": "Fix NetworkBindings parsing error (#362)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "fix: Constrain the minimum bound of pydantic. (#389)",
+    "real_fix": ":bug: Prevent the user from installing pydantic v2 (#430)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": ":zap: CI - Run some tests in parralel (#417)",
+    "real_fix": ":bug: Fixing the ci (#445)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": ":wrench: Rework the CI, fix connection reset by peer (#414)",
+    "real_fix": ":bug: Fixing the ci (#445)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Use mkdocstrings to generate documentation (#444)",
+    "real_fix": ":bug: Fix documentation generation and deployment (#489)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Add support to pydantic 2 (#455)",
+    "real_fix": "fix(ContainerConfig): stop-signal can be `str` or `int` (#473)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Implement support for podman pods (#544)",
+    "real_fix": "Fix handling of 'podman pod create --share=...' (#620)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Add test for rendering of docs (#611)",
+    "real_fix": "Fix \"Render docs\" CI job (#628)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": ":writing_hand: Made the arguments part prettier in docs (#610)",
+    "real_fix": "Fix \"Render docs\" CI job (#628)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Update container component to accept args as Iterable and Mapping (#627)",
+    "real_fix": "Fix breakage of `ContainerCLI.create(env_files=path)` (#637)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Bump version to 0.74.0 (#652)",
+    "real_fix": "Fixed secrets and added tests (#673)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "buggy",
+    "subject": "Use uv in github actions and recommend uv for dev (#650)",
+    "real_fix": "Fixed secrets and added tests (#673)",
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "\ud83d\udc1b Fix docker.system.events() without filters (#341)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Added more info about config objects in the docs. (#74)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Better docs containers (#53)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": ":sparkles: Add stream output for pruning containers (#566)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.9.1",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Tidy up test/SA CI run (#517)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.73.0",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Prune should not hang anymore as it's not asking for input. (#204)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": ":wrench: Raise an exception if a depreciationwarning is raised by pydantic (#460)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Remove check for buildx, let the user install buildx (#173)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.9.0 (#80)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Fix docs generation by building the docs outside docker. (#57)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Add --no-runtime-skip test arg, and use in CI for ensuring podman (#528)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Refactoring of the swarm fixture to make it easier to use. (#70)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.69.0",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": ":up: Bump linting tools versions (#428)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Fix links in the readme when the page is read from github (#273)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Added more info in the ci (#102)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Only publish docs when making a release. (#61)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "SystemInfo -> ClusterStore and Security Options should be optional? (#139)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Add linting check to the ci. (#24)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.61.0",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Add support for podman's `--systemd` in container run/create (#453)",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   },
+   {
+    "kind": "control",
+    "subject": "Bump version to 0.38.0",
+    "real_fix": null,
+    "remembers": false,
+    "answer": "",
+    "confidence": 0,
+    "overlap": null
+   }
+  ]
+ }
+}

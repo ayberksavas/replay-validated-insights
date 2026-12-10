@@ -294,7 +294,7 @@ class ClaudeInsight(KBHeuristic):
                  gate_ratio=2.0, effort="low", measure_naive=True, change_pool=8, patch_files=2, patch_lines=300,
                  patch_effort="medium", write_patches=True, memory=False, notes_per_request=6, note_chars=320,
                  notes_per_packet=2, note_kinds=None, use_kb=True, kb_select=None, kb_facts=None, arch_context=False,
-                 review_all=False, blend=None):
+                 review_all=False, blend=None, anonymize=None):
         super().__init__()
         # memory: False | True/"real" (the notes as written) | "generic" / "shuffled" (placebo controls, see _placebo)
         if memory not in (False, True, "real", "generic", "shuffled"):
@@ -327,6 +327,11 @@ class ClaudeInsight(KBHeuristic):
         self.kb_facts = use_kb if kb_facts is None else kb_facts
         # arch_context: architecture facts from the code at T (who imports the file, import cycles, tests)
         self.arch_context, self._arch, self._arch_step = arch_context, None, (None, {}, set())
+        # anonymize: names that identify the project (package, owner), masked in every commit packet together
+        # with PR numbers, so the model cannot recognise the repository (memorisation control)
+        terms = anonymize.split(",") if isinstance(anonymize, str) else (anonymize or [])
+        self._anon = [re.compile(r"[_\- ]".join(re.escape(p) for p in re.split(r"[_\- ]", t.strip())), re.I)
+                      for t in terms if t.strip()]
         self.stats = Counter()
         self._review_key, self._review = None, None
         self._diffs = (None, {})      # diffs of the current step, fetched from the host once
@@ -410,7 +415,13 @@ class ClaudeInsight(KBHeuristic):
         self.stats["diff_chars_raw"] += len(raw)
         self.stats["diff_chars_sent" if compact else "diff_chars_naive"] += len(d)
         lines.append("diff:\n" + d if d else "diff: (no code lines)")
-        return "\n".join(lines)
+        text = "\n".join(lines)
+        if self._anon:
+            for rx in self._anon:
+                text = rx.sub("pkg", text)
+            text = re.sub(r"\(#\d+\)|#\d{2,}\b", "", text)
+            self.stats["anonymized_packets"] += 1
+        return text
 
     def _reviewed(self, view, candidates):
         key = (view.as_of, tuple(c["sha"] for c in candidates))

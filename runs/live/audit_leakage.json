@@ -1,0 +1,79 @@
+[
+ {
+  "run": "off",
+  "model": "claude-sonnet-5-5",
+  "prompts": 47,
+  "from_cache": 47,
+  "cache_misses": 0,
+  "prompts_with_future_data": 0,
+  "dates_after_T_mentioned": 0,
+  "metrics_identical_to_saved_run": true,
+  "log": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_audit_6tp5toyj\\off.prompts.jsonl"
+ },
+ {
+  "run": "notes",
+  "model": "claude-sonnet-5-5",
+  "prompts": 47,
+  "from_cache": 47,
+  "cache_misses": 0,
+  "prompts_with_future_data": 0,
+  "dates_after_T_mentioned": 0,
+  "metrics_identical_to_saved_run": true,
+  "log": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_audit_6tp5toyj\\notes.prompts.jsonl"
+ },
+ {
+  "run": "opus",
+  "model": "claude-opus-5-5",
+  "prompts": 47,
+  "from_cache": 47,
+  "cache_misses": 0,
+  "prompts_with_future_data": 0,
+  "dates_after_T_mentioned": 0,
+  "metrics_identical_to_saved_run": true,
+  "log": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_audit_6tp5toyj\\opus.prompts.jsonl"
+ },
+ {
+  "run": "haiku_kb",
+  "model": "claude-haiku-5-5",
+  "prompts": 47,
+  "from_cache": 47,
+  "cache_misses": 0,
+  "prompts_with_future_data": 0,
+  "dates_after_T_mentioned": 0,
+  "metrics_identical_to_saved_run": true,
+  "log": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_audit_6tp5toyj\\haiku_kb.prompts.jsonl"
+ },
+ {
+  "run": "haiku_nokb",
+  "model": "claude-haiku-5-5",
+  "prompts": 47,
+  "from_cache": 47,
+  "cache_misses": 0,
+  "prompts_with_future_data": 0,
+  "dates_after_T_mentioned": 0,
+  "metrics_identical_to_saved_run": true,
+  "log": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_audit_6tp5toyj\\haiku_nokb.prompts.jsonl"
+ },
+ {
+  "run": "sonnet_nokb",
+  "model": "claude-sonnet-5-5",
+  "prompts": 47,
+  "from_cache": 40,
+  "cache_misses": 7,
+  "prompts_with_future_data": 0,
+  "dates_after_T_mentioned": 0,
+  "metrics_identical_to_saved_run": true,
+  "log": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_audit_6tp5toyj\\sonnet_nokb.prompts.jsonl"
+ },
+ {
+  "run": "opus_nokb",
+  "model": "claude-opus-5-5",
+  "prompts": 47,
+  "from_cache": 47,
+  "cache_misses": 0,
+  "prompts_with_future_data": 0,
+  "dates_after_T_mentioned": 0,
+  "metrics_identical_to_saved_run": true,
+  "log": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_audit_6tp5toyj\\opus_nokb.prompts.jsonl"
+ }
+]

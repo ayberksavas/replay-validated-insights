@@ -177,6 +177,28 @@ earlier mistakes on top of the KB found 10. `--kb-parts select,facts,arch` switc
 time (which commits Claude reviews, history in the prompt, architecture of the code at T in the prompt);
 those runs have not been done yet. Total API spend for all live runs: about $2.5.
 
+### Leakage and memorisation audit (2026-12-10)
+Did the model see the future, or remember the answers? Four checks:
+
+1. **What the prompts contained.** `runs/live/audit_leakage.py` replays every live run from the response
+   cache (no API cost): 7 runs x 47 prompts. 322 of 329 prompts were answered from the cache, so they are
+   byte-for-byte the prompts sent; the other 7 failed with a connection error in the live run and fell back
+   to the heuristic, which the replay reproduces. Each prompt was checked against the full history by the
+   new LeakGuard (hashes, subjects and issue titles that only exist after T): **0 prompts with future data**,
+   and every run's metrics came out identical to the saved run.
+2. **The scoring.** `runs/live/verify_catches.py` re-checks each bug Opus was credited with, with git
+   directly: **11 of 11** were committed before T, flagged at T, and a fix after T changes lines they wrote.
+   Two of the fixes ("Fixed a typo", "Fixed secrets and added tests") look like SZZ label noise.
+3. **Memory, asked directly.** `runs/live/memorization_probe.py` asks Opus and Sonnet from memory whether
+   each of the 24 buggy commits (and 24 controls) was later fixed: both said they did not remember in all
+   48 cases, and named no real fix ($0.18).
+4. **Memory, measured.** Sonnet with the project's name, owner and PR numbers masked in every prompt
+   (`--anonymize`) found 8 of 24 bugs, against 9 with the name visible: within noise ($0.38).
+
+Enforcement from now on: every LLM request passes the LeakGuard in the sandbox host (`leakguard.py`); a prompt
+with anything from after T is refused (the predictor falls back to the heuristic) and counted as
+`llm_blocked_leak`; `SandboxHost(prompt_log=...)` keeps a JSONL audit of every prompt with its T and check.
+
 ## Limits
 - Architecture is parsed for Python (ast) and JS/TS (relative imports); other languages get change records,
   findings from history and the wiki, but no import graph.
