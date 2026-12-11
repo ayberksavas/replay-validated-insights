@@ -64,3 +64,33 @@ def test_host_refuses_and_logs_a_leaking_prompt(history):
     entries = [json.loads(l) for l in open(log, encoding="utf-8")]
     assert len(entries) == 2 and entries[0]["T"] == T and entries[0]["leak_check"]["blocking"]
     assert entries[1]["leak_check"]["blocking"] == []
+
+
+def test_the_issue_being_asked_about_is_not_a_leak(history):
+    """Output 3 asks one second before the issue opens, so its own title is 'after T' by that second.
+    The host hands that title over itself: it must reach the model. Anything else from after T must not."""
+    db, repo = history
+    c = connect(db)
+    iss = c.execute("SELECT number, ts, title, body FROM issues WHERE is_pr=0 AND number=5").fetchone()
+    fut = c.execute("SELECT message FROM commits WHERE ts>? AND length(message)>=25 ORDER BY ts", (iss["ts"],)).fetchone()
+    q = {"number": iss["number"], "title": iss["title"], "body": "also with an empty config file"}   # matches #1 too
+    fake = Fake()
+    with SandboxHost(db, repo, "claude_insight", llm=LLMGateway(model="claude-haiku-5-5", client=fake, mode="live"),
+                     options={"gate_ratio": 1e9}) as h:      # never skip the model because BM25 is sure
+        h.advance(iss["ts"] - 1)
+        h.similar(q, 5)
+        assert fake.calls == 1 and h.stats["llm_blocked_leak"] == 0
+        h.similar({**q, "body": q["body"] + " " + fut[0].splitlines()[0]}, 5)   # later commit subject smuggled in with the issue
+        assert fake.calls == 1 and h.stats["llm_blocked_leak"] == 1
+        # the pass ends with the question: the same title in any other prompt is still refused
+        r = h._serve({"rpc": "llm", "request": {"system": "s", "user": f"c1 | {iss['title']}", "tag": "t"}})
+        assert r["result"]["skipped"] == "leak_guard" and fake.calls == 1
+
+
+def test_guard_is_not_mixed_up_between_histories():
+    """Two histories in one process: each prompt is checked against its own (a list's id() can be reused)."""
+    for i in range(50):
+        sha = f"{i:02d}" + "ab" * 19
+        events = [{"kind": "commit", "vts": T + 1, "row": [sha, T + 1, T + 1, "a", "msg", ""]}]
+        assert LeakGuard.for_events(events).scan(f"see {sha}", T)["blocking"], f"history {i} checked against another one"
+        del events

@@ -144,6 +144,7 @@ class SandboxHost:
         # every prompt is checked against the full history before it leaves for the LLM (leakguard.py);
         # prompt_log: JSONL audit of every prompt, its step T and the check's result
         self.leak_guard, self.prompt_log = leak_guard, prompt_log
+        self._asked = ()          # title of the issue similar() is asking about right now: not a leak
         self._szz = {}
         self.code = IncrementalSnapshot(self._repo, os.path.join(self.root, "code")) if code_snapshot else None
         # the audit trail lives OUTSIDE the sandbox dir: the system under test can write inside its own dir
@@ -231,7 +232,7 @@ class SandboxHost:
                 if self.leak_guard:
                     from ..leakguard import LeakGuard
                     guard = LeakGuard.for_events(self.timeline._ev)
-                    check = guard.scan(f"{req.get('system', '')}\n{req.get('user', '')}", self.timeline.as_of)
+                    check = guard.scan(f"{req.get('system', '')}\n{req.get('user', '')}", self.timeline.as_of, self._asked)
                     if check["blocking"]:
                         self.stats["llm_blocked_leak"] += 1
                 self._log_prompt(req, check)
@@ -299,7 +300,11 @@ class SandboxHost:
 
     def similar(self, issue: dict, k: int):
         q = {"number": issue["number"], "title": issue["title"], "body": issue.get("body") or ""}
-        return [Flag(*f) for f in self._call({"op": "similar", "issue": q, "k": k})]
+        self._asked = ((issue["title"] or "").strip(),)   # it opens just after T, so the guard would refuse it
+        try:
+            return [Flag(*f) for f in self._call({"op": "similar", "issue": q, "k": k})]
+        finally:
+            self._asked = ()
 
     def predict_change(self, task: dict, k: int) -> dict:
         """task = {"kind": "issue"|"pr", "number": N}: only a reference; the sandbox reads the words itself."""
@@ -378,7 +383,8 @@ class SandboxHost:
                 self.audit_summary = scan(self.audit_dir, self._db_path)
                 s = self.audit_summary
                 print(f"audit: {s['high']} HIGH, {s['warn']} warnings, {s['requests']} host requests, "
-                      f"{s['prompts']} prompts -> {self.audit_dir}", file=sys.stderr)
+                      f"{s['prompts']} prompts ({self.stats['llm_blocked_leak']} refused by LeakGuard) -> {self.audit_dir}",
+                      file=sys.stderr)
             except Exception as e:  # noqa: BLE001
                 print(f"audit: scan failed ({type(e).__name__}: {e}); trail kept in {self.audit_dir}", file=sys.stderr)
 

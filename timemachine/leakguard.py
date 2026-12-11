@@ -6,6 +6,7 @@ it refuses a prompt that contains anything that only became visible after the st
 - a commit hash (10+ hex characters) that belongs to a commit after T,
 - the message subject of a commit after T (25+ characters, and not also the subject of an earlier commit),
 - the title of an issue or pull request opened after T (25+ characters, same rule).
+The one exception is the title of the issue an Output 3 query asks about: it opens one second after T.
 Dates and "#N" references are reported but not blocked: code and data contain them for other reasons.
 Every check is logged (see SandboxHost(prompt_log=...)) so a run can be audited afterwards.
 """
@@ -17,10 +18,11 @@ from .kb.events import COMMIT, ISSUE
 HEX_RE = re.compile(r"\b[0-9a-f]{10,40}\b")
 DATE_RE = re.compile(r"\b(20\d\d)-(\d\d)-(\d\d)\b")
 MIN_TEXT = 25
-_CACHE = {}
 
 
 class LeakGuard:
+    _last = (None, None)                      # the last history and its guard, see for_events
+
     def __init__(self, events):
         self.sha10 = {}                       # first 10 hex chars -> earliest visibility time
         first_seen = {}                       # subject / title -> earliest visibility time
@@ -41,13 +43,14 @@ class LeakGuard:
 
     @classmethod
     def for_events(cls, events):
-        key = id(events)
-        if key not in _CACHE:
-            _CACHE[key] = cls(events)
-        return _CACHE[key]
+        """The guard of this history, built once. Holding `events` keeps its identity unique (an id() can be reused)."""
+        if cls._last[0] is not events:
+            cls._last = (events, cls(events))
+        return cls._last[1]
 
-    def scan(self, text: str, as_of: int) -> dict:
-        """-> {"blocking": [...], "info": [...]}; blocking is empty when the prompt is clean."""
+    def scan(self, text: str, as_of: int, allow=()) -> dict:
+        """-> {"blocking": [...], "info": [...]}; blocking is empty when the prompt is clean.
+        allow: texts the host itself put to the predictor (the title of the issue an Output 3 query is about)."""
         blocking, info = [], []
         for h in set(HEX_RE.findall(text)):
             vts = self.sha10.get(h[:10])
@@ -55,7 +58,7 @@ class LeakGuard:
                 blocking.append(f"future commit hash {h[:12]}")
         start = bisect_right(self._text_ts, as_of)          # only texts first seen after T
         for t in self._texts[start:]:
-            if t in text:
+            if t in text and t not in allow:
                 blocking.append(f"future commit/issue text: {t[:80]!r}")
                 if len(blocking) > 20:
                     break
