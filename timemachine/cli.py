@@ -8,14 +8,15 @@ from datetime import datetime, timezone
 from .evaluate import replay, replay_incremental
 from .gitutil import require_repo, GitError
 from .groundtruth import DAY
-from .heuristics import KBHeuristic
+from .heuristics import KBHeuristic, LargestChange
 from .ingest_git import ingest_git
 from .ingest_github import ingest_github
 from .predictor import RandomBaseline, MostChangedFiles
 from .snapshot import export_snapshot
 
-BASELINES = ["random", "most_changed_files", "kb_heuristic"]
-IN_PROCESS = {"random": RandomBaseline, "most_changed_files": MostChangedFiles, "kb_heuristic": KBHeuristic}
+BASELINES = ["random", "most_changed_files", "largest_change", "kb_heuristic"]
+IN_PROCESS = {"random": RandomBaseline, "most_changed_files": MostChangedFiles,
+              "largest_change": LargestChange, "kb_heuristic": KBHeuristic}
 
 
 def parse_date(s):
@@ -32,7 +33,9 @@ def add_replay_args(p, demo=False):
     p.add_argument("--every-days", type=int, default=60 if demo else 30)
     p.add_argument("--window-days", type=int, default=180); p.add_argument("--lookback-days", type=int, default=30)
     p.add_argument("--predictors", default=",".join(BASELINES + (["claude_insight"] if demo else [])),
-                   help="comma list of: random, most_changed_files, kb_heuristic, claude_insight")
+                   help="comma list of: random, most_changed_files, largest_change, kb_heuristic, claude_insight")
+    p.add_argument("--labels", choices=["keyword", "strict"], default="keyword",
+                   help="ground truth for `replay`: strict drops style/docs/CI fixes and mechanical introducers (docs/GROUND_TRUTH.md)")
     p.add_argument("--llm", choices=["auto", "live", "dry-run"], default="auto",
                    help="claude_insight: live API calls, or dry-run (no calls; falls back to the KB heuristic). "
                         "auto = live if Anthropic credentials are found")
@@ -48,6 +51,9 @@ def add_replay_args(p, demo=False):
     p.add_argument("--blend", type=float, default=None, metavar="W",
                    help="claude_insight: rank-average Claude's risk (weight W) with the heuristic score (1-W) over the "
                         "reviewed commits; default = Claude's risk alone")
+    p.add_argument("--context", default=None, metavar="C1,C2",
+                   help="claude_insight: more evidence per commit: full-diff (the whole diff, capped), bug-pairs (earlier "
+                        "bug-introducing commits and their fixes for the same files)")
     p.add_argument("--no-kb", action="store_true", help="claude_insight without the knowledge base: a random sample of commits "
                                                         "to review and no history in the prompt (control run)")
     p.add_argument("--memory", default=None, metavar="NOTEBOOK",
@@ -101,6 +107,7 @@ def main():
     nc = sub.add_parser("nextchange", help="Output 8: predict the next code change (files + patch) for issues/PRs, "
                                           "scored against the real commit")
     add_replay_args(nc, demo=True)
+    nc.set_defaults(predictors="random,most_changed_files,kb_heuristic,claude_insight")   # largest_change only ranks commits
     nc.add_argument("--kinds", default="issue", help="comma list: issue (issue a commit closed), pr (PR description)")
     nc.add_argument("--limit", type=int, default=None, help="score at most this many tasks")
     nc.add_argument("--top-k", type=int, default=10)
@@ -176,11 +183,13 @@ def main():
             with open(a.json_out, "w", encoding="utf-8") as f:
                 json.dump({**res, "tasks": con.records}, f, indent=2, default=str)
         return
+    if a.labels != "keyword" and a.cmd != "replay":
+        raise SystemExit("--labels strict works with `tm replay` only; rescore other saved runs with python -m timemachine.rescore")
     times = list(range(parse_date(a.start), parse_date(a.end), a.every_days * DAY))
     redact = not a.keep_dup_markers
     if a.cmd == "replay" and a.mode == "rebuild":
         out = [replay(db, repo, IN_PROCESS[n](), times, window_days=a.window_days, lookback_days=a.lookback_days,
-                      redact=redact) for n in names if n in IN_PROCESS]
+                      redact=redact, labels=a.labels) for n in names if n in IN_PROCESS]
         print(json.dumps(out, indent=2))
         return
     llm = make_llm(a, d, names)
@@ -188,6 +197,12 @@ def main():
     if a.review == "all" or a.blend is not None:
         mem.setdefault("options", {}).setdefault("claude_insight", {}).update(
             review_all=(a.review == "all"), **({"blend": a.blend} if a.blend is not None else {}))
+    if a.context:
+        parts = {x.strip() for x in a.context.split(",") if x.strip()}
+        if parts - {"full-diff", "bug-pairs"}:
+            raise SystemExit(f"--context knows full-diff and bug-pairs; got {a.context!r}")
+        mem.setdefault("options", {}).setdefault("claude_insight", {}).update(
+            full_diff="full-diff" in parts, bug_pairs="bug-pairs" in parts)
     if a.no_kb:   # control run: Claude without the knowledge base (random review sample, no history in packets)
         mem.setdefault("options", {}).setdefault("claude_insight", {})["use_kb"] = False
     if a.kb_parts:  # which part of the KB helps: select, facts, arch (comma list; parts not named are off)
@@ -209,7 +224,7 @@ def main():
         res = {"coverage": cov, "results": res["results"], "run": res["run"]}
     elif a.cmd == "replay":
         res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,
-                                 redact=redact, llm=llm, runtime=a.sandbox, image=a.docker_image, **mem)
+                                 redact=redact, labels=a.labels, llm=llm, runtime=a.sandbox, image=a.docker_image, **mem)
         print(json.dumps(res["results"], indent=2)); print(json.dumps(res["run"], indent=2))
     else:
         from .report import Console, render_html

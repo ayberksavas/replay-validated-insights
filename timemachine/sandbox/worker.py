@@ -20,13 +20,13 @@ from ..kb.code import CodeIndex
 from ..kb.events import COMMIT, ISSUE, ISSUE_EVENT, COMMENT
 from ..kb.memory import InsightMemory, NoteError, PredictionLog, derive_notes, outcome_notes
 from ..predictor import Flag, RandomBaseline, MostChangedFiles
-from ..heuristics import KBHeuristic
+from ..heuristics import KBHeuristic, LargestChange
 from ..insight import ClaudeInsight
 from ..system.monitor import SystemMonitor
 from ..system.testwriter import TestWriter
 from .jail import install_jail
 
-PREDICTORS = {p.name: p for p in (RandomBaseline, MostChangedFiles, KBHeuristic, ClaudeInsight)}
+PREDICTORS = {p.name: p for p in (RandomBaseline, MostChangedFiles, LargestChange, KBHeuristic, ClaudeInsight)}
 READ_ONLY = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
 
 

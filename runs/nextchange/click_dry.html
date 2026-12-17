@@ -1,0 +1,953 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Next Change Replay</title><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a64;--line:#e4e1d8;--card:#fff;--hit:#1f7a4d;--hitbg:#e3f3ea;--miss:#9a5b13;--accent:#3d5a99}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171716;--fg:#ecebe6;--muted:#a3a19a;--line:#33322f;--card:#1f1f1d;--hit:#6fd3a0;--hitbg:#173326;--miss:#e0a35a;--accent:#9db4ea}}
+:root[data-theme=dark]{--bg:#171716;--fg:#ecebe6;--muted:#a3a19a;--line:#33322f;--card:#1f1f1d;--hit:#6fd3a0;--hitbg:#173326;--miss:#e0a35a;--accent:#9db4ea}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:28px 16px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px}
+.sub{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.big{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}.lbl{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}
+.best{font-weight:700;color:var(--accent)}code{font:13px ui-monospace,Consolas,monospace}
+.hit{color:var(--hit);background:var(--hitbg);border-radius:4px;padding:0 5px;font-size:12px;white-space:nowrap}
+.miss{color:var(--muted);font-size:12px}.why{color:var(--muted);font-size:13px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:8px 12px}
+summary{cursor:pointer;font-weight:600}.wrap{overflow-x:auto}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;
+font:12.5px/1.45 ui-monospace,Consolas,monospace;white-space:pre}.add{color:var(--hit)}.del{color:#b4443a}
+.task h3{font-size:14px;margin:14px 0 6px}.ok{color:var(--hit);font-weight:600}.no{color:var(--muted)}</style></head><body><main>
+<h1>Next code change: pallets/click</h1><div class=sub>Each task is a real commit and the issue that asked for it. One second before the commit, every predictor got only the task number and the code as it was then, inside its own sandbox, and predicted which files the change would touch. 2020-08-01 to 2026-11-01.</div>
+<div class=grid style='margin-top:18px'><div class=card><div class=big>24</div><div class=lbl>real changes replayed</div></div><div class=card><div class=big>71%</div><div class=lbl>first guess was a file the developers changed (KB heuristic)</div></div><div class=card><div class=big>92%</div><div class=lbl>right file in the top 3 (KB heuristic)</div></div><div class=card><div class=big>0%</div><div class=lbl>first guess right when picking at random</div></div></div>
+<h2>Results (issue tasks)</h2><div class=wrap><table><tr><th>Metric</th><th class=n>random</th><th class=n>most_changed_files</th><th class=n>kb_heuristic</th><th class=n>claude_insight</th></tr>
+<tr><td>first guess right (hit@1)</td><td class='n'>0.000</td><td class='n'>0.417</td><td class='n'>0.708</td><td class='n best'>0.958</td></tr>
+<tr><td>right file in top 3 (hit@3)</td><td class='n'>0.083</td><td class='n'>0.542</td><td class='n'>0.917</td><td class='n best'>1.000</td></tr>
+<tr><td>share of changed files in top 5</td><td class='n'>0.083</td><td class='n'>0.517</td><td class='n'>0.899</td><td class='n best'>0.910</td></tr>
+<tr><td>mean reciprocal rank</td><td class='n'>0.055</td><td class='n'>0.515</td><td class='n'>0.824</td><td class='n best'>0.979</td></tr>
+<tr><td>patch: changed-line F1</td><td class='n'>n/a</td><td class='n'>n/a</td><td class='n'>n/a</td><td class='n best'>0.181</td></tr>
+</table></div>
+<p class=lbl>Claude was not called (no API key): claude_insight used the KB heuristic's ranking, so its scores equal it. Each task below shows the compact request Claude would have received. Prompt size for all tasks: ~138,410 tokens (localization + patch requests) versus ~1,651,085 for sending each shortlist in full (estimates, 4 characters per token).</p>
+<h2>Tasks</h2><p class=lbl>Result marks are for claude_insight. Tasks are in time order.</p>
+<details class=task open><summary>1. 2020-11-01 &middot; issue #676: Avoid rendering on highly frequent updates in progressbar &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>I am using a progressbar in a loop with short iterations, which negatively affects performance. It would be good to supply a chunk size such that the heavy part of an update is only performed every nth time. 
+
+Currently I am using a small wrapper around it:
+
+```
+class ChunkProgressbar:
+    def __init__(self, iterator, chunk_size=100, enabled=True, **kwargs):
+        self.iterator = iterator
+        self.chunk_size = chunk_size
+        self.bar = progressbar(iterator, **kwargs)
+        self.misse</p><h3>What the developers changed: <code>acc91bc</code> skip frequent progress bar renders (#1698)</h3><pre># src/click/_termui_impl.py
+@@ class ProgressBar:
+<span class=add>+  update_min_steps=1,</span>
+@@ class ProgressBar:
+<span class=add>+  self.update_min_steps = update_min_steps</span>
+<span class=add>+  self._completed_intervals = 0</span>
+@@ class ProgressBar:
+<span class=del>-  .. versionadded:: 8.0</span>
+<span class=add>+  .. versionchanged:: 8.0</span>
+# src/click/termui.py
+@@ def progressbar(
+<span class=add>+ update_min_steps=1,</span>
+@@ def progressbar(
+<span class=del>- .. versionadded:: 2.0</span>
+<span class=del>- .. versionadded:: 4.0</span>
+<span class=del>- Added the `color` parameter.  Added a `update` method to the</span>
+<span class=del>- progressbar object.</span>
+@@ def progressbar(
+… 23 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/repo/setup.py</span><br><span class=no>examples/termui/termui.py</span><br><span class=no>.pre-commit-config.yaml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>setup.py</span><br><span class=no>src/click/types.py</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/_termui_impl.py</span><br><span class=ok>&#10003; src/click/termui.py</span><br><span class=no>src/click/core.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/_termui_impl.py</span><br><span class=ok>&#10003; src/click/termui.py</span><br><span class=no>src/click/core.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Throttle progress bar rendering so that frequent updates skip the expensive redraw within a short interval, while always rendering the finished state.</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/_termui_impl.py</span>
+<span class=add>+++ b/src/click/_termui_impl.py</span>
+@@ -102,0 +103,2 @@
+<span class=add>+        self.render_interval = 0.05</span>
+<span class=add>+        self.last_render = 0.0</span>
+@@ -227,0 +230,7 @@
+<span class=add>+</span>
+<span class=add>+        # Throttle frequent updates so the heavy rendering work is not</span>
+<span class=add>+        # performed on every step. The final render is never skipped.</span>
+<span class=add>+        now = time.time()</span>
+<span class=add>+        if not self.finished and now - self.last_render &lt; self.render_interval:</span>
+<span class=add>+            return</span>
+<span class=add>+        self.last_render = now</span></pre></details>
+<details class=task><summary>2. 2021-01-14 &middot; issue #1752: Use of deprecated &amp; insecure tempfile.mktemp() &middot; <span class=hit>in top 3</span></summary><h3>What was asked (written before the change)</h3><p>### Expected Behavior
+
+_tempfilepager() in _termui_impl.py uses a depreciated function that is considered insecure by the core [Python team](https://docs.python.org/3/library/tempfile.html#tempfile.mktemp). It is recommended to use mkstemp() instead. 
+
+```python
+import tempfile
+filename = tempfile.mkstemp()  # Suggested replacement
+```
+
+### Actual Behavior
+
+Python&#x27;s warning: 
+
+&gt; Use of this function may introduce a security hole in your program. By the time you get around to doing a</p><h3>What the developers changed: <code>2fc486c</code> Replaced redundant mktemp() with mkstemp()  (#1754)</h3><pre># src/click/_termui_impl.py
+@@ def _tempfilepager(generator, cmd, color):
+<span class=del>- filename = tempfile.mktemp()</span>
+<span class=add>+ filename = tempfile.mkstemp()</span></pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>src/click/_winconsole.py</span><br><span class=no>examples/complex/complex/cli.py</span><br><span class=no>src/click/__init__.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>setup.py</span><br><span class=no>src/click/types.py</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/_termui_impl.py</span><br><span class=no>src/click/termui.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=no>src/click/termui.py</span><br><span class=ok>&#10003; src/click/_termui_impl.py</span><br><span class=no>src/click/utils.py</span></td><td>top 3</td></tr></table><h3>Claude's reasoning</h3><p>Replace the insecure tempfile.mktemp() in _tempfilepager with tempfile.mkstemp(), which creates and opens the file atomically, and write through the returned f…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/_termui_impl.py</span>
+<span class=add>+++ b/src/click/_termui_impl.py</span>
+@@ -427 +426,0 @@
+<span class=del>-    filename = tempfile.mktemp()</span>
+@@ -433 +432,2 @@
+<span class=del>-    with open_stream(filename, &quot;wb&quot;)[0] as f:</span>
+<span class=add>+    fd, filename = tempfile.mkstemp()</span>
+<span class=add>+    with os.fdopen(fd, &quot;wb&quot;) as f:</span></pre></details>
+<details class=task open><summary>3. 2021-03-05 &middot; issue #1749: Traceback when CLI option has bad default could be more helpful &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>### Expected Behavior
+
+In the following command, I add an option `--multiple` with the metadata `multiple=True`, but the default `False` instead of `[False]`.
+
+Ideally, the traceback should indicate that the `--multiple` option has a bad default.
+
+```python
+#!/usr/bin/env python
+import click
+
+@click.command()
+@click.option(&quot;--multiple&quot;, multiple=True, default=False, show_default=True)
+def cli(debug):
+    pass
+
+if __name__ == &#x27;__main__&#x27;:
+    cli()
+```
+
+### Actual Behavior
+
+Te</p><h3>What the developers changed: <code>1cb8609</code> Better error message for bad parameter default (#1805)</h3><pre># src/click/core.py
+@@ class Parameter:
+<span class=del>-   return tuple(_convert(x, level - 1) for x in value)</span>
+<span class=add>+   try:</span>
+<span class=add>+    iter_value = iter(value)</span>
+<span class=add>+   except TypeError:</span>
+<span class=add>+    raise TypeError(</span>
+<span class=add>+     &quot;Value for parameter with multiple = True or nargs &gt; 1&quot;</span>
+<span class=add>+     &quot; should be an iterable.&quot;</span>
+… 2 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>src/click/termui.py</span><br><span class=ok>&#10003; src/click/core.py</span><br><span class=no>examples/colors/setup.py</span></td><td>top 3</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>setup.py</span><br><span class=no>src/click/types.py</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>src/click/parser.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>src/click/parser.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Validate in Command.__init__ that multiple-value parameters have an iterable default, raising a clear TypeError naming the option instead of a confusing traceb…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/core.py</span>
+<span class=add>+++ b/src/click/core.py</span>
+@@ -1086,0 +1087,13 @@
+<span class=add>+        for param in self.params:</span>
+<span class=add>+            default = getattr(param, &quot;default&quot;, None)</span>
+<span class=add>+            if (</span>
+<span class=add>+                getattr(param, &quot;multiple&quot;, False)</span>
+<span class=add>+                and default is not None</span>
+<span class=add>+                and not callable(default)</span>
+<span class=add>+                and not isinstance(default, (list, tuple, set, frozenset, str, bytes))</span>
+<span class=add>+            ):</span>
+<span class=add>+                raise TypeError(</span>
+<span class=add>+                    f&quot;The default for &#x27;{param.name}&#x27; must be an iterable&quot;</span>
+<span class=add>+                    &quot; (such as a list) because it accepts multiple values.&quot;</span>
+<span class=add>+                    f&quot; Got {default!r}.&quot;</span>
+<span class=add>+                )</span></pre></details>
+<details class=task open><summary>4. 2024-11-02 &middot; issue #2356: `show_choices=False` seems to have no effect &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>I noticed when using Typer that even if you pass `show_choices=False`, the choices still get shown in the help. It seems that this is related to Click.
+
+Example:
+```python
+import click
+
+@click.command()
+@click.option(&#x27;-s&#x27;, &#x27;--string-to-echo&#x27;, type=click.Choice([&#x27;hello&#x27;, &#x27;world&#x27;]), show_choices=False)
+def echo(string):
+    click.echo(string)
+
+if __name__ == &quot;__main__&quot;:
+    echo()
+```
+```
+Usage: ... [OPTIONS]
+
+Options:
+  -s, --string-to-echo [hello|world]
+  --help               </p><h3>What the developers changed: <code>1a4d8c1</code> Fix metavar for Choice options when show_choices=False (#2365)</h3><pre># src/click/types.py
+@@ class Choice(ParamType):
+<span class=del>-  choices_str = &quot;|&quot;.join(self.choices)</span>
+<span class=add>+  if param.param_type_name == &quot;option&quot; and not param.show_choices:  # type: ignore</span>
+<span class=add>+   choice_metavars = [</span>
+<span class=add>+    convert_type(type(choice)).name.upper() for choice in self.choices</span>
+<span class=add>+   ]</span>
+<span class=add>+   choices_str = &quot;|&quot;.join([*dict.fromkeys(choice_metavars)])</span>
+<span class=add>+  else:</span>
+… 1 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>.github/workflows/tests.yaml</span><br><span class=no>examples/imagepipe/imagepipe.py</span><br><span class=no>examples/naval/pyproject.toml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=ok>&#10003; src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>top 3</td></tr><tr><td>kb_heuristic</td><td><span class=no>src/click/termui.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/utils.py</span></td><td>miss</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/types.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/termui.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Choice.get_metavar now returns a generic CHOICE metavar instead of listing the choices when the parameter has show_choices=False, so help output no longer show…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/types.py</span>
+<span class=add>+++ b/src/click/types.py</span>
+@@ -261,0 +262,5 @@
+<span class=add>+        # When the parameter has show_choices disabled, don&#x27;t list the choices</span>
+<span class=add>+        # in the metavar. Fall back to the generic type name instead.</span>
+<span class=add>+        if not getattr(param, &quot;show_choices&quot;, True):</span>
+<span class=add>+            return &quot;CHOICE&quot;</span>
+<span class=add>+</span></pre></details>
+<details class=task open><summary>5. 2024-11-02 &middot; issue #2516: Split extra help item computing with help record rendering &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>I maintain [Click Extra, a drop-in replacement for Click which adds colorization](https://github.com/kdeldycke/click-extra/tree/main#readme) of the help screen.
+
+I am currently relying on finicky regular expressions to identify and match the extra items that are displayed at the end of each option&#x27;s help. These extra items are rendered in square brackets and looks like:
+- `[default: None]`
+- `[default: (unlimited)]`
+- `[env var: COLOR_CLI8_TIME; default: no-time]`
+- and a variety of other </p><h3>What the developers changed: <code>948d7a7</code> Split generation of help extra items and rendering (#2517)</h3><pre># src/click/core.py
+@@ class Option(Parameter):
+<span class=del>-  extra = []</span>
+<span class=add>+  extra = self.get_help_extra(ctx)</span>
+<span class=add>+  extra_items = []</span>
+<span class=add>+  if &quot;envvars&quot; in extra:</span>
+<span class=add>+   extra_items.append(</span>
+<span class=add>+    _(&quot;env var: {var}&quot;).format(var=&quot;, &quot;.join(extra[&quot;envvars&quot;]))</span>
+<span class=add>+   )</span>
+# src/click/types.py
+@@ UUID = UUIDParameterType()
+<span class=add>+class OptionHelpExtra(t.TypedDict, total=False):</span>
+<span class=add>+ envvars: tuple[str, ...]</span>
+<span class=add>+ default: str</span>
+<span class=add>+ range: str</span>
+<span class=add>+ required: str</span>
+… 33 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/validation/validation.py</span><br><span class=no>examples/complex/complex/__init__.py</span><br><span class=no>.github/workflows/lock.yaml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=ok>&#10003; src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=no>src/click/termui.py</span><br><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/utils.py</span></td><td>top 3</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=ok>&#10003; src/click/types.py</span><br><span class=no>src/click/termui.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Adds a new Option.get_help_extra() method that computes the environment variable extra help item, as a first step toward separating help item computation from …</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/core.py</span>
+<span class=add>+++ b/src/click/core.py</span>
+@@ -2645,0 +2646,30 @@
+<span class=add>+    def get_help_extra(self, ctx: Context) -&gt; list[str]:</span>
+<span class=add>+        &quot;&quot;&quot;Compute the extra items displayed at the end of the option help,</span>
+<span class=add>+        such as the environment variable name.</span>
+<span class=add>+</span>
+<span class=add>+        These items are returned as a list of strings, without the surrounding</span>
+<span class=add>+        square brackets added by :meth:`get_help_record`.</span>
+<span class=add>+        &quot;&quot;&quot;</span>
+<span class=add>+        extra: list[str] = []</span>
+<span class=add>+</span>
+<span class=add>+        if self.show_envvar:</span>
+<span class=add>+            envvar = self.envvar</span>
+<span class=add>+</span>
+<span class=add>+            if envvar is None:</span>
+<span class=add>+                if (</span>
+<span class=add>+                    self.allow_from_autoenv</span>
+<span class=add>+                    and ctx.auto_envvar_prefix is not None</span>
+<span class=add>+                    and self.name is not None</span>
+<span class=add>+                ):</span>
+<span class=add>+                    envvar = f&quot;{ctx.auto_envvar_prefix}_{self.name.upper()}&quot;</span>
+<span class=add>+</span>
+<span class=add>+            if envvar is not None:</span>
+<span class=add>+                var_str = (</span>
+<span class=add>+                    envvar</span>
+<span class=add>+                    if isinstance(envvar, str)</span>
+<span class=add>+                    else &quot;, &quot;.join(str(d) for d in envvar)</span>
+<span class=add>+                )</span>
+<span class=add>+                extra.append(_(&quot;env var: {var}&quot;).format(var=var_str))</span>
+<span class=add>+</span>
+<span class=add>+        return extra</span>
+<span class=add>+</span></pre></details>
+<details class=task><summary>6. 2024-11-03 &middot; issue #2522: `CliRunner`: restrict `mix_stderr` influence to `&lt;output&gt;`; keep `&lt;stderr&gt;` and `&lt;stdout&gt;` &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>Let&#x27;s start with the current behaviour of `CliRunner` regarding [its `mix_stderr` option](https://click.palletsprojects.com/en/8.1.x/api/#click.testing.CliRunner).
+
+Here is a simple CLI:
+```python
+from click import command, echo
+from click.testing import CliRunner
+
+
+@command()
+def hello():
+    echo(&quot;1 - Hello world&quot;)
+    echo(&quot;2 - Hello error&quot;, err=True)
+    echo(&quot;3 - Good bye world&quot;)
+    echo(&quot;4 - Good bye error&quot;, err=True)
+
+
+if __name__ == &quot;__main__&quot;:
+
+    print(&quot;\n*** mix_st</p><h3>What the developers changed: <code>0e0c003</code> Keep track of `&lt;stderr&gt;` and `&lt;stdout&gt;` mix in `CliRunner` results (#2523)</h3><pre># src/click/testing.py
+@@ if t.TYPE_CHECKING:
+<span class=add>+ from _typeshed import ReadableBuffer</span>
+@@ def _pause_echo(stream: EchoingStdin | None) -&gt; cabc.Iterator[None]:
+<span class=add>+class BytesIOCopy(io.BytesIO):</span>
+<span class=add>+ &quot;&quot;&quot;Patch ``io.BytesIO`` to let the written stream be copied to another.</span>
+<span class=add>+ .. versionadded:: 8.2</span>
+<span class=add>+ &quot;&quot;&quot;</span>
+<span class=add>+ def __init__(self, copy_to: io.BytesIO) -&gt; None:</span>
+… 131 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>src/click/_winconsole.py</span><br><span class=no>examples/termui/termui.py</span><br><span class=no>examples/complex/pyproject.toml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=no>src/click/utils.py</span><br><span class=no>src/click/termui.py</span><br><span class=ok>&#10003; src/click/testing.py</span></td><td>top 3</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/testing.py</span><br><span class=no>src/click/_compat.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Partially addresses the issue by routing stderr writes in mix_stderr mode to their own buffer while also recording them in the combined output stream, though r…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/testing.py</span>
+<span class=add>+++ b/src/click/testing.py</span>
+@@ -102,0 +103,19 @@
+<span class=add>+</span>
+<span class=add>+</span>
+<span class=add>+class _BytesTee:</span>
+<span class=add>+    &quot;&quot;&quot;Writes every chunk to all of the given binary streams.&quot;&quot;&quot;</span>
+<span class=add>+</span>
+<span class=add>+    def __init__(self, *streams: t.BinaryIO) -&gt; None:</span>
+<span class=add>+        self._streams = streams</span>
+<span class=add>+</span>
+<span class=add>+    def write(self, b: bytes) -&gt; int:</span>
+<span class=add>+        for stream in self._streams:</span>
+<span class=add>+            stream.write(b)</span>
+<span class=add>+        return len(b)</span>
+<span class=add>+</span>
+<span class=add>+    def flush(self) -&gt; None:</span>
+<span class=add>+        for stream in self._streams:</span>
+<span class=add>+            stream.flush()</span>
+<span class=add>+</span>
+<span class=add>+    def writable(self) -&gt; bool:</span>
+<span class=add>+        return True</span>
+@@ -269 +288,9 @@
+<span class=del>-            sys.stderr = sys.stdout</span>
+<span class=add>+            # Keep stderr writes out of the stdout buffer, but also record</span>
+<span class=add>+            # them in the combined output buffer so the interleaving is kept.</span>
+<span class=add>+            bytes_error = io.BytesIO()</span>
+<span class=add>+            sys.stderr = _NamedTextIOWrapper(</span>
+<span class=add>+                _BytesTee(bytes_error, bytes_output),</span>
+<span class=add>+                encoding=self.charset,</span>
+<span class=add>+                name=&quot;&lt;stderr&gt;&quot;,</span>
+<span class=add>+                mode=&quot;w&quot;,</span>
+<span class=add>+            )</span></pre></details>
+<details class=task><summary>7. 2024-11-03 &middot; issue #2695: show envvar in error hint &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>```py
+@click.command()
+@click.option(&#x27;--a&#x27;, required=True, envvar=&quot;b&quot;, show_envvar=True)
+def f(a): ...
+f()
+```
+Here I would want the error message to show the env var.</p><h3>What the developers changed: <code>1b524bb</code> show env var in error hint (#2696)</h3><pre># src/click/core.py
+@@ class Option(Parameter):
+<span class=del>-  shown on the help page. Normally, environment variables are not</span>
+<span class=del>-  shown.</span>
+<span class=add>+  shown on the help page and error messages.</span>
+<span class=add>+  Normally, environment variables are not shown.</span>
+@@ class Option(Parameter):
+<span class=add>+ def get_error_hint(self, ctx: Context) -&gt; str:</span>
+<span class=add>+  result = super().get_error_hint(ctx)</span>
+… 3 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/completion/completion.py</span><br><span class=no>examples/completion/pyproject.toml</span><br><span class=no>examples/aliases/aliases.ini</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/termui.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>src/click/decorators.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>When an option has show_envvar enabled and an envvar set, its error hint now includes the environment variable name, such as in the missing-required-option mes…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/core.py</span>
+<span class=add>+++ b/src/click/core.py</span>
+@@ -2421,0 +2422,9 @@
+<span class=add>+    def get_error_hint(self, ctx: Context) -&gt; str:</span>
+<span class=add>+        hint = super().get_error_hint(ctx)</span>
+<span class=add>+</span>
+<span class=add>+        if self.show_envvar and self.envvar:</span>
+<span class=add>+            envvars = [self.envvar] if isinstance(self.envvar, str) else self.envvar</span>
+<span class=add>+            hint = f&quot;{hint} (env var: {&#x27;, &#x27;.join(map(str, envvars))})&quot;</span>
+<span class=add>+</span>
+<span class=add>+        return hint</span>
+<span class=add>+</span></pre></details>
+<details class=task><summary>8. 2024-11-03 &middot; issue #2609: `progressbar(hide=True)` option for hiding the progress bar &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>Often when I use the Click `progressbar` I find myself wanting to conditionally hide it. Sometimes it&#x27;s because there&#x27;s another option in play which means I have output to display in place of it - others it&#x27;s because I added a `--silent` option (as seen in `curl`) for disabling it entirely.
+
+It&#x27;s actually a bit tricky doing this at the moment, due to its use as a context manager.
+
+What I&#x27;d really like to be able to do is this:
+
+```python
+hide = True  # or False depending on various things</p><h3>What the developers changed: <code>fcd8503</code> Add functionality to hide the progress bar #2609 (#2727)</h3><pre># .gitignore
+@@ venv*/
+<span class=add>+.env*/</span>
+<span class=add>+env*/</span>
+# src/click/_termui_impl.py
+@@ class ProgressBar(t.Generic[V]):
+<span class=add>+  hidden: bool = False,</span>
+@@ class ProgressBar(t.Generic[V]):
+<span class=add>+  self.hidden = hidden</span>
+@@ class ProgressBar(t.Generic[V]):
+<span class=del>-  self.is_hidden: bool = not isatty(self.file)</span>
+<span class=add>+  self._is_atty = isatty(self.file)</span>
+@@ class ProgressBar(t.Generic[V]):
+# src/click/termui.py
+@@ def progressbar(
+<span class=add>+ hidden: bool = False,</span>
+@@ def progressbar(
+<span class=add>+ :param hidden: hide the progressbar. Defaults to ``False``. When no tty is</span>
+<span class=add>+  detected, it will only print the progressbar label. Setting this to</span>
+… 22 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>.github/workflows/tests.yaml</span><br><span class=no>examples/complex/complex/commands/cmd_init.py</span><br><span class=no>src/click/__init__.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/_termui_impl.py</span><br><span class=ok>&#10003; src/click/termui.py</span><br><span class=no>src/click/core.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/termui.py</span><br><span class=ok>&#10003; src/click/_termui_impl.py</span><br><span class=no>src/click/core.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Add a `hide` parameter to `click.progressbar` and `ProgressBar` so the bar can be suppressed up front, before the initial render in `__enter__`, while still ho…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/termui.py</span>
+<span class=add>+++ b/src/click/termui.py</span>
+@@ -302,0 +303 @@
+<span class=add>+    hide: bool = False,</span>
+<span class=del>--- a/src/click/_termui_impl.py</span>
+<span class=add>+++ b/src/click/_termui_impl.py</span>
+@@ -58,0 +59 @@
+<span class=add>+        hide: bool = False,</span>
+@@ -108 +109 @@
+<span class=del>-        self.is_hidden: bool = not isatty(self.file)</span>
+<span class=add>+        self.is_hidden: bool = hide or not isatty(self.file)</span></pre></details>
+<details class=task><summary>9. 2024-11-03 &middot; issue #2396: Issue UserWarning when overriding Parameter name &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>When a command is given multiple parameters that use the same name, a UserWarning should be fired to highlight the conflict. Currently, the command will quietly allow one parameter to override the names of another.
+
+(This is a slightly different problem than https://github.com/pallets/click/issues/1465. In that issue, True and False values were given the same names within a single parameter.)
+
+**Example of the issue:**
+
+```python
+@click.command()
+@click.option(&quot;-a&quot;, &quot;--aardvark&quot;, is_flag</p><h3>What the developers changed: <code>3800083</code> Give a UserWarning when Parameter is overriden by name (#2397)</h3><pre># src/click/core.py
+@@ from collections import abc
+<span class=add>+from collections import Counter</span>
+@@ class Command:
+<span class=del>-  rv = self.params</span>
+<span class=add>+  params = self.params</span>
+@@ class Command:
+<span class=del>-   rv = [*rv, help_option]</span>
+<span class=add>+   params = [*params, help_option]</span>
+… 20 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>tox.ini</span><br><span class=no>src/click/_textwrap.py</span><br><span class=no>src/click/__init__.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/termui.py</span><br><span class=no>src/click/types.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/parser.py</span><br><span class=no>src/click/decorators.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Emit a UserWarning in Command.__init__ when two Option parameters register the same option string, so conflicting names like a shared short flag are reported i…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/core.py</span>
+<span class=add>+++ b/src/click/core.py</span>
+@@ -926,0 +927,15 @@
+<span class=add>+        seen_opts: dict[str, Parameter] = {}</span>
+<span class=add>+        for param in self.params:</span>
+<span class=add>+            if not isinstance(param, Option):</span>
+<span class=add>+                continue</span>
+<span class=add>+            for opt in [*param.opts, *param.secondary_opts]:</span>
+<span class=add>+                if opt in seen_opts:</span>
+<span class=add>+                    import warnings</span>
+<span class=add>+</span>
+<span class=add>+                    warnings.warn(</span>
+<span class=add>+                        f&quot;The option {opt!r} is used by more than one parameter&quot;</span>
+<span class=add>+                        f&quot; in command {name!r}. The later parameter overrides the earlier one.&quot;,</span>
+<span class=add>+                        UserWarning,</span>
+<span class=add>+                        stacklevel=2,</span>
+<span class=add>+                    )</span>
+<span class=add>+                seen_opts[opt] = param</span></pre></details>
+<details class=task><summary>10. 2024-11-03 &middot; issue #2746: `flag_value` is not taken into account with `envvar` &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>When using the ~~--debug option~~ `DEBUG` environment variable in the sample command, the debug value is not correctly set (`flag_value`). It is expected to be either `logging.DEBUG` or `None`, but it seems to be getting the integer value directly from the environment variable.
+
+Sample:
+
+```python
+import logging
+import os
+import sys
+
+import click
+
+
+# Works as expected
+# sys.argv = [&#x27;&#x27;, &#x27;--debug&#x27;]
+
+# Does not work as expected
+# os.environ[&#x27;DEBUG&#x27;] = &#x27;1&#x27;
+
+@click.command()
+@click</p><h3>What the developers changed: <code>1787497</code> Added functionality to set flag_value correctly when using envvar (#2788)</h3><pre># src/click/core.py
+@@ class Option(Parameter):
+<span class=del>- .. versionchanged:: 8.1.0</span>
+<span class=add>+ .. versionchanged:: 8.2</span>
+<span class=add>+  ``envvar`` used with ``flag_value`` will always use the ``flag_value``,</span>
+<span class=add>+  previously it would use the value of the environment variable.</span>
+<span class=add>+ .. versionchanged:: 8.1</span>
+@@ class Option(Parameter):
+<span class=del>- .. versionchanged:: 8.1.0</span>
+… 5 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>src/click/_compat.py</span><br><span class=no>examples/completion/pyproject.toml</span><br><span class=no>examples/complex/complex/commands/__init__.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=no>src/click/utils.py</span><br><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/shell_completion.py</span></td><td>top 3</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>For non-boolean flag options, an envvar&#x27;s value is now treated as a switch so it yields the flag_value (or None) rather than being type-converted from the raw …</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/core.py</span>
+<span class=add>+++ b/src/click/core.py</span>
+@@ -2887,0 +2888,7 @@
+<span class=add>+        if self.is_flag and not self.is_bool_flag:</span>
+<span class=add>+            # A non-boolean flag&#x27;s env var is a switch, not the flag value.</span>
+<span class=add>+            # Enabled values yield flag_value; anything else leaves the flag unset.</span>
+<span class=add>+            rv = self.flag_value if rv.lower() in {&quot;1&quot;, &quot;true&quot;, &quot;t&quot;, &quot;yes&quot;, &quot;y&quot;, &quot;on&quot;} else None</span>
+<span class=add>+</span>
+<span class=add>+            return rv</span>
+<span class=add>+</span></pre></details>
+<details class=task><summary>11. 2024-11-03 &middot; issue #2621: Allow customizing fail message for invalid choice in `click.types.Choice` &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>Move the fail art of `convert()` in the `Choice` class to a new method `get_invalid_choice_fail_message(self)` so in my subclass of `click.Choice` I can customize the way it shows the failing value for the choice
+
+Some CLI option choices are multi-part meaning they are separated by some value, like a comma separated list for example. Maybe each section of this value represents a different part of a schema and it is nice to show a custom message about the specific part.
+
+Contrived version:
+L</p><h3>What the developers changed: <code>4271fe2</code> feat: new method for choice fail (#2622)</h3><pre># src/click/types.py
+@@ class Choice(ParamType):
+<span class=add>+  self.fail(self.get_invalid_choice_message(value), param, ctx)</span>
+<span class=add>+ def get_invalid_choice_message(self, value: t.Any) -&gt; str:</span>
+<span class=add>+  &quot;&quot;&quot;Get the error message when the given choice is invalid.</span>
+<span class=add>+  :param value: The invalid value.</span>
+<span class=add>+  .. versionadded:: 8.2</span>
+<span class=add>+  &quot;&quot;&quot;</span>
+@@ class Choice(ParamType):
+… 14 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/termui/pyproject.toml</span><br><span class=no>.github/workflows/pre-commit.yaml</span><br><span class=no>.github/workflows/publish.yaml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=ok>&#10003; src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>top 3</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/types.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/termui.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/types.py</span><br><span class=no>src/click/exceptions.py</span><br><span class=no>src/click/core.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Moves the invalid-choice failure message in Choice.convert() into a new overridable method get_invalid_choice_fail_message(value) so subclasses can customize i…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/types.py</span>
+<span class=add>+++ b/src/click/types.py</span>
+@@ -306,0 +307,10 @@
+<span class=add>+        self.fail(self.get_invalid_choice_fail_message(value), param, ctx)</span>
+<span class=add>+</span>
+<span class=add>+    def get_invalid_choice_fail_message(self, value: t.Any) -&gt; str:</span>
+<span class=add>+        &quot;&quot;&quot;Return the message used when ``value`` does not match any choice.</span>
+<span class=add>+        Subclasses can override this to customize the failure message.</span>
+<span class=add>+</span>
+<span class=add>+        :param value: The value that did not match a choice.</span>
+<span class=add>+</span>
+<span class=add>+        .. versionadded:: 8.2</span>
+<span class=add>+        &quot;&quot;&quot;</span>
+@@ -308,9 +318,5 @@
+<span class=del>-        self.fail(</span>
+<span class=del>-            ngettext(</span>
+<span class=del>-                &quot;{value!r} is not {choice}.&quot;,</span>
+<span class=del>-                &quot;{value!r} is not one of {choices}.&quot;,</span>
+<span class=del>-                len(self.choices),</span>
+<span class=del>-            ).format(value=value, choice=choices_str, choices=choices_str),</span>
+<span class=del>-            param,</span>
+<span class=del>-            ctx,</span>
+<span class=del>-        )</span>
+<span class=add>+        return ngettext(</span>
+<span class=add>+            &quot;{value!r} is not {choice}.&quot;,</span>
+<span class=add>+            &quot;{value!r} is not one of {choices}.&quot;,</span>
+<span class=add>+            len(self.choices),</span>
+<span class=add>+        ).format(value=value, choice=choices_str, choices=choices_str)</span></pre></details>
+<details class=task><summary>12. 2024-11-03 &middot; issue #1394: Command w/o args displaying usage should return non-zero &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>Try running `git`, and you will see its usage. You will also receive a non-zero return code, indicating failure. This can be vital in case arguments got truncated.
+
+Current behavior of showing usage instructions (`help_text`) is great!
+
+But it should also error out with a code `1`.
+
+Example:
+
+```
+➜  git
+usage: git [--version] [--help] [-C &lt;path&gt;] [-c &lt;name&gt;=&lt;value&gt;]
+           [--exec-path[=&lt;path&gt;]] [--html-path] [--man-path] [--info-path]
+           [-p | --paginate | --no-pager] [-</p><h3>What the developers changed: <code>d8763b9</code> Help shown via no_args_is_help results in exit code 2, was 0 (#1489)</h3><pre># src/click/core.py
+@@ from .exceptions import MissingParameter
+<span class=add>+from .exceptions import NoArgsIsHelpError</span>
+@@ class Command:
+<span class=del>-   echo(ctx.get_help(), color=ctx.color)</span>
+<span class=del>-   ctx.exit()</span>
+<span class=add>+   raise NoArgsIsHelpError(ctx)</span>
+@@ class Group(Command):
+<span class=del>-   echo(ctx.get_help(), color=ctx.color)</span>
+# src/click/exceptions.py
+@@ class BadArgumentUsage(UsageError):
+<span class=add>+class NoArgsIsHelpError(UsageError):</span>
+<span class=add>+ def __init__(self, ctx: Context) -&gt; None:</span>
+<span class=add>+  self.ctx: Context</span>
+<span class=add>+  super().__init__(ctx.get_help(), ctx=ctx)</span>
+<span class=add>+ def show(self, file: t.IO[t.Any] | None = None) -&gt; None:</span>
+<span class=add>+  echo(self.format_message(), file=file, err=True, color=self.ctx.color)</span>
+… 4 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>src/click/parser.py</span><br><span class=no>examples/validation/validation.py</span><br><span class=no>examples/complex/complex/cli.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/termui.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/termui.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>When no_args_is_help triggers for a command or group invoked without arguments, it still prints the help text but now exits with status 1 instead of 0.</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/core.py</span>
+<span class=add>+++ b/src/click/core.py</span>
+@@ -1160 +1160 @@
+<span class=del>-            ctx.exit()</span>
+<span class=add>+            ctx.exit(1)</span>
+@@ -1751 +1751 @@
+<span class=del>-            ctx.exit()</span>
+<span class=add>+            ctx.exit(1)</span></pre></details>
+<details class=task><summary>13. 2024-11-03 &middot; issue #2644: Click doesn&#x27;t close file options during shell completion &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>Click doesn&#x27;t close file options during shell completion, which causes a resource warning if a program uses a file option.
+
+For example, I have group like this:
+
+```python
+@click.group()
+@click.option(&#x27;--config_file&#x27;,
+              default=CONFIG,
+              type=click.File(mode=&#x27;r&#x27;),
+              help=&#x27;help&#x27;)
+@click.pass_context
+def cli(ctx, config_file: typing.TextIO):
+```
+
+and I get this warning:
+
+```
+/Users/grzesiek/Library/Caches/pypoetry/virtualenvs/findata-fetcher-3hK</p><h3>What the developers changed: <code>0ef55fd</code> Close contexts created during shell completion #2644. (#2800)</h3><pre># src/click/core.py
+@@ class Context:
+<span class=del>-   Force closing of callbacks registered with</span>
+<span class=del>-   :meth:`call_on_close` before exiting the CLI.</span>
+<span class=add>+   Callbacks and context managers registered with :meth:`call_on_close`</span>
+<span class=add>+   and :meth:`with_resource` are closed before exiting.</span>
+# src/click/shell_completion.py
+@@ def _resolve_context(
+<span class=del>- ctx = cli.make_context(prog_name, args.copy(), **ctx_args)</span>
+<span class=del>- args = ctx._protected_args + ctx.args</span>
+<span class=add>+ with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:</span>
+<span class=add>+  args = ctx._protected_args + ctx.args</span>
+@@ def _resolve_context(
+<span class=del>- while args:</span>
+<span class=del>-  command = ctx.command</span>
+… 52 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/complex/complex/cli.py</span><br><span class=no>examples/repo/pyproject.toml</span><br><span class=no>examples/termui/termui.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Close the contexts created during shell completion (the resolved context and its parents) in a finally block so file options opened by parameter types are no l…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/shell_completion.py</span>
+<span class=add>+++ b/src/click/shell_completion.py</span>
+@@ -274,2 +274,11 @@
+<span class=del>-        obj, incomplete = _resolve_incomplete(ctx, args, incomplete)</span>
+<span class=del>-        return obj.shell_complete(ctx, incomplete)</span>
+<span class=add>+</span>
+<span class=add>+        try:</span>
+<span class=add>+            obj, incomplete = _resolve_incomplete(ctx, args, incomplete)</span>
+<span class=add>+            return obj.shell_complete(ctx, incomplete)</span>
+<span class=add>+        finally:</span>
+<span class=add>+            # Close the resolved context and its parents so that resources</span>
+<span class=add>+            # such as files opened by parameter types are released.</span>
+<span class=add>+            c: Context | None = ctx</span>
+<span class=add>+            while c is not None:</span>
+<span class=add>+                c.close()</span>
+<span class=add>+                c = c.parent</span></pre></details>
+<details class=task><summary>14. 2024-11-09 &middot; issue #2674: echo_via_pager with generators leaves terminal in broken state &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p># Steps to reproduce
+
+Run the following test case:
+```
+import click
+
+def output_generator():
+    counter = 0
+    while True:
+        yield &quot;this is a line of output\n&quot;
+        if counter == 1024:
+            click.echo(&quot;kaboom&quot;, err=True)
+            click.get_current_context().exit(0)
+        counter += 1
+
+@click.command
+def kaboom():
+    click.echo_via_pager(output_generator)
+
+if __name__ == &quot;__main__&quot;:
+    kaboom()
+```
+
+Attempt to use the terminal afterwards
+
+# Expect</p><h3>What the developers changed: <code>3b06e0b</code> Improve echo_via_pager behaviour in face of errors (#2775)</h3><pre># src/click/_termui_impl.py
+@@ def _pipepager(generator: cabc.Iterable[str], cmd: str, color: bool | None) -&gt; N
+<span class=del>- except (OSError, KeyboardInterrupt):</span>
+<span class=add>+ except BrokenPipeError:</span>
+<span class=add>+  # In case the pager exited unexpectedly, ignore the broken pipe error.</span>
+@@ def _pipepager(generator: cabc.Iterable[str], cmd: str, color: bool | None) -&gt; N
+<span class=del>- else:</span>
+<span class=del>-  stdin.close()</span>
+<span class=del>- # Less doesn&#x27;t respect ^C, but catches it for its own UI purposes (aborting</span>
+… 40 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>.pre-commit-config.yaml</span><br><span class=no>examples/termui/termui.py</span><br><span class=ok>&#10003; src/click/_termui_impl.py</span></td><td>top 3</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=no>src/click/termui.py</span><br><span class=ok>&#10003; src/click/_termui_impl.py</span><br><span class=no>src/click/utils.py</span></td><td>top 3</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/_termui_impl.py</span><br><span class=no>src/click/termui.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>In _pipepager, close the pager&#x27;s stdin and wait for the pager process in a finally block so that exceptions raised by the generator (such as ctx.exit()) no lon…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/_termui_impl.py</span>
+<span class=add>+++ b/src/click/_termui_impl.py</span>
+@@ -432,12 +432,4 @@
+<span class=del>-    else:</span>
+<span class=del>-        stdin.close()</span>
+<span class=del>-</span>
+<span class=del>-    # Less doesn&#x27;t respect ^C, but catches it for its own UI purposes (aborting</span>
+<span class=del>-    # search or other commands inside less).</span>
+<span class=del>-    #</span>
+<span class=del>-    # That means when the user hits ^C, the parent process (click) terminates,</span>
+<span class=del>-    # but less is still alive, paging the output and messing up the terminal.</span>
+<span class=del>-    #</span>
+<span class=del>-    # If the user wants to make the pager exit on ^C, they should set</span>
+<span class=del>-    # `LESS=&#x27;-K&#x27;`. It&#x27;s not our decision to make.</span>
+<span class=del>-    while True:</span>
+<span class=add>+    finally:</span>
+<span class=add>+        # Always close stdin and wait for the pager, even if the generator</span>
+<span class=add>+        # raised another exception (e.g. SystemExit from ctx.exit()). Otherwise</span>
+<span class=add>+        # the pager is left running on the terminal and the terminal is broken.</span>
+@@ -445,2 +437,2 @@
+<span class=del>-            c.wait()</span>
+<span class=del>-        except KeyboardInterrupt:</span>
+<span class=add>+            stdin.close()</span>
+<span class=add>+        except OSError:</span>
+@@ -448,2 +440,16 @@
+<span class=del>-        else:</span>
+<span class=del>-            break</span>
+<span class=add>+</span>
+<span class=add>+        # Less doesn&#x27;t respect ^C, but catches it for its own UI purposes (aborting</span>
+<span class=add>+        # search or other commands inside less).</span>
+<span class=add>+        #</span>
+<span class=add>+        # That means when the user hits ^C, the parent process (click) terminates,</span>
+<span class=add>+        # but less is still alive, paging the output and messing up the terminal.</span>
+<span class=add>+        #</span>
+<span class=add>+        # If the user wants to make the pager exit on ^C, they should set</span>
+<span class=add>+        # `LESS=&#x27;-K&#x27;`. It&#x27;s not our decision to make.</span>
+<span class=add>+        while True:</span>
+<span class=add>+            try:</span>
+<span class=add>+                c.wait()</span>
+<span class=add>+            except KeyboardInterrupt:</span>
+<span class=add>+                pass</span>
+<span class=add>+            else:</span>
+<span class=add>+                break</span></pre></details>
+<details class=task><summary>15. 2024-11-29 &middot; issue #2263: Mark parameter as deprecated &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>Thanks for this great project!
+Perhaps it&#x27;s just me who feels that it is rather cumbersome mark a single parameter as deprecated (the closet I found was https://stackoverflow.com/a/50402799). Is there perhaps a more official method to mark a single parameter as deprecated?
+That would somewhat be similar to https://github.com/pallets/click/issues/1507.
+
+Possible scenarios:
+- the parameter was renamed (e.g. a previous version was using `--name` as option, but now a dev want&#x27;s to make sure it&#x27;</p><h3>What the developers changed: <code>5961d31</code> Introduce Parameter.deprecated + Command.deprecated message customization (#2271)</h3><pre># src/click/core.py
+@@ class Command:
+<span class=del>- :param deprecated: issues a message indicating that</span>
+<span class=del>-       the command is deprecated.</span>
+<span class=add>+ :param deprecated: If ``True`` or non-empty string, issues a message</span>
+<span class=add>+      indicating that the command is deprecated and highlights</span>
+<span class=add>+      its deprecation in --help. The message can be customized</span>
+<span class=add>+      by using a string as the value.</span>
+@@ class Command:
+… 86 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>src/click/parser.py</span><br><span class=no>examples/completion/completion.py</span><br><span class=no>examples/imagepipe/pyproject.toml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/termui.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/termui.py</span><br><span class=no>src/click/parser.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Adds a `deprecated` keyword to `Parameter.__init__` (bool or message string) and stores it on the instance, but the warning emission at parse time is not imple…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/core.py</span>
+<span class=add>+++ b/src/click/core.py</span>
+@@ -2046,0 +2047 @@
+<span class=add>+        deprecated: bool | str = False,</span>
+@@ -2064,0 +2066 @@
+<span class=add>+        self.deprecated = deprecated</span></pre></details>
+<details class=task><summary>16. 2024-12-19 &middot; issue #2817: Set the `catch_exceptions` value for the whole runner &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>I always pass `catch_exceptions=False` for all my test suites.
+It would be convenient to configure this value once for all in `CLIRunner` for example.
+
+For example, we could add a `CLIRunner.catch_exceptions` parameter, and make `invoke` use that value if not directly passed in parameter of `invoke`. Then I would just have to put the runner in a pytest fixture and that would do the thing for me.
+
+If that is OK, I can open a PR for this.
+
+What do you think?</p><h3>What the developers changed: <code>88328fc</code> Add CliRunner default `catch_exceptions` parameter (#2818)</h3><pre># src/click/testing.py
+@@ class CliRunner:
+<span class=add>+ :param catch_exceptions: Whether to catch any exceptions other than</span>
+<span class=add>+       ``SystemExit`` when running :meth:`~CliRunner.invoke`.</span>
+<span class=add>+ .. versionchanged:: 8.2</span>
+<span class=add>+  Added the ``catch_exceptions`` parameter.</span>
+@@ class CliRunner:
+<span class=add>+  catch_exceptions: bool = True,</span>
+@@ class CliRunner:
+… 8 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>.github/ISSUE_TEMPLATE/config.yml</span><br><span class=no>src/click/_compat.py</span><br><span class=no>src/click/core.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=no>src/click/termui.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/utils.py</span></td><td>miss</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/testing.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/termui.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Add a catch_exceptions option to CliRunner.__init__ that invoke uses as its default when the per-call argument is left as None.</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/testing.py</span>
+<span class=add>+++ b/src/click/testing.py</span>
+@@ -239,0 +240 @@
+<span class=add>+        catch_exceptions: bool = True,</span>
+@@ -243,0 +245 @@
+<span class=add>+        self.catch_exceptions = catch_exceptions</span>
+@@ -413 +415 @@
+<span class=del>-        catch_exceptions: bool = True,</span>
+<span class=add>+        catch_exceptions: bool | None = None,</span>
+@@ -459,0 +462,3 @@
+<span class=add>+        if catch_exceptions is None:</span>
+<span class=add>+            catch_exceptions = self.catch_exceptions</span>
+<span class=add>+</span></pre></details>
+<details class=task><summary>17. 2025-01-12 &middot; issue #605: Python Enum support for click.Choice &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>I can work  around it as [described here](https://pythonpath.wordpress.com/2012/01/26/python-enum-with-namedtuple/) it would be great if `Choice` supported Python Enum.
+
+Unless of course I have missed something completely fundamental :-)
+</p><h3>What the developers changed: <code>4ece17a</code> Expand `Choice` token normalization + make generic (#2796)</h3><pre># src/click/core.py
+@@ class Parameter:
+<span class=del>- def make_metavar(self) -&gt; str:</span>
+<span class=add>+ def make_metavar(self, ctx: Context) -&gt; str:</span>
+@@ class Parameter:
+<span class=del>-  metavar = self.type.get_metavar(self)</span>
+<span class=add>+  metavar = self.type.get_metavar(param=self, ctx=ctx)</span>
+@@ class Option(Parameter):
+<span class=del>-    rv += f&quot; {self.make_metavar()}&quot;</span>
+# src/click/exceptions.py
+@@ class MissingParameter(BadParameter):
+<span class=del>-   msg_extra = self.param.type.get_missing_message(self.param)</span>
+<span class=add>+   msg_extra = self.param.type.get_missing_message(</span>
+<span class=add>+    param=self.param, ctx=self.ctx</span>
+<span class=add>+   )</span>
+# src/click/types.py
+@@ import collections.abc as cabc
+<span class=add>+import enum</span>
+@@ if t.TYPE_CHECKING:
+… 133 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/colors/colors.py</span><br><span class=no>src/click/_textwrap.py</span><br><span class=no>src/click/_compat.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=ok>&#10003; src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/utils.py</span><br><span class=ok>&#10003; src/click/types.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/types.py</span><br><span class=no>src/click/decorators.py</span><br><span class=ok>&#10003; src/click/core.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Allow click.Choice to take an Enum class as its choices, matching values by member name and returning the enum member.</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/types.py</span>
+<span class=add>+++ b/src/click/types.py</span>
+@@ -288 +288,9 @@
+<span class=del>-        normed_choices = {choice: choice for choice in self.choices}</span>
+<span class=add>+</span>
+<span class=add>+        if hasattr(self.choices, &quot;__members__&quot;):</span>
+<span class=add>+            # An Enum class: match on member names, return the member.</span>
+<span class=add>+            if isinstance(value, self.choices):</span>
+<span class=add>+                return value</span>
+<span class=add>+</span>
+<span class=add>+            normed_choices = dict(self.choices.__members__.items())</span>
+<span class=add>+        else:</span>
+<span class=add>+            normed_choices = {choice: choice for choice in self.choices}</span></pre></details>
+<details class=task><summary>18. 2025-07-21 &middot; issue #2703: zsh completion still misbehaving in the presence of `:` &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>&lt;!--
+This issue tracker is a tool to address bugs in Click itself. Please use
+Pallets Discord or Stack Overflow for questions about your own code.
+
+Replace this comment with a clear outline of what the bug is.
+--&gt;
+
+&lt;!--
+Describe how to replicate the bug.
+
+Include a minimal reproducible example that demonstrates the bug.
+Include the full traceback if there was an exception.
+--&gt;
+
+Given `foo` containing:
+
+```python
+#!/usr/bin/env python3
+from click.shell_completion import Completi</p><h3>What the developers changed: <code>a1235aa</code> Fix Zsh completions with colons (#2846)</h3><pre># src/click/shell_completion.py
+@@ _SOURCE_BASH = &quot;&quot;&quot;\
+<span class=add>+# See ZshComplete.format_completion below, and issue #2703, before</span>
+<span class=add>+# changing this script.</span>
+<span class=add>+#</span>
+<span class=add>+# (TL;DR: _describe is picky about the format, but this Zsh script snippet</span>
+<span class=add>+# is already widely deployed.  So freeze this script, and use clever-ish</span>
+<span class=add>+# handling of colons in ZshComplet.format_completion.)</span>
+@@ class ZshComplete(ShellComplete):
+… 16 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>.devcontainer/on-create-command.sh</span><br><span class=no>examples/colors/colors.py</span><br><span class=no>examples/aliases/pyproject.toml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=no>pyproject.toml</span><br><span class=no>src/click/core.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=no>src/click/types.py</span><br><span class=no>pyproject.toml</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Escape colons in the completion value for zsh so that _describe does not split values like &quot;baz:quux&quot; at the colon.</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/shell_completion.py</span>
+<span class=add>+++ b/src/click/shell_completion.py</span>
+@@ -376 +376,2 @@
+<span class=del>-        return f&quot;{item.type}\n{item.value}\n{item.help if item.help else &#x27;_&#x27;}&quot;</span>
+<span class=add>+        value = item.value.replace(&quot;:&quot;, &quot;\\:&quot;)</span>
+<span class=add>+        return f&quot;{item.type}\n{value}\n{item.help if item.help else &#x27;_&#x27;}&quot;</span></pre></details>
+<details class=task><summary>19. 2025-08-09 &middot; issue #2995: Incorrect handling of quoted &amp; escaped parameters for Fish completions &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>Completions for parameters in quotes, partially quoted or with escaped characters (e.g. whitespace) don&#x27;t work properly for Fish shell.
+
+I believe the issue is that for fish completion, the incomplete paramater is passed through the `COMP_CWORD` environment variable and it&#x27;s expected that it will be contained in `COMP_WORDS` as the last parameter. However, before doing this match `COMP_WORDS` is parsed, which quotes and unescapes the parameters, while `COMP_CWORD` is not causing the match to fai</p><h3>What the developers changed: <code>701b313</code> Fix completions for quoted/escaped parameters in Fish (#3013)</h3><pre># src/click/shell_completion.py
+@@ class FishComplete(ShellComplete):
+<span class=add>+  if incomplete:</span>
+<span class=add>+   incomplete = split_arg_string(incomplete)[0]</span></pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/naval/pyproject.toml</span><br><span class=no>src/click/_winconsole.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=no>src/click/types.py</span><br><span class=no>src/click/core.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=no>src/click/types.py</span><br><span class=no>src/click/core.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Fish completion now parses the raw COMP_CWORD partial word the same way as COMP_WORDS so quoted and escaped incomplete values match and produce completions.</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/shell_completion.py</span>
+<span class=add>+++ b/src/click/shell_completion.py</span>
+@@ -407 +407 @@
+<span class=del>-        incomplete = os.environ[&quot;COMP_CWORD&quot;]</span>
+<span class=add>+        raw_incomplete = os.environ[&quot;COMP_CWORD&quot;]</span>
+@@ -408,0 +409,11 @@
+<span class=add>+</span>
+<span class=add>+        # COMP_CWORD holds the raw, unparsed partial word (it may contain</span>
+<span class=add>+        # quotes or escapes), while COMP_WORDS is already parsed. Parse the</span>
+<span class=add>+        # partial word the same way so it can be compared and passed on.</span>
+<span class=add>+        try:</span>
+<span class=add>+            parts = split_arg_string(raw_incomplete)</span>
+<span class=add>+        except ValueError:</span>
+<span class=add>+            # Unclosed quote, e.g. ``&quot;hello``.</span>
+<span class=add>+            parts = [raw_incomplete.lstrip(&quot;\&quot;&#x27;&quot;)]</span>
+<span class=add>+</span>
+<span class=add>+        incomplete = parts[0] if parts else &quot;&quot;</span></pre></details>
+<details class=task><summary>20. 2026-04-29 &middot; issue #2968: backspace and line-wrapping acting strange on Linux &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>When running any app using click.prompt on linux, something weird happens with backspace.
+
+### Recording
+This screen recording shows 2 letters being removed when I hit backspace once, and the prompt being deleted when I backspace the entire line.
+
+![Image](https://github.com/user-attachments/assets/dd505b9f-b412-49e0-aceb-d878cd291552)
+([asciinema link](https://asciinema.org/a/qWORhMIcnEuG3iLtLvm9FwkhY))
+
+The returned input is also different from the text shown on screen.
+
+### Environment:
+
+- Py</p><h3>What the developers changed: <code>2468b70</code> Fix readline backspace/line-wrapping on linux (#2969)</h3><pre># src/click/termui.py
+@@ from contextlib import AbstractContextManager
+<span class=add>+from contextlib import redirect_stdout</span>
+@@ from ._compat import strip_ansi
+<span class=add>+from ._compat import WIN</span>
+@@ def hidden_prompt_func(prompt: str) -&gt; str:
+<span class=add>+def _readline_prompt(func: t.Callable[[str], str], text: str, err: bool) -&gt; str:</span>
+<span class=add>+ &quot;&quot;&quot;Call a prompt function, passing the full prompt on non-Windows so</span>
+<span class=add>+ readline can handle line editing and cursor positioning correctly.</span>
+… 28 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/naval/naval.py</span><br><span class=no>examples/aliases/aliases.py</span><br><span class=no>.github/workflows/lock.yaml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/termui.py</span><br><span class=no>src/click/utils.py</span><br><span class=no>src/click/core.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/termui.py</span><br><span class=no>src/click/_termui_impl.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Only use the manual prompt-echo workaround on Windows, so that on Linux and other platforms readline receives and renders the full prompt, fixing backspace and…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/termui.py</span>
+<span class=add>+++ b/src/click/termui.py</span>
+@@ -152,4 +152,8 @@
+<span class=del>-            echo(text[:-1], nl=False, err=err)</span>
+<span class=del>-            # Echo the last character to stdout to work around an issue where</span>
+<span class=del>-            # readline causes backspace to clear the whole line.</span>
+<span class=del>-            return f(text[-1:])</span>
+<span class=add>+            if sys.platform == &quot;win32&quot;:</span>
+<span class=add>+                echo(text[:-1], nl=False, err=err)</span>
+<span class=add>+                # Echo the last character to stdout to work around an issue where</span>
+<span class=add>+                # readline causes backspace to clear the whole line.</span>
+<span class=add>+                return f(text[-1:])</span>
+<span class=add>+            # On other platforms let readline handle the whole prompt so that</span>
+<span class=add>+            # backspace and line wrapping work correctly.</span>
+<span class=add>+            return f(text)</span></pre></details>
+<details class=task><summary>21. 2026-04-29 &middot; issue #3043: Multi-line help text is not handled correctly in fish &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>Multi-line help text (e.g. `help=&quot;\b\nAttachment with explicit mimetype,\n--at image.jpg image/jpeg&quot;`) causes error when doing shell completion in fish.
+
+# How to replicate
+
+From [simonw/llm](https://github.com/simonw/llm/blob/921fae9a0ad3d664a872e35e4639b16089b61c1d/llm/cli.py#L365-L373):
+
+```py
+@click.option(
+    &quot;attachment_types&quot;,
+    &quot;--at&quot;,
+    &quot;--attachment-type&quot;,
+    type=(str, str),
+    multiple=True,
+    callback=attachment_types_callback,
+    help=&quot;\b\nAttachment with explicit mimetyp</p><h3>What the developers changed: <code>19fd4d6</code> Fix: Ensure fish completion handles multiline help strings correctly (#3126)</h3><pre># .gitignore
+@@ docs/_build/
+<span class=add>+.venv</span>
+# src/click/shell_completion.py
+@@ COMP_CWORD=(commandline -t) %(prog_name)s);
+<span class=del>-  set -l metadata (string split &quot;,&quot; $completion);</span>
+<span class=add>+  set -l metadata (string split \n $completion);</span>
+@@ COMP_CWORD=(commandline -t) %(prog_name)s);
+<span class=del>-   echo $metadata[2];</span>
+<span class=add>+   if test $metadata[3] != &quot;_&quot;;</span>
+<span class=add>+    echo $metadata[2]\t$metadata[3];</span>
+<span class=add>+   else;</span>
+… 16 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/aliases/pyproject.toml</span><br><span class=no>examples/completion/pyproject.toml</span><br><span class=no>examples/complex/pyproject.toml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=no>src/click/core.py</span><br><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=no>src/click/termui.py</span></td><td>top 3</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/termui.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>Collapse newlines and extra whitespace in completion help text before formatting, so multi-line help no longer splits a completion item across lines and breaks…</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/shell_completion.py</span>
+<span class=add>+++ b/src/click/shell_completion.py</span>
+@@ -299,0 +300,4 @@
+<span class=add>+        for item in completions:</span>
+<span class=add>+            if item.help:</span>
+<span class=add>+                item.help = &quot; &quot;.join(item.help.split())</span>
+<span class=add>+</span></pre></details>
+<details class=task><summary>22. 2026-04-29 &middot; issue #3107: Suggest `Did you mean` for misspelled commands &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>### Summary
+
+It would be useful to end users of click CLI applications if when they misspelled CLI sub-commands they got a helpful `Did you mean...` error message in a similar way to when they misspell an `@option` name (e.g., `--name`).
+
+### Motivating Example
+
+Consider the following example Click CLI app:
+
+```py
+import click
+
+
+@click.group()
+def cli():
+    pass
+
+
+@cli.command()
+@click.option(&quot;--name&quot;, &quot;-n&quot;, default=&quot;World&quot;)
+def greet(name: str) -&gt; None:
+    click.echo(f&quot;Hello, {name}&quot;)
+
+
+@cli.</p><h3>What the developers changed: <code>831c8f0</code> Add NoSuchCommand exception with suggestions for misspelled commands (#3228)</h3><pre># src/click/__init__.py
+@@ from .exceptions import MissingParameter as MissingParameter
+<span class=add>+from .exceptions import NoSuchCommand as NoSuchCommand</span>
+# src/click/core.py
+@@ from .exceptions import NoArgsIsHelpError
+<span class=add>+from .exceptions import NoSuchCommand</span>
+@@ class Group(Command):
+<span class=del>-  original_cmd_name = cmd_name</span>
+@@ class Group(Command):
+<span class=del>-   ctx.fail(_(&quot;No such command {name!r}.&quot;).format(name=original_cmd_name))</span>
+<span class=add>+   raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)</span>
+# src/click/exceptions.py
+@@ def _join_param_hints(param_hint: cabc.Sequence[str] | str | None) -&gt; str | None
+<span class=add>+def _format_possibilities(possibilities: list[str]) -&gt; str:</span>
+<span class=add>+ possibility_str = &quot;, &quot;.join(repr(p) for p in sorted(possibilities))</span>
+<span class=add>+ return ngettext(</span>
+<span class=add>+  &quot;Did you mean {possibility}?&quot;,</span>
+<span class=add>+  &quot;(Did you mean one of: {possibilities}?)&quot;,</span>
+<span class=add>+  len(possibilities),</span>
+… 46 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>src/click/termui.py</span><br><span class=no>.github/workflows/lock.yaml</span><br><span class=no>src/click/testing.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>first guess</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=no>src/click/_termui_impl.py</span><br><span class=no>src/click/termui.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/core.py</span><br><span class=ok>&#10003; src/click/exceptions.py</span><br><span class=no>src/click/_termui_impl.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>When a subcommand name is misspelled, the group&#x27;s error message now suggests the closest matching command name using difflib.</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/core.py</span>
+<span class=add>+++ b/src/click/core.py</span>
+@@ -1960 +1960,7 @@
+<span class=del>-            ctx.fail(_(&quot;No such command {name!r}.&quot;).format(name=original_cmd_name))</span>
+<span class=add>+            message = _(&quot;No such command {name!r}.&quot;).format(name=original_cmd_name)</span>
+<span class=add>+            from difflib import get_close_matches</span>
+<span class=add>+</span>
+<span class=add>+            matches = get_close_matches(original_cmd_name, self.list_commands(ctx))</span>
+<span class=add>+            if matches:</span>
+<span class=add>+                message = f&quot;{message} Did you mean {matches[0]!r}?&quot;</span>
+<span class=add>+            ctx.fail(message)</span></pre></details>
+<details class=task><summary>23. 2026-05-08 &middot; issue #3105: `FuncParamType` should use `ValueError` for `self.fail(message)` &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>FuncParamType currently just calls self.fail(value,...) if it self.func(value) raise a ValueError.  This is missing the point of the self.fail which is to give better feedback.  
+Using typer so something like 
+```python
+
+@dataclass
+class MyClass:
+    myvalue: str
+     @staticmethod
+      def from_str(cls, input:Any) -&gt; &#x27;MyClass&#x27;:
+              if input != &#x27;works&#x27;:
+                  raise ValueError(f&#x27;input was  {input=}, should be works&#x27;)
+              return cls(input)
+@app.command(&#x27;test&#x27;, help</p><h3>What the developers changed: <code>fc6c7c4</code> `FuncParamType` should use `ValueError` message in `self.fail()` (#3211)</h3><pre># src/click/types.py
+@@ class FuncParamType(ParamType[ParamTypeValue]):
+<span class=del>-  except ValueError:</span>
+<span class=del>-   try:</span>
+<span class=del>-    value = str(value)</span>
+<span class=del>-   except UnicodeError:</span>
+<span class=del>-    value = value.decode(&quot;utf-8&quot;, &quot;replace&quot;)</span>
+<span class=add>+  except ValueError as exc:</span>
+<span class=add>+   message = str(exc)</span>
+… 7 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>src/click/_termui_impl.py</span><br><span class=no>examples/naval/pyproject.toml</span><br><span class=no>src/click/core.py</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=ok>&#10003; src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>top 3</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/types.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/types.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/utils.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>FuncParamType now reports the ValueError&#x27;s message via self.fail instead of the raw input value.</p><h3>Claude's patch</h3><pre><span class=del>--- a/src/click/types.py</span>
+<span class=add>+++ b/src/click/types.py</span>
+@@ -198,7 +198,2 @@
+<span class=del>-        except ValueError:</span>
+<span class=del>-            try:</span>
+<span class=del>-                value = str(value)</span>
+<span class=del>-            except UnicodeError:</span>
+<span class=del>-                value = value.decode(&quot;utf-8&quot;, &quot;replace&quot;)</span>
+<span class=del>-</span>
+<span class=del>-            self.fail(value, param, ctx)</span>
+<span class=add>+        except ValueError as e:</span>
+<span class=add>+            self.fail(str(e), param, ctx)</span></pre></details>
+<details class=task><summary>24. 2026-05-23 &middot; issue #3043: Multi-line help text is not handled correctly in fish &middot; <span class=hit>first guess right</span></summary><h3>What was asked (written before the change)</h3><p>Multi-line help text (e.g. `help=&quot;\b\nAttachment with explicit mimetype,\n--at image.jpg image/jpeg&quot;`) causes error when doing shell completion in fish.
+
+# How to replicate
+
+From [simonw/llm](https://github.com/simonw/llm/blob/921fae9a0ad3d664a872e35e4639b16089b61c1d/llm/cli.py#L365-L373):
+
+```py
+@click.option(
+    &quot;attachment_types&quot;,
+    &quot;--at&quot;,
+    &quot;--attachment-type&quot;,
+    type=(str, str),
+    multiple=True,
+    callback=attachment_types_callback,
+    help=&quot;\b\nAttachment with explicit mimetyp</p><h3>What the developers changed: <code>c353590</code> Fix broken fish completion and multiline help string</h3><pre># src/click/shell_completion.py
+@@ COMP_CWORD=(commandline -t) %(prog_name)s);
+<span class=del>-  set -l metadata (string split \n $completion);</span>
+<span class=add>+  set -l metadata (string split &quot;,&quot; $completion);</span>
+@@ COMP_CWORD=(commandline -t) %(prog_name)s);
+<span class=del>-   if test $metadata[3] != &quot;_&quot;;</span>
+<span class=del>-    echo $metadata[2]\t$metadata[3];</span>
+<span class=del>-   else;</span>
+<span class=del>-    echo $metadata[2];</span>
+… 19 more changed lines</pre><h3>What each predictor guessed (top 3, &#10003; = a file that really changed)</h3><table><tr><th>Predictor</th><th>Files</th><th>Result</th></tr><tr><td>random</td><td><span class=no>examples/complex/complex/commands/__init__.py</span><br><span class=no>src/click/_winconsole.py</span><br><span class=no>examples/complex/pyproject.toml</span></td><td>miss</td></tr><tr><td>most_changed_files</td><td><span class=no>src/click/core.py</span><br><span class=no>src/click/types.py</span><br><span class=no>.github/workflows/tests.yaml</span></td><td>miss</td></tr><tr><td>kb_heuristic</td><td><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/termui.py</span></td><td>first guess</td></tr><tr><td>claude_insight</td><td><span class=ok>&#10003; src/click/shell_completion.py</span><br><span class=no>src/click/core.py</span><br><span class=no>src/click/termui.py</span></td><td>first guess</td></tr></table><h3>Claude's reasoning</h3><p>No edit made: FishComplete.format_completion already escapes newlines in value and help, and the remaining fish error comes from the _SOURCE_FISH script templa…</p></details>
+</main></body></html>

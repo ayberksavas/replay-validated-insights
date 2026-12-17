@@ -1,0 +1,20 @@
+audit: 0 HIGH, 0 warnings, 0 host requests, 0 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/pow_nextchange_dry/tm_sandbox_random_ene6l0d3
+audit: 0 HIGH, 0 warnings, 0 host requests, 0 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/pow_nextchange_dry/tm_sandbox_most_changed_files_e386q4dw
+audit: 0 HIGH, 0 warnings, 0 host requests, 0 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/pow_nextchange_dry/tm_sandbox_kb_heuristic_vo_h66rd
+audit: 0 HIGH, 0 warnings, 0 host requests, 61 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/pow_nextchange_dry/tm_sandbox_claude_insight_06enkr12
+
+== NEXT CODE CHANGE ==  gabrieldemarmiesse/python-on-whales  2020-08-01 -> 2026-11-01 | kinds: issue | predictors: random, most_changed_files, kb_heuristic, claude_insight | Claude: claude-haiku-5-5, dry-run
+
+== NEXT CHANGE ==  61 tasks scored (61 mined, skipped 0), 24.8 s
+
+  issue tasks (61)                          random  most_changed_files        kb_heuristic      claude_insight
+  hit@1                                        0.082               0.082               0.459               0.459
+  hit@3                                        0.164               0.311               0.738               0.738
+  recall@5                                     0.167               0.349               0.659               0.659
+  mrr                                          0.138               0.251               0.606               0.606
+
+  claude_insight: 61 requests prepared, ~392,913 prompt tokens vs ~2,409,689 naive (estimates, 4 chars/token, patch requests estimated from the heuristic's picks)
+  patches 0, edits applied 0, dropped 0
+  gateway: mode dry-run, API calls 0, cache hits 0, dry-run 61
+
+report: /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/nextchange/pow_dry.html

@@ -72,3 +72,17 @@ class KBHeuristic(Predictor):
                 hits[p] = hits.get(p, 0.0) + 3.0
         score = {p: s + 0.3 * L(kb.file_stats(p)["fixes"]) for p, s in hits.items()}
         return {"files": sorted(score, key=lambda p: (-score[p], p))[:k]}
+
+
+class LargestChange(KBHeuristic):
+    """Size alone: the commit that changed the most code lines first. The simplest baseline to beat; a commit
+    that wrote more lines is also more likely to be blamed by a later fix."""
+    name = "largest_change"
+
+    @staticmethod
+    def risk_score(f: dict) -> float:
+        return -10.0 if f["docs_only"] or f["n_code_files"] == 0 else float(f["lines"])
+
+    @staticmethod
+    def tests_score(f: dict) -> float:
+        return float(f["lines"])
