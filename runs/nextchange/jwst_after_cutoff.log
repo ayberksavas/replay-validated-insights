@@ -1,0 +1,35 @@
+audit: 0 HIGH, 0 warnings, 0 host requests, 0 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/jwst_nextchange_haiku/tm_sandbox_random_u9dt4f2a
+audit: 0 HIGH, 0 warnings, 0 host requests, 0 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/jwst_nextchange_haiku/tm_sandbox_most_changed_files_w09fzgh0
+audit: 0 HIGH, 0 warnings, 0 host requests, 0 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/jwst_nextchange_haiku/tm_sandbox_kb_heuristic_ilnnlzan
+audit: 0 HIGH, 0 warnings, 0 host requests, 320 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/jwst_nextchange_haiku/tm_sandbox_claude_insight_q9z91u6g
+
+== NEXT CODE CHANGE ==  spacetelescope/jwst  2026-07-01 -> 2027-01-01 | kinds: issue,pr | predictors: random, most_changed_files, kb_heuristic, claude_insight | Claude: claude-haiku-5-5, live
+
+== NEXT CHANGE ==  160 tasks scored (160 mined, skipped 0), 921.8 s
+
+  all tasks (160)                          random  most_changed_files        kb_heuristic      claude_insight
+  hit@1                                        0.000               0.037               0.131               0.419
+  hit@3                                        0.013               0.188               0.325               0.450
+  recall@5                                     0.003               0.123               0.300               0.345
+  mrr                                          0.009               0.127               0.254               0.443
+  line_f1                                        n/a                 n/a                 n/a               0.441
+
+  issue tasks (10)                          random  most_changed_files        kb_heuristic      claude_insight
+  hit@1                                        0.000               0.000               0.400               0.600
+  hit@3                                        0.000               0.100               0.700               0.700
+  recall@5                                     0.000               0.150               0.650               0.650
+  mrr                                          0.000               0.089               0.538               0.654
+  line_f1                                        n/a                 n/a                 n/a               0.416
+
+  pr tasks (150)                          random  most_changed_files        kb_heuristic      claude_insight
+  hit@1                                        0.000               0.040               0.113               0.407
+  hit@3                                        0.013               0.193               0.300               0.433
+  recall@5                                     0.004               0.122               0.277               0.325
+  mrr                                          0.010               0.130               0.235               0.429
+  line_f1                                        n/a                 n/a                 n/a               0.446
+
+  claude_insight: 320 requests prepared, ~766,696 prompt tokens vs ~5,464,491 naive (estimates, 4 chars/token)
+  patches 47, edits applied 93, dropped 6
+  gateway: mode live, API calls 320, cache hits 0, dry-run 0, $0.16
+
+report: /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/nextchange/jwst_after_cutoff.html

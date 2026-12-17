@@ -134,6 +134,11 @@ class KnowledgeBase:
                 out["fixes"] -= 1
         return out
 
+    def fixes_of(self, path) -> set:
+        """Known fix commits that touched `path`."""
+        s = self._stats.get(path)
+        return set(s["fix_shas"]) if s else set()
+
     def author_commits(self, author) -> int:
         return self._author_commits.get(author, 0)
 

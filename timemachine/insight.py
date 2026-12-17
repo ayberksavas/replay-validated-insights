@@ -65,6 +65,19 @@ Calibrate across the batch: typically only about one commit in five is later tra
 the whole 0-100 range and make the scores rank the packets; do not give everything a middle value. \
 Return exactly one entry per packet id, using the ids as given."""
 
+FULL_DIFF_SYSTEM = """
+
+In this run the diff in a packet is the FULL diff of the commit instead of changed code lines only: it \
+includes context lines and test and documentation files. A very long diff is cut and says so."""
+
+BUG_PAIRS_SYSTEM = """
+
+Some packets end with EARLIER BUGS IN THESE FILES: pairs from this repository's past, each an earlier \
+commit that introduced a defect and the later commit that fixed it (traced by blaming the lines the fix \
+changed, so a pairing can be wrong). Use them to see how things have broken here before and whether this \
+commit repeats the pattern or touches the same logic. A file having had bugs is not by itself a reason \
+to score high. A pair marked (THIS COMMIT) means a fix for the packet's own commit has already landed."""
+
 MEMORY_SYSTEM = """
 
 Some packets or requests carry NOTES FROM EARLIER STEPS: short, dated notes this assistant wrote about \
@@ -158,6 +171,54 @@ def compact_diff(diff: str, keep, max_lines=40, per_file=12, width=110) -> tuple
     if dropped:
         out.append(f"… {dropped} more changed lines")
     return "\n".join(out), dropped
+
+
+def cut(text, n):
+    """At most n characters, whole lines, saying what was left out (unlike clip, keeps the layout)."""
+    if len(text) <= n:
+        return text
+    head = text[:n].rsplit("\n", 1)[0]
+    return f"{head}\n… cut: {text[len(head):].count(chr(10))} more diff lines"
+
+
+def diff_of(diff: str, paths) -> str:
+    """Only the file sections of a diff whose path is in `paths`."""
+    out, keep = [], False
+    for line in diff.splitlines():
+        m = _DIFF_FILE.match(line)
+        if m:
+            keep = m.group(2) in paths
+        if keep and not line.startswith("index "):
+            out.append(line)
+    return "\n".join(out)
+
+
+def blamed_hunks(cause: str, fix: str) -> str:
+    """The hunks of the introducing commit's diff that added a line the fix later removed or changed. Introducing
+    commits are often large, so cutting them from the top would mostly show unrelated code. No match (the fix
+    only moved or re-indented things): the diff as it is."""
+    removed = {l[1:].strip() for l in fix.splitlines() if l.startswith("-") and not l.startswith("---")}
+    removed = {l for l in removed if len(l) > 6}        # brackets and 'else:' match anywhere
+    out, header, hunk = [], [], []
+
+    def flush():
+        nonlocal header
+        if any(l.startswith("+") and l[1:].strip() in removed for l in hunk):
+            out.extend(header + hunk)
+            header = []                                  # one file header per file
+        hunk.clear()
+
+    for line in cause.splitlines():
+        if line.startswith("diff --git"):
+            flush()
+            header = [line]
+        elif line.startswith("@@"):
+            flush()
+            hunk.append(line)
+        elif hunk:
+            hunk.append(line)
+    flush()
+    return "\n".join(out) or cause
 
 
 def _parse(resp, key=None):
@@ -294,7 +355,8 @@ class ClaudeInsight(KBHeuristic):
                  gate_ratio=2.0, effort="low", measure_naive=True, change_pool=8, patch_files=2, patch_lines=300,
                  patch_effort="medium", write_patches=True, memory=False, notes_per_request=6, note_chars=320,
                  notes_per_packet=2, note_kinds=None, use_kb=True, kb_select=None, kb_facts=None, arch_context=False,
-                 review_all=False, blend=None):
+                 review_all=False, blend=None, full_diff=False, bug_pairs=False, full_diff_chars=40_000,
+                 max_pairs=3, pair_diff_chars=3_000, max_request_chars=150_000):
         super().__init__()
         # memory: False | True/"real" (the notes as written) | "generic" / "shuffled" (placebo controls, see _placebo)
         if memory not in (False, True, "real", "generic", "shuffled"):
@@ -314,6 +376,15 @@ class ClaudeInsight(KBHeuristic):
         if blend is not None and not 0 <= blend <= 1:
             raise ValueError(f"blend must be between 0 and 1; got {blend!r}")
         self.review_all, self.blend = review_all, blend
+        # more evidence per commit (both off by default, so default prompts are unchanged):
+        # full_diff: the whole diff, capped at full_diff_chars, instead of diff_lines changed lines
+        # bug_pairs: up to max_pairs (introducing commit, fix) pairs already known at T for the commit's files
+        # With either on, a step's packets are split into requests of at most max_request_chars, to stay well
+        # under Haiku 5.5's 100k-token price step.
+        self.full_diff, self.bug_pairs = full_diff, bug_pairs
+        self.full_diff_chars, self.max_pairs, self.pair_diff_chars = full_diff_chars, max_pairs, pair_diff_chars
+        self.max_request_chars = max_request_chars
+        self._introducers, self._history_diffs = {}, {}     # of released commits: they never change
         self.diff_lines, self.per_file = diff_lines, per_file
         self.issue_pool, self.gate_ratio, self.effort = issue_pool, gate_ratio, effort
         self.measure_naive = measure_naive
@@ -403,14 +474,71 @@ class ClaudeInsight(KBHeuristic):
         if raw is None:
             raw = self._diffs[1][sha] = view.diff(sha)
         paths = {x["path"] for x in code}
-        if compact:
+        if compact and self.full_diff:
+            d = cut(raw.strip(), self.full_diff_chars)
+            self.stats["diffs_cut"] += len(raw.strip()) > self.full_diff_chars
+        elif compact:
             d, _ = compact_diff(raw, lambda p: p in paths, self.diff_lines, self.per_file)
         else:
             d = raw
         self.stats["diff_chars_raw"] += len(raw)
         self.stats["diff_chars_sent" if compact else "diff_chars_naive"] += len(d)
         lines.append("diff:\n" + d if d else "diff: (no code lines)")
+        if compact and self.bug_pairs:
+            pairs = self._bug_pairs(view, kb, sha, paths)
+            if pairs:
+                lines.append(pairs)
         return "\n".join(lines)
+
+    # ---- earlier bugs in the same files: (introducing commit, fix) pairs known at T ----
+    def _bug_pairs(self, view, kb, sha, paths):
+        """The newest fixes on these files, each with the latest commit blamed for it in a shared file.
+        Only fixes the KB knows at T; the host refuses to blame or diff anything not released."""
+        shared = lambda s: {x["path"] for x in kb.commit_files(s)} & paths
+        fixes = sorted({f for p in paths for f in kb.fixes_of(p) if f != sha},
+                       key=lambda f: (-kb.commit(f)["ts"], f))
+        blocks = []
+        for fix in fixes[:4 * self.max_pairs]:      # some fixes cannot be traced; do not blame the whole history
+            if len(blocks) >= self.max_pairs:
+                break
+            if fix not in self._introducers:
+                self._introducers[fix] = view.introducers(fix)
+            common = shared(fix)
+            causes = [s for s in self._introducers[fix] if s != fix and kb.commit(s) and shared(s) & common]
+            if not causes:
+                continue
+            cause = max(causes, key=lambda s: (kb.commit(s)["ts"], s))
+            files = shared(cause) & common
+            part = [f"-- bug {len(blocks) + 1}" + (" (THIS COMMIT introduced it)" if cause == sha else "")]
+            diffs = []
+            for s in (cause, fix):
+                if s not in self._history_diffs:
+                    self._history_diffs[s] = view.diff(s)
+                diffs.append(diff_of(self._history_diffs[s], files))
+            diffs[0] = blamed_hunks(*diffs)
+            for label, s, d in zip(("introduced by", "fixed by"), (cause, fix), diffs):
+                message = kb.commit(s)["message"] or ""
+                part.append(f"{label}: {clip(message.splitlines()[0] if message else '', 100)}")
+                part.append(cut(d, self.pair_diff_chars))
+            blocks.append("\n".join(part))
+        if not blocks:
+            return ""
+        self.stats["bug_pairs_sent"] += len(blocks)
+        self.stats["packets_with_bug_pairs"] += 1
+        return "EARLIER BUGS IN THESE FILES:\n" + "\n".join(blocks)
+
+    def _batches(self, packets):
+        """[(id, packet text)] -> requests. One per step by default; size-capped with more evidence."""
+        if not (self.full_diff or self.bug_pairs):
+            return [packets]
+        out, size = [[]], 0
+        for cid, text in packets:
+            if out[-1] and size + len(text) > self.max_request_chars:
+                out.append([])
+                size = 0
+            out[-1].append((cid, text))
+            size += len(text) + 2
+        return out
 
     def _reviewed(self, view, candidates):
         key = (view.as_of, tuple(c["sha"] for c in candidates))
@@ -436,27 +564,31 @@ class ClaudeInsight(KBHeuristic):
         if chosen:
             ids = {f"c{i + 1}": s for i, s in enumerate(chosen)}
             code_paths = lambda s: [x["path"] for x in kb.commit_files(s) if not x["is_test"] and not x["is_doc"]]
-            user = "\n\n".join(self._packet(view, kb, cid, s, feats[s],
-                                             notes=self._notes(view, paths=code_paths(s), k=self.notes_per_packet))
-                                for cid, s in ids.items())
-            system = self._sys(COMMIT_SYSTEM)
-            self.stats["requests"] += 1
-            self.stats["prompt_chars"] += len(system) + len(user)
-            self.stats["system_chars"] += len(system)
-            resp = view.llm(system=system, user=user, schema=COMMIT_SCHEMA, effort=self.effort,
-                            max_tokens=max(4000, 90 * len(ids)), tag="commits")
-            rows = _parse(resp, "commits")
-            if rows is None:
-                self.stats["fallback_requests"] += 1
-                result = None
-            else:
+            packets = [(cid, self._packet(view, kb, cid, s, feats[s],
+                                          notes=self._notes(view, paths=code_paths(s), k=self.notes_per_packet)))
+                       for cid, s in ids.items()]
+            system = self._sys(COMMIT_SYSTEM + (FULL_DIFF_SYSTEM if self.full_diff else "")
+                               + (BUG_PAIRS_SYSTEM if self.bug_pairs else ""))
+            for batch in self._batches(packets):
+                user = "\n\n".join(text for _, text in batch)
+                self.stats["requests"] += 1
+                self.stats["prompt_chars"] += len(system) + len(user)
+                self.stats["system_chars"] += len(system)
+                self.stats["max_request_chars"] = max(self.stats["max_request_chars"], len(system) + len(user))
+                resp = view.llm(system=system, user=user, schema=COMMIT_SCHEMA, effort=self.effort,
+                                max_tokens=max(4000, 90 * len(batch)), tag="commits")
+                rows = _parse(resp, "commits")
+                if rows is None:    # a half-scored step would mix two rankings: the whole step falls back
+                    self.stats["fallback_requests"] += 1
+                    result = None
+                    continue
                 for r in rows:
                     s = ids.get(str(r.get("id")))
-                    if s:
+                    if s and result is not None:
                         result[s] = {"risk": max(0, min(100, int(r.get("risk", 0)))),
                                      "needs_tests": max(0, min(100, int(r.get("needs_tests", 0)))),
                                      "why": clip(r.get("why", ""), 120)}
-                self.stats["llm_scored"] += len(result)
+            self.stats["llm_scored"] += len(result or {})
         self._review_key, self._review = key, result
         return result
 
