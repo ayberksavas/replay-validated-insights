@@ -12,7 +12,7 @@ Window W (default 180 days) after T. Implemented in `timemachine/groundtruth.py`
 | 6 Test/build time regression | TODO (stretch) | needs CI data (Input 5) | most public repos lack it |
 | 7 Requirement vs impl | TODO | linked issue reopened, follow-up says incomplete, or change reverted | noisy; manually review ~30 cases |
 
-Metrics: precision, recall, F1, lead time (fix ts minus T). Baselines: random, size-only, most-changed-files.
+Metrics: precision, recall, F1, lead time (fix ts minus T). Baselines: random, largest-change (size only), most-changed-files.
 
 **Meta-change-aware SZZ (`--szz meta`).** Basic SZZ blames whoever last touched a line, so a commit that only
 reformatted or moved code takes the blame for bugs it carried along (in jwst about half of the "bugs" only the
@@ -24,7 +24,7 @@ were looked at; the oracle and the sandbox use the same one. Default stays basic
 **Output 1 favours big commits.** SZZ blames the commits that wrote the lines a later fix changes, so a commit that
 writes more lines collects more blame whether or not its logic is wrong (jwst: 2.5% of commits under 10 changed
 lines are labeled buggy, 24% of those over 300). Two guards against reading that as skill:
-- `size_only`: ranks commits by code lines changed and nothing else. A predictor has to beat it, not only random.
+- `largest_change`: ranks commits by code lines changed and nothing else. A predictor has to beat it, not only random.
 - same-size ranking (`metrics.same_size`, in every replay result as `output1_risky_change.same_size`): among a buggy
   and a clean commit of the same replay point whose sizes are within 2x, how often the buggy one ranks higher;
   0.5 = coin flip, with a 95% interval from resampling the buggy commits. Saved runs are rescored with
@@ -48,9 +48,8 @@ A commit is not counted as **bug-introducing** if:
 
 `python -m timemachine.funcrisk` (docs/FUNCTION_RISK.md) always uses strict labels.
 
-Output 2 uses the same fix rule.
+Output 2 uses the same fix rule. The knowledge base's own fix detection (heuristic features, prompts) is unchanged.
 
 **Named labels** (`--labels named`): a commit is bug-introducing only if a later commit message names it as the cause
 ("Regression in <sha>", "Bug in <sha>", "Fixes: <sha>", "bugfix for <sha>"; not "Fixed in <sha>", which names the fix). No blame, so no bias toward large commits. Bugs nobody wrote
 down are missed; it needs a project with that habit (Django, portage, yt-dlp and meson: over 100 each; click: 3; python-on-whales: 0).
- The knowledge base's own fix detection (heuristic features, prompts) is unchanged.

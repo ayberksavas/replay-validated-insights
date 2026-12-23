@@ -243,3 +243,17 @@ class KBHistory(KBHeuristic):
         code, past = super().change_scores(view, task, k), self.votes(view, task)
         a, b = max(code.values(), default=0) or 1.0, max(past.values(), default=0) or 1.0
         return {p: code.get(p, 0.0) / a + self.weight * past.get(p, 0.0) / b for p in code.keys() | past.keys()}
+
+
+class LargestChange(KBHeuristic):
+    """Size alone: the commit that changed the most code lines first. The simplest baseline to beat; a commit
+    that wrote more lines is also more likely to be blamed by a later fix."""
+    name = "largest_change"
+
+    @staticmethod
+    def risk_score(f: dict) -> float:
+        return -10.0 if f["docs_only"] or f["n_code_files"] == 0 else float(f["lines"])
+
+    @staticmethod
+    def tests_score(f: dict) -> float:
+        return float(f["lines"])

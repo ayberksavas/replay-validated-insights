@@ -149,7 +149,7 @@ def saved_size_report(steps, names, db=None, reported=None):
     """Same-size scores of a saved run, plus what flagging by size alone would have caught in it.
     reported: {name: same_size result the run computed itself}; used as is. Otherwise the score is rebuilt from the
     saved ranking, which has no scores: tied commits are split by position instead of counting half (name + "*").
-    -> (rows [(name, same_size result)], pooled Output 1 result of size_only or None)"""
+    -> (rows [(name, same_size result)], pooled Output 1 result of largest_change or None)"""
     reported = reported or {}
     usable = [(st, z) for st in steps if st.get("buggy") is not None and _ranking(st) and (z := _sizes(st, db)) is not None]
     if not usable:
@@ -162,14 +162,14 @@ def saved_size_report(steps, names, db=None, reported=None):
         ss = [(_descending(_ranking(st, n)), set(st["buggy"]), z) for st, z in usable if _ranking(st, n)]
         if ss:
             rows.append((n + "*", same_size(ss)))
-    if "size_only" in names:
+    if "largest_change" in names:
         return rows, None
     by_size = [({s: z.get(s, -1) for s in [*z, *(x for x in _ranking(st) if x not in z)]}, set(st["buggy"]), z) for st, z in usable]
     pool = []
     for (scores, buggy, _), (st, _) in zip(by_size, usable):
         top = sorted(scores, key=lambda s: -scores[s])[:st["n_top"]]
         pool.append(pool_step(top, buggy, len(scores)))
-    return [("size_only (added)", same_size(by_size))] + rows, pooled(pool)
+    return [("largest_change (added)", same_size(by_size))] + rows, pooled(pool)
 
 
 def _f(v, unit=""):
@@ -217,7 +217,7 @@ def main(argv=None):
                       f"{x['positives']:>10}{_f(x['base_rate']):>10}{_f(x['random_precision']):>9}{_f(x['lift'], 'x'):>7}  {macro}")
             if key == "risky" and size_pooled:
                 x = size_pooled
-                print(f"    {'size_only (added)':<20}{x['precision']:>10.3f}{x['recall']:>8.3f}{x['f1']:>7.3f}{str(x['hits']) + '/' + str(x['flagged']):>14}"
+                print(f"    {'largest_change (added)':<20}{x['precision']:>10.3f}{x['recall']:>8.3f}{x['f1']:>7.3f}{str(x['hits']) + '/' + str(x['flagged']):>14}"
                       f"{x['positives']:>10}{_f(x['base_rate']):>10}{_f(x['random_precision']):>9}{_f(x['lift'], 'x'):>7}  -")
         if size_rows:
             print(f"  Out 1 same-size ranking   (how often a buggy commit outranks a clean one within {SIZE_RATIO:g}x its size; 0.5 = coin flip)")

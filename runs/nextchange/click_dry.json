@@ -1,0 +1,2576 @@
+{
+  "results": [
+    {
+      "predictor": "random",
+      "all": {
+        "tasks": 24,
+        "hit@1": 0.0,
+        "hit@3": 0.083,
+        "recall@5": 0.083,
+        "mrr": 0.055,
+        "patches": 0,
+        "line_precision": null,
+        "line_recall": null,
+        "line_f1": null
+      },
+      "issue": {
+        "tasks": 24,
+        "hit@1": 0.0,
+        "hit@3": 0.083,
+        "recall@5": 0.083,
+        "mrr": 0.055,
+        "patches": 0,
+        "line_precision": null,
+        "line_recall": null,
+        "line_f1": null
+      },
+      "sandbox": {
+        "dir": "/var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_random_pxc9d4gs",
+        "events_received": 35556,
+        "code_files_reindexed": 376,
+        "host_requests": {},
+        "predictor_stats": {}
+      }
+    },
+    {
+      "predictor": "most_changed_files",
+      "all": {
+        "tasks": 24,
+        "hit@1": 0.417,
+        "hit@3": 0.542,
+        "recall@5": 0.517,
+        "mrr": 0.515,
+        "patches": 0,
+        "line_precision": null,
+        "line_recall": null,
+        "line_f1": null
+      },
+      "issue": {
+        "tasks": 24,
+        "hit@1": 0.417,
+        "hit@3": 0.542,
+        "recall@5": 0.517,
+        "mrr": 0.515,
+        "patches": 0,
+        "line_precision": null,
+        "line_recall": null,
+        "line_f1": null
+      },
+      "sandbox": {
+        "dir": "/var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_most_changed_files__aoxo7hs",
+        "events_received": 35556,
+        "code_files_reindexed": 376,
+        "host_requests": {},
+        "predictor_stats": {}
+      }
+    },
+    {
+      "predictor": "kb_heuristic",
+      "all": {
+        "tasks": 24,
+        "hit@1": 0.708,
+        "hit@3": 0.917,
+        "recall@5": 0.899,
+        "mrr": 0.824,
+        "patches": 0,
+        "line_precision": null,
+        "line_recall": null,
+        "line_f1": null
+      },
+      "issue": {
+        "tasks": 24,
+        "hit@1": 0.708,
+        "hit@3": 0.917,
+        "recall@5": 0.899,
+        "mrr": 0.824,
+        "patches": 0,
+        "line_precision": null,
+        "line_recall": null,
+        "line_f1": null
+      },
+      "sandbox": {
+        "dir": "/var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_kb_heuristic_c2_4sy28",
+        "events_received": 35556,
+        "code_files_reindexed": 376,
+        "host_requests": {},
+        "predictor_stats": {}
+      }
+    },
+    {
+      "predictor": "claude_insight",
+      "all": {
+        "tasks": 24,
+        "hit@1": 0.958,
+        "hit@3": 1.0,
+        "recall@5": 0.91,
+        "mrr": 0.979,
+        "patches": 23,
+        "line_precision": 0.31,
+        "line_recall": 0.159,
+        "line_f1": 0.181
+      },
+      "issue": {
+        "tasks": 24,
+        "hit@1": 0.958,
+        "hit@3": 1.0,
+        "recall@5": 0.91,
+        "mrr": 0.979,
+        "patches": 23,
+        "line_precision": 0.31,
+        "line_recall": 0.159,
+        "line_f1": 0.181
+      },
+      "sandbox": {
+        "dir": "/var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_claude_insight_lpfy_bnc",
+        "events_received": 35556,
+        "code_files_reindexed": 376,
+        "host_requests": {
+          "llm_requests": 48
+        },
+        "predictor_stats": {
+          "change_tasks": 24,
+          "change_naive_chars": 6604341,
+          "requests": 48,
+          "change_prompt_chars": 553643,
+          "system_chars": 73032,
+          "edits_applied": 31,
+          "edits_failed": 1,
+          "patches": 23
+        }
+      }
+    }
+  ],
+  "run": {
+    "tasks_mined": 24,
+    "tasks_scored": 24,
+    "skipped": {},
+    "wall_seconds": 14.5,
+    "llm": {
+      "model": "claude-haiku-5-5",
+      "mode": "dry-run",
+      "calls": {
+        "requests": 48,
+        "requests_localize": 24,
+        "response_cache_hits": 48,
+        "requests_patch": 24
+      },
+      "usage": {},
+      "tokens_spent": 0,
+      "cost_usd": 0.0,
+      "budget": 300000,
+      "max_cost_usd": null,
+      "errors": []
+    }
+  },
+  "tasks": [
+    {
+      "task": {
+        "id": "acc91bc",
+        "kind": "issue",
+        "number": 676,
+        "sha": "acc91bc4f47e38f43277fcdfd8ca855734c4fbbc",
+        "ts": 1604197999,
+        "subject": "skip frequent progress bar renders (#1698)",
+        "title": "Avoid rendering on highly frequent updates in progressbar",
+        "target": [
+          "src/click/_termui_impl.py",
+          "src/click/termui.py"
+        ]
+      },
+      "body": "I am using a progressbar in a loop with short iterations, which negatively affects performance. It would be good to supply a chunk size such that the heavy part of an update is only performed every nth time. \n\nCurrently I am using a small wrapper around it:\n\n```\nclass ChunkProgressbar:\n    def __init__(self, iterator, chunk_size=100, enabled=True, **kwargs):\n        self.iterator = iterator\n        self.chunk_size = chunk_size\n        self.bar = progressbar(iterator, **kwargs)\n        self.missed_updates = 0\n\n    def __enter__(self):\n        if self.bar is not None:\n            self.bar.__ente",
+      "real_diff": "# src/click/_termui_impl.py\n@@ class ProgressBar:\n+  update_min_steps=1,\n@@ class ProgressBar:\n+  self.update_min_steps = update_min_steps\n+  self._completed_intervals = 0\n@@ class ProgressBar:\n-  .. versionadded:: 8.0\n+  .. versionchanged:: 8.0\n# src/click/termui.py\n@@ def progressbar(\n+ update_min_steps=1,\n@@ def progressbar(\n- .. versionadded:: 2.0\n- .. versionadded:: 4.0\n- Added the `color` parameter.  Added a `update` method to the\n- progressbar object.\n@@ def progressbar(\n\u2026 23 more changed lines",
+      "snapshot": "a4763ef93734ccfea497ea10bf0870d588132432",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/repo/setup.py",
+            "examples/termui/termui.py",
+            ".pre-commit-config.yaml",
+            "examples/complex/setup.py",
+            "src/click/_compat.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "setup.py",
+            "src/click/types.py",
+            "src/click/termui.py",
+            "tox.ini"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/_termui_impl.py",
+            "src/click/termui.py",
+            "src/click/core.py",
+            "examples/imagepipe/imagepipe.py",
+            "src/click/utils.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/_termui_impl.py",
+            "src/click/termui.py",
+            "src/click/core.py",
+            "examples/imagepipe/imagepipe.py",
+            "src/click/utils.py"
+          ],
+          "why": "Throttle progress bar rendering so that frequent updates skip the expensive redraw within a short interval, while always rendering the finished state.",
+          "patch": "--- a/src/click/_termui_impl.py\n+++ b/src/click/_termui_impl.py\n@@ -102,0 +103,2 @@\n+        self.render_interval = 0.05\n+        self.last_render = 0.0\n@@ -227,0 +230,7 @@\n+\n+        # Throttle frequent updates so the heavy rendering work is not\n+        # performed on every step. The final render is never skipped.\n+        now = time.time()\n+        if not self.finished and now - self.last_render < self.render_interval:\n+            return\n+        self.last_render = now\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.5,
+          "mrr": 0.25
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.0,
+          "line_recall": 0.0,
+          "line_f1": 0.0
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "2fc486c",
+        "kind": "issue",
+        "number": 1752,
+        "sha": "2fc486c880eda9fdb746ed8baa49416acab9ea6d",
+        "ts": 1610640000,
+        "subject": "Replaced redundant mktemp() with mkstemp()  (#1754)",
+        "title": "Use of deprecated & insecure tempfile.mktemp()",
+        "target": [
+          "src/click/_termui_impl.py"
+        ]
+      },
+      "body": "### Expected Behavior\r\n\r\n_tempfilepager() in _termui_impl.py uses a depreciated function that is considered insecure by the core [Python team](https://docs.python.org/3/library/tempfile.html#tempfile.mktemp). It is recommended to use mkstemp() instead. \r\n\r\n```python\r\nimport tempfile\r\nfilename = tempfile.mkstemp()  # Suggested replacement\r\n```\r\n\r\n### Actual Behavior\r\n\r\nPython's warning: \r\n\r\n> Use of this function may introduce a security hole in your program. By the time you get around to doing anything with the file name it returns, someone else may have beaten you to the punch.\r\n\r\n```python\r\n",
+      "real_diff": "# src/click/_termui_impl.py\n@@ def _tempfilepager(generator, cmd, color):\n- filename = tempfile.mktemp()\n+ filename = tempfile.mkstemp()",
+      "snapshot": "dd6d1ce3756fe0b35f063ab443586a8afa4ba0f0",
+      "preds": {
+        "random": {
+          "files": [
+            "src/click/_winconsole.py",
+            "examples/complex/complex/cli.py",
+            "src/click/__init__.py",
+            "examples/colors/colors.py",
+            "examples/imagepipe/imagepipe.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "setup.py",
+            "src/click/types.py",
+            "src/click/termui.py",
+            "tox.ini"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/_termui_impl.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            ".github/ISSUE_TEMPLATE/config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/termui.py",
+            "src/click/_termui_impl.py",
+            "src/click/utils.py",
+            ".github/ISSUE_TEMPLATE/config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "Replace the insecure tempfile.mktemp() in _tempfilepager with tempfile.mkstemp(), which creates and opens the file atomically, and write through the returned f\u2026",
+          "patch": "--- a/src/click/_termui_impl.py\n+++ b/src/click/_termui_impl.py\n@@ -427 +426,0 @@\n-    filename = tempfile.mktemp()\n@@ -433 +432,2 @@\n-    with open_stream(filename, \"wb\")[0] as f:\n+    fd, filename = tempfile.mkstemp()\n+    with os.fdopen(fd, \"wb\") as f:\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.1
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.125
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.5,
+          "line_precision": 0.25,
+          "line_recall": 0.5,
+          "line_f1": 0.3333333333333333
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "1cb8609",
+        "kind": "issue",
+        "number": 1749,
+        "sha": "1cb86096124299579156f2c983efe05585f1a01b",
+        "ts": 1614955250,
+        "subject": "Better error message for bad parameter default (#1805)",
+        "title": "Traceback when CLI option has bad default could be more helpful",
+        "target": [
+          "src/click/core.py"
+        ]
+      },
+      "body": "### Expected Behavior\r\n\r\nIn the following command, I add an option `--multiple` with the metadata `multiple=True`, but the default `False` instead of `[False]`.\r\n\r\nIdeally, the traceback should indicate that the `--multiple` option has a bad default.\r\n\r\n```python\r\n#!/usr/bin/env python\r\nimport click\r\n\r\n@click.command()\r\n@click.option(\"--multiple\", multiple=True, default=False, show_default=True)\r\ndef cli(debug):\r\n    pass\r\n\r\nif __name__ == '__main__':\r\n    cli()\r\n```\r\n\r\n### Actual Behavior\r\n\r\nTell us what happens instead.\r\n\r\n```pytb\r\nTraceback (most recent call last):\r\n  File \"./test_click.py\"",
+      "real_diff": "# src/click/core.py\n@@ class Parameter:\n-   return tuple(_convert(x, level - 1) for x in value)\n+   try:\n+    iter_value = iter(value)\n+   except TypeError:\n+    raise TypeError(\n+     \"Value for parameter with multiple = True or nargs > 1\"\n+     \" should be an iterable.\"\n\u2026 2 more changed lines",
+      "snapshot": "4c7399eaeb77fae762a96e6aaa714ac591d6661a",
+      "preds": {
+        "random": {
+          "files": [
+            "src/click/termui.py",
+            "src/click/core.py",
+            "examples/colors/setup.py",
+            "examples/imagepipe/setup.py",
+            "examples/aliases/aliases.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "setup.py",
+            "src/click/types.py",
+            "src/click/termui.py",
+            "src/click/_termui_impl.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            "src/click/parser.py",
+            "src/click/termui.py",
+            "src/click/shell_completion.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            "src/click/parser.py",
+            "src/click/termui.py",
+            "src/click/shell_completion.py"
+          ],
+          "why": "Validate in Command.__init__ that multiple-value parameters have an iterable default, raising a clear TypeError naming the option instead of a confusing traceb\u2026",
+          "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1086,0 +1087,13 @@\n+        for param in self.params:\n+            default = getattr(param, \"default\", None)\n+            if (\n+                getattr(param, \"multiple\", False)\n+                and default is not None\n+                and not callable(default)\n+                and not isinstance(default, (list, tuple, set, frozenset, str, bytes))\n+            ):\n+                raise TypeError(\n+                    f\"The default for '{param.name}' must be an iterable\"\n+                    \" (such as a list) because it accepts multiple values.\"\n+                    f\" Got {default!r}.\"\n+                )\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.5
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.09090909090909091,
+          "line_recall": 0.125,
+          "line_f1": 0.10526315789473685
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "1a4d8c1",
+        "kind": "issue",
+        "number": 2356,
+        "sha": "1a4d8c1bb1e8f8e214ede7223bd2c05dc2ce006a",
+        "ts": 1730587503,
+        "subject": "Fix metavar for Choice options when show_choices=False (#2365)",
+        "title": "`show_choices=False` seems to have no effect",
+        "target": [
+          "src/click/types.py"
+        ]
+      },
+      "body": "I noticed when using Typer that even if you pass `show_choices=False`, the choices still get shown in the help. It seems that this is related to Click.\r\n\r\nExample:\r\n```python\r\nimport click\r\n\r\n@click.command()\r\n@click.option('-s', '--string-to-echo', type=click.Choice(['hello', 'world']), show_choices=False)\r\ndef echo(string):\r\n    click.echo(string)\r\n\r\nif __name__ == \"__main__\":\r\n    echo()\r\n```\r\n```\r\nUsage: ... [OPTIONS]\r\n\r\nOptions:\r\n  -s, --string-to-echo [hello|world]\r\n  --help                          Show this message and exit.\r\n```\r\n\r\nI guess it isn't documented what `show_choices` does ",
+      "real_diff": "# src/click/types.py\n@@ class Choice(ParamType):\n-  choices_str = \"|\".join(self.choices)\n+  if param.param_type_name == \"option\" and not param.show_choices:  # type: ignore\n+   choice_metavars = [\n+    convert_type(type(choice)).name.upper() for choice in self.choices\n+   ]\n+   choices_str = \"|\".join([*dict.fromkeys(choice_metavars)])\n+  else:\n\u2026 1 more changed lines",
+      "snapshot": "02046e7a19480f85fff7e4577486518abe47e401",
+      "preds": {
+        "random": {
+          "files": [
+            ".github/workflows/tests.yaml",
+            "examples/imagepipe/imagepipe.py",
+            "examples/naval/pyproject.toml",
+            "examples/complex/complex/commands/cmd_status.py",
+            "src/click/_winconsole.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/termui.py",
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/types.py",
+            "src/click/shell_completion.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/types.py",
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/shell_completion.py"
+          ],
+          "why": "Choice.get_metavar now returns a generic CHOICE metavar instead of listing the choices when the parameter has show_choices=False, so help output no longer show\u2026",
+          "patch": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -261,0 +262,5 @@\n+        # When the parameter has show_choices disabled, don't list the choices\n+        # in the metavar. Fall back to the generic type name instead.\n+        if not getattr(param, \"show_choices\", True):\n+            return \"CHOICE\"\n+\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.5
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 1.0,
+          "mrr": 0.25
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.0,
+          "line_recall": 0.0,
+          "line_f1": 0.0
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "948d7a7",
+        "kind": "issue",
+        "number": 2516,
+        "sha": "948d7a707a0abda8ce0a1b39ba87390f11ffcd5e",
+        "ts": 1730590557,
+        "subject": "Split generation of help extra items and rendering (#2517)",
+        "title": "Split extra help item computing with help record rendering",
+        "target": [
+          "src/click/core.py",
+          "src/click/types.py"
+        ]
+      },
+      "body": "I maintain [Click Extra, a drop-in replacement for Click which adds colorization](https://github.com/kdeldycke/click-extra/tree/main#readme) of the help screen.\r\n\r\nI am currently relying on finicky regular expressions to identify and match the extra items that are displayed at the end of each option's help. These extra items are rendered in square brackets and looks like:\r\n- `[default: None]`\r\n- `[default: (unlimited)]`\r\n- `[env var: COLOR_CLI8_TIME; default: no-time]`\r\n- and a variety of other formats.\r\n\r\nThe problem is that the generation of these extra items are deeply embedded within Click",
+      "real_diff": "# src/click/core.py\n@@ class Option(Parameter):\n-  extra = []\n+  extra = self.get_help_extra(ctx)\n+  extra_items = []\n+  if \"envvars\" in extra:\n+   extra_items.append(\n+    _(\"env var: {var}\").format(var=\", \".join(extra[\"envvars\"]))\n+   )\n# src/click/types.py\n@@ UUID = UUIDParameterType()\n+class OptionHelpExtra(t.TypedDict, total=False):\n+ envvars: tuple[str, ...]\n+ default: str\n+ range: str\n+ required: str\n\u2026 33 more changed lines",
+      "snapshot": "a6e0d2936891030f5092c9869c7391104f6721d9",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/validation/validation.py",
+            "examples/complex/complex/__init__.py",
+            ".github/workflows/lock.yaml",
+            "src/click/__init__.py",
+            ".devcontainer/devcontainer.json"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/termui.py",
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/_termui_impl.py",
+            "src/click/types.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/_termui_impl.py"
+          ],
+          "why": "Adds a new Option.get_help_extra() method that computes the environment variable extra help item, as a first step toward separating help item computation from \u2026",
+          "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2645,0 +2646,30 @@\n+    def get_help_extra(self, ctx: Context) -> list[str]:\n+        \"\"\"Compute the extra items displayed at the end of the option help,\n+        such as the environment variable name.\n+\n+        These items are returned as a list of strings, without the surrounding\n+        square brackets added by :meth:`get_help_record`.\n+        \"\"\"\n+        extra: list[str] = []\n+\n+        if self.show_envvar:\n+            envvar = self.envvar\n+\n+            if envvar is None:\n+                if (\n+                    self.allow_from_autoenv\n+                    and ctx.auto_envvar_prefix is not None\n+                    and self.name is not None\n+                ):\n+                    envvar = f\"{ctx.auto_envvar_prefix}_{self.name.upper()}\"\n+\n+            if envvar is not None:\n+                var_str = (\n+                    envvar\n+                    if isinstance(envvar, str)\n+                    else \", \".join(str(d) for d in envvar)\n+                )\n+                extra.append(_(\"env var: {var}\").format(var=var_str))\n+\n+        return extra\n+\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.1111111111111111
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.5
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.047619047619047616,
+          "line_recall": 0.023255813953488372,
+          "line_f1": 0.03125
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "0e0c003",
+        "kind": "issue",
+        "number": 2522,
+        "sha": "0e0c00324a5af35f8995c7ff88df67b0f5594a58",
+        "ts": 1730598728,
+        "subject": "Keep track of `<stderr>` and `<stdout>` mix in `CliRunner` results (#2523)",
+        "title": "`CliRunner`: restrict `mix_stderr` influence to `<output>`; keep `<stderr>` and `<stdout>` stable",
+        "target": [
+          "src/click/testing.py"
+        ]
+      },
+      "body": "Let's start with the current behaviour of `CliRunner` regarding [its `mix_stderr` option](https://click.palletsprojects.com/en/8.1.x/api/#click.testing.CliRunner).\r\n\r\nHere is a simple CLI:\r\n```python\r\nfrom click import command, echo\r\nfrom click.testing import CliRunner\r\n\r\n\r\n@command()\r\ndef hello():\r\n    echo(\"1 - Hello world\")\r\n    echo(\"2 - Hello error\", err=True)\r\n    echo(\"3 - Good bye world\")\r\n    echo(\"4 - Good bye error\", err=True)\r\n\r\n\r\nif __name__ == \"__main__\":\r\n\r\n    print(\"\\n*** mix_stderr=True (default) ***\\n\")\r\n    runner = CliRunner(mix_stderr=True)\r\n    result = runner.invoke(hel",
+      "real_diff": "# src/click/testing.py\n@@ if t.TYPE_CHECKING:\n+ from _typeshed import ReadableBuffer\n@@ def _pause_echo(stream: EchoingStdin | None) -> cabc.Iterator[None]:\n+class BytesIOCopy(io.BytesIO):\n+ \"\"\"Patch ``io.BytesIO`` to let the written stream be copied to another.\n+ .. versionadded:: 8.2\n+ \"\"\"\n+ def __init__(self, copy_to: io.BytesIO) -> None:\n\u2026 131 more changed lines",
+      "snapshot": "948d7a707a0abda8ce0a1b39ba87390f11ffcd5e",
+      "preds": {
+        "random": {
+          "files": [
+            "src/click/_winconsole.py",
+            "examples/termui/termui.py",
+            "examples/complex/pyproject.toml",
+            "examples/completion/pyproject.toml",
+            "src/click/shell_completion.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/utils.py",
+            "src/click/termui.py",
+            "src/click/testing.py",
+            "src/click/core.py",
+            "src/click/_termui_impl.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/testing.py",
+            "src/click/_compat.py",
+            "src/click/utils.py",
+            "src/click/termui.py",
+            "src/click/core.py"
+          ],
+          "why": "Partially addresses the issue by routing stderr writes in mix_stderr mode to their own buffer while also recording them in the combined output stream, though r\u2026",
+          "patch": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -102,0 +103,19 @@\n+\n+\n+class _BytesTee:\n+    \"\"\"Writes every chunk to all of the given binary streams.\"\"\"\n+\n+    def __init__(self, *streams: t.BinaryIO) -> None:\n+        self._streams = streams\n+\n+    def write(self, b: bytes) -> int:\n+        for stream in self._streams:\n+            stream.write(b)\n+        return len(b)\n+\n+    def flush(self) -> None:\n+        for stream in self._streams:\n+            stream.flush()\n+\n+    def writable(self) -> bool:\n+        return True\n@@ -269 +288,9 @@\n-            sys.stderr = sys.stdout\n+            # Keep stderr writes out of the stdout buffer, but also record\n+            # them in the combined output buffer so the interleaving is kept.\n+            bytes_error = io.BytesIO()\n+            sys.stderr = _NamedTextIOWrapper(\n+                _BytesTee(bytes_error, bytes_output),\n+                encoding=self.charset,\n+                name=\"<stderr>\",\n+                mode=\"w\",\n+            )\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.2857142857142857,
+          "line_recall": 0.05084745762711865,
+          "line_f1": 0.08633093525179858
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "1b524bb",
+        "kind": "issue",
+        "number": 2695,
+        "sha": "1b524bb30d0bd39528369c7029b9296e7663cf19",
+        "ts": 1730636464,
+        "subject": "show env var in error hint (#2696)",
+        "title": "show envvar in error hint",
+        "target": [
+          "src/click/core.py"
+        ]
+      },
+      "body": "```py\r\n@click.command()\r\n@click.option('--a', required=True, envvar=\"b\", show_envvar=True)\r\ndef f(a): ...\r\nf()\r\n```\r\nHere I would want the error message to show the env var.",
+      "real_diff": "# src/click/core.py\n@@ class Option(Parameter):\n-  shown on the help page. Normally, environment variables are not\n-  shown.\n+  shown on the help page and error messages.\n+  Normally, environment variables are not shown.\n@@ class Option(Parameter):\n+ def get_error_hint(self, ctx: Context) -> str:\n+  result = super().get_error_hint(ctx)\n\u2026 3 more changed lines",
+      "snapshot": "0e0c00324a5af35f8995c7ff88df67b0f5594a58",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/completion/completion.py",
+            "examples/completion/pyproject.toml",
+            "examples/aliases/aliases.ini",
+            "pyproject.toml",
+            "examples/repo/pyproject.toml"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "examples/repo/repo.py",
+            "src/click/types.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            "src/click/decorators.py",
+            "src/click/termui.py",
+            "src/click/utils.py"
+          ],
+          "why": "When an option has show_envvar enabled and an envvar set, its error hint now includes the environment variable name, such as in the missing-required-option mes\u2026",
+          "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2421,0 +2422,9 @@\n+    def get_error_hint(self, ctx: Context) -> str:\n+        hint = super().get_error_hint(ctx)\n+\n+        if self.show_envvar and self.envvar:\n+            envvars = [self.envvar] if isinstance(self.envvar, str) else self.envvar\n+            hint = f\"{hint} (env var: {', '.join(map(str, envvars))})\"\n+\n+        return hint\n+\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.16666666666666666,
+          "line_recall": 0.1111111111111111,
+          "line_f1": 0.13333333333333333
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "fcd8503",
+        "kind": "issue",
+        "number": 2609,
+        "sha": "fcd85032cff78aa536a6d2b455fb83bfcc02b228",
+        "ts": 1730639525,
+        "subject": "Add functionality to hide the progress bar #2609 (#2727)",
+        "title": "`progressbar(hide=True)` option for hiding the progress bar",
+        "target": [
+          ".gitignore",
+          "src/click/_termui_impl.py",
+          "src/click/termui.py"
+        ]
+      },
+      "body": "Often when I use the Click `progressbar` I find myself wanting to conditionally hide it. Sometimes it's because there's another option in play which means I have output to display in place of it - others it's because I added a `--silent` option (as seen in `curl`) for disabling it entirely.\r\n\r\nIt's actually a bit tricky doing this at the moment, due to its use as a context manager.\r\n\r\nWhat I'd really like to be able to do is this:\r\n\r\n```python\r\nhide = True  # or False depending on various things\r\n\r\nwith click.progressbar(items, show_eta=True, hide=hide):\r\n    for item in items:\r\n        proces",
+      "real_diff": "# .gitignore\n@@ venv*/\n+.env*/\n+env*/\n# src/click/_termui_impl.py\n@@ class ProgressBar(t.Generic[V]):\n+  hidden: bool = False,\n@@ class ProgressBar(t.Generic[V]):\n+  self.hidden = hidden\n@@ class ProgressBar(t.Generic[V]):\n-  self.is_hidden: bool = not isatty(self.file)\n+  self._is_atty = isatty(self.file)\n@@ class ProgressBar(t.Generic[V]):\n# src/click/termui.py\n@@ def progressbar(\n+ hidden: bool = False,\n@@ def progressbar(\n+ :param hidden: hide the progressbar. Defaults to ``False``. When no tty is\n+  detected, it will only print the progressbar label. Setting this to\n\u2026 22 more changed lines",
+      "snapshot": "c326df95e9e3da0425360e030413f6a3ee25fdee",
+      "preds": {
+        "random": {
+          "files": [
+            ".github/workflows/tests.yaml",
+            "examples/complex/complex/commands/cmd_init.py",
+            "src/click/__init__.py",
+            "examples/complex/complex/commands/__init__.py",
+            "src/click/parser.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/_termui_impl.py",
+            "src/click/termui.py",
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/types.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/termui.py",
+            "src/click/_termui_impl.py",
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/types.py"
+          ],
+          "why": "Add a `hide` parameter to `click.progressbar` and `ProgressBar` so the bar can be suppressed up front, before the initial render in `__enter__`, while still ho\u2026",
+          "patch": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -302,0 +303 @@\n+    hide: bool = False,\n--- a/src/click/_termui_impl.py\n+++ b/src/click/_termui_impl.py\n@@ -58,0 +59 @@\n+        hide: bool = False,\n@@ -108 +109 @@\n-        self.is_hidden: bool = not isatty(self.file)\n+        self.is_hidden: bool = hide or not isatty(self.file)\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.16666666666666666
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.6666666666666666,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.6666666666666666,
+          "mrr": 1.0,
+          "line_precision": 0.25,
+          "line_recall": 0.03571428571428571,
+          "line_f1": 0.0625
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "3800083",
+        "kind": "issue",
+        "number": 2396,
+        "sha": "380008389b32ca2b7de7c73f670a9eee1562004e",
+        "ts": 1730643118,
+        "subject": "Give a UserWarning when Parameter is overriden by name (#2397)",
+        "title": "Issue UserWarning when overriding Parameter name",
+        "target": [
+          "src/click/core.py"
+        ]
+      },
+      "body": "When a command is given multiple parameters that use the same name, a UserWarning should be fired to highlight the conflict. Currently, the command will quietly allow one parameter to override the names of another.\r\n\r\n(This is a slightly different problem than https://github.com/pallets/click/issues/1465. In that issue, True and False values were given the same names within a single parameter.)\r\n\r\n**Example of the issue:**\r\n\r\n```python\r\n@click.command()\r\n@click.option(\"-a\", \"--aardvark\", is_flag=True)\r\n@click.option(\"-a\", \"--avocado\", is_flag=True)\r\ndef cli(aardvark: bool = False, avocado: boo",
+      "real_diff": "# src/click/core.py\n@@ from collections import abc\n+from collections import Counter\n@@ class Command:\n-  rv = self.params\n+  params = self.params\n@@ class Command:\n-   rv = [*rv, help_option]\n+   params = [*params, help_option]\n\u2026 20 more changed lines",
+      "snapshot": "fcd85032cff78aa536a6d2b455fb83bfcc02b228",
+      "preds": {
+        "random": {
+          "files": [
+            "tox.ini",
+            "src/click/_textwrap.py",
+            "src/click/__init__.py",
+            "src/click/_termui_impl.py",
+            "examples/complex/complex/commands/__init__.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/types.py",
+            "src/click/decorators.py",
+            "src/click/shell_completion.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/core.py",
+            "src/click/parser.py",
+            "src/click/decorators.py",
+            "src/click/termui.py",
+            "src/click/types.py"
+          ],
+          "why": "Emit a UserWarning in Command.__init__ when two Option parameters register the same option string, so conflicting names like a shared short flag are reported i\u2026",
+          "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -926,0 +927,15 @@\n+        seen_opts: dict[str, Parameter] = {}\n+        for param in self.params:\n+            if not isinstance(param, Option):\n+                continue\n+            for opt in [*param.opts, *param.secondary_opts]:\n+                if opt in seen_opts:\n+                    import warnings\n+\n+                    warnings.warn(\n+                        f\"The option {opt!r} is used by more than one parameter\"\n+                        f\" in command {name!r}. The later parameter overrides the earlier one.\",\n+                        UserWarning,\n+                        stacklevel=2,\n+                    )\n+                seen_opts[opt] = param\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.15384615384615385,
+          "line_recall": 0.09090909090909091,
+          "line_f1": 0.1142857142857143
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "1787497",
+        "kind": "issue",
+        "number": 2746,
+        "sha": "1787497713fa389435ed732c9b26274c3cdc458d",
+        "ts": 1730644846,
+        "subject": "Added functionality to set flag_value correctly when using envvar (#2788)",
+        "title": "`flag_value` is not taken into account with `envvar`",
+        "target": [
+          "src/click/core.py"
+        ]
+      },
+      "body": "When using the ~~--debug option~~ `DEBUG` environment variable in the sample command, the debug value is not correctly set (`flag_value`). It is expected to be either `logging.DEBUG` or `None`, but it seems to be getting the integer value directly from the environment variable.\r\n\r\nSample:\r\n\r\n```python\r\nimport logging\r\nimport os\r\nimport sys\r\n\r\nimport click\r\n\r\n\r\n# Works as expected\r\n# sys.argv = ['', '--debug']\r\n\r\n# Does not work as expected\r\n# os.environ['DEBUG'] = '1'\r\n\r\n@click.command()\r\n@click.option('--debug', is_flag=True, flag_value=logging.DEBUG, envvar='DEBUG')\r\ndef sample(debug):\r\n    ",
+      "real_diff": "# src/click/core.py\n@@ class Option(Parameter):\n- .. versionchanged:: 8.1.0\n+ .. versionchanged:: 8.2\n+  ``envvar`` used with ``flag_value`` will always use the ``flag_value``,\n+  previously it would use the value of the environment variable.\n+ .. versionchanged:: 8.1\n@@ class Option(Parameter):\n- .. versionchanged:: 8.1.0\n\u2026 5 more changed lines",
+      "snapshot": "380008389b32ca2b7de7c73f670a9eee1562004e",
+      "preds": {
+        "random": {
+          "files": [
+            "src/click/_compat.py",
+            "examples/completion/pyproject.toml",
+            "examples/complex/complex/commands/__init__.py",
+            "examples/aliases/pyproject.toml",
+            "examples/colors/colors.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/utils.py",
+            "src/click/core.py",
+            "src/click/shell_completion.py",
+            "src/click/types.py",
+            "src/click/testing.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            "src/click/utils.py",
+            "src/click/shell_completion.py",
+            "src/click/testing.py"
+          ],
+          "why": "For non-boolean flag options, an envvar's value is now treated as a switch so it yields the flag_value (or None) rather than being type-converted from the raw \u2026",
+          "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2887,0 +2888,7 @@\n+        if self.is_flag and not self.is_bool_flag:\n+            # A non-boolean flag's env var is a switch, not the flag value.\n+            # Enabled values yield flag_value; anything else leaves the flag unset.\n+            rv = self.flag_value if rv.lower() in {\"1\", \"true\", \"t\", \"yes\", \"y\", \"on\"} else None\n+\n+            return rv\n+\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.5
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.0,
+          "line_recall": 0.0,
+          "line_f1": 0.0
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "4271fe2",
+        "kind": "issue",
+        "number": 2621,
+        "sha": "4271fe283dc9365563aebb369ada8d20eee015a8",
+        "ts": 1730645642,
+        "subject": "feat: new method for choice fail (#2622)",
+        "title": "Allow customizing fail message for invalid choice in `click.types.Choice`",
+        "target": [
+          "src/click/types.py"
+        ]
+      },
+      "body": "Move the fail art of `convert()` in the `Choice` class to a new method `get_invalid_choice_fail_message(self)` so in my subclass of `click.Choice` I can customize the way it shows the failing value for the choice\r\n\r\nSome CLI option choices are multi-part meaning they are separated by some value, like a comma separated list for example. Maybe each section of this value represents a different part of a schema and it is nice to show a custom message about the specific part.\r\n\r\nContrived version:\r\nLet says my choices are `[\"maine::goat\", \"maine::themepark\"]` and I give it \"maine::toast\"`, it'd be ",
+      "real_diff": "# src/click/types.py\n@@ class Choice(ParamType):\n+  self.fail(self.get_invalid_choice_message(value), param, ctx)\n+ def get_invalid_choice_message(self, value: t.Any) -> str:\n+  \"\"\"Get the error message when the given choice is invalid.\n+  :param value: The invalid value.\n+  .. versionadded:: 8.2\n+  \"\"\"\n@@ class Choice(ParamType):\n\u2026 14 more changed lines",
+      "snapshot": "1787497713fa389435ed732c9b26274c3cdc458d",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/termui/pyproject.toml",
+            ".github/workflows/pre-commit.yaml",
+            ".github/workflows/publish.yaml",
+            "src/click/formatting.py",
+            ".readthedocs.yaml"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/types.py",
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/shell_completion.py",
+            "src/click/utils.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/types.py",
+            "src/click/exceptions.py",
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/shell_completion.py"
+          ],
+          "why": "Moves the invalid-choice failure message in Choice.convert() into a new overridable method get_invalid_choice_fail_message(value) so subclasses can customize i\u2026",
+          "patch": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -306,0 +307,10 @@\n+        self.fail(self.get_invalid_choice_fail_message(value), param, ctx)\n+\n+    def get_invalid_choice_fail_message(self, value: t.Any) -> str:\n+        \"\"\"Return the message used when ``value`` does not match any choice.\n+        Subclasses can override this to customize the failure message.\n+\n+        :param value: The value that did not match a choice.\n+\n+        .. versionadded:: 8.2\n+        \"\"\"\n@@ -308,9 +318,5 @@\n-        self.fail(\n-            ngettext(\n-                \"{value!r} is not {choice}.\",\n-                \"{value!r} is not one of {choices}.\",\n-                len(self.choices),\n-            ).format(value=value, choice=choices_str, choices=choices_str),\n-            param,\n-            ctx,\n-        )\n+        return ngettext(\n+            \"{value!r} is not {choice}.\",\n+            \"{value!r} is not one of {choices}.\",\n+            len(self.choices),\n+        ).format(value=value, choice=choices_str, choices=choices_str)\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.125
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.5
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.7368421052631579,
+          "line_recall": 0.7777777777777778,
+          "line_f1": 0.7567567567567567
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "d8763b9",
+        "kind": "issue",
+        "number": 1394,
+        "sha": "d8763b93021c416549b5f8b4b5497234619410db",
+        "ts": 1730663801,
+        "subject": "Help shown via no_args_is_help results in exit code 2, was 0 (#1489)",
+        "title": "Command w/o args displaying usage should return non-zero",
+        "target": [
+          "src/click/core.py",
+          "src/click/exceptions.py"
+        ]
+      },
+      "body": "Try running `git`, and you will see its usage. You will also receive a non-zero return code, indicating failure. This can be vital in case arguments got truncated.\r\n\r\nCurrent behavior of showing usage instructions (`help_text`) is great!\r\n\r\nBut it should also error out with a code `1`.\r\n\r\nExample:\r\n\r\n```\r\n\u279c  git\r\nusage: git [--version] [--help] [-C <path>] [-c <name>=<value>]\r\n           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]\r\n           [-p | --paginate | --no-pager] [--no-replace-objects] [--bare]\r\n           [--git-dir=<path>] [--work-tree=<path>] [--namespace=<name",
+      "real_diff": "# src/click/core.py\n@@ from .exceptions import MissingParameter\n+from .exceptions import NoArgsIsHelpError\n@@ class Command:\n-   echo(ctx.get_help(), color=ctx.color)\n-   ctx.exit()\n+   raise NoArgsIsHelpError(ctx)\n@@ class Group(Command):\n-   echo(ctx.get_help(), color=ctx.color)\n# src/click/exceptions.py\n@@ class BadArgumentUsage(UsageError):\n+class NoArgsIsHelpError(UsageError):\n+ def __init__(self, ctx: Context) -> None:\n+  self.ctx: Context\n+  super().__init__(ctx.get_help(), ctx=ctx)\n+ def show(self, file: t.IO[t.Any] | None = None) -> None:\n+  echo(self.format_message(), file=file, err=True, color=self.ctx.color)\n\u2026 4 more changed lines",
+      "snapshot": "4271fe283dc9365563aebb369ada8d20eee015a8",
+      "preds": {
+        "random": {
+          "files": [
+            "src/click/parser.py",
+            "examples/validation/validation.py",
+            "examples/complex/complex/cli.py",
+            "src/click/utils.py",
+            "examples/completion/pyproject.toml"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/_termui_impl.py",
+            "src/click/types.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/_termui_impl.py",
+            "src/click/types.py"
+          ],
+          "why": "When no_args_is_help triggers for a command or group invoked without arguments, it still prints the help text but now exits with status 1 instead of 0.",
+          "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1160 +1160 @@\n-            ctx.exit()\n+            ctx.exit(1)\n@@ -1751 +1751 @@\n-            ctx.exit()\n+            ctx.exit(1)\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "mrr": 1.0,
+          "line_precision": 0.5,
+          "line_recall": 0.08333333333333333,
+          "line_f1": 0.14285714285714285
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "0ef55fd",
+        "kind": "issue",
+        "number": 2644,
+        "sha": "0ef55fda47bb3d0dece21197d81d8d72a4250e73",
+        "ts": 1730666311,
+        "subject": "Close contexts created during shell completion #2644. (#2800)",
+        "title": "Click doesn't close file options during shell completion",
+        "target": [
+          "src/click/core.py",
+          "src/click/shell_completion.py"
+        ]
+      },
+      "body": "Click doesn't close file options during shell completion, which causes a resource warning if a program uses a file option.\r\n\r\nFor example, I have group like this:\r\n\r\n```python\r\n@click.group()\r\n@click.option('--config_file',\r\n              default=CONFIG,\r\n              type=click.File(mode='r'),\r\n              help='help')\r\n@click.pass_context\r\ndef cli(ctx, config_file: typing.TextIO):\r\n```\r\n\r\nand I get this warning:\r\n\r\n```\r\n/Users/grzesiek/Library/Caches/pypoetry/virtualenvs/findata-fetcher-3hK6JJJX-py3.12/lib/python3.12/site-packages/click/shell_completion.py:293: ResourceWarning: unclosed f",
+      "real_diff": "# src/click/core.py\n@@ class Context:\n-   Force closing of callbacks registered with\n-   :meth:`call_on_close` before exiting the CLI.\n+   Callbacks and context managers registered with :meth:`call_on_close`\n+   and :meth:`with_resource` are closed before exiting.\n# src/click/shell_completion.py\n@@ def _resolve_context(\n- ctx = cli.make_context(prog_name, args.copy(), **ctx_args)\n- args = ctx._protected_args + ctx.args\n+ with cli.make_context(prog_name, args.copy(), **ctx_args) as ctx:\n+  args = ctx._protected_args + ctx.args\n@@ def _resolve_context(\n- while args:\n-  command = ctx.command\n\u2026 52 more changed lines",
+      "snapshot": "d8763b93021c416549b5f8b4b5497234619410db",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/complex/complex/cli.py",
+            "examples/repo/pyproject.toml",
+            "examples/termui/termui.py",
+            "src/click/exceptions.py",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/core.py",
+            "src/click/shell_completion.py",
+            "src/click/utils.py",
+            "src/click/types.py",
+            "src/click/_termui_impl.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/shell_completion.py",
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/types.py",
+            "src/click/_termui_impl.py"
+          ],
+          "why": "Close the contexts created during shell completion (the resolved context and its parents) in a finally block so file options opened by parameter types are no l\u2026",
+          "patch": "--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -274,2 +274,11 @@\n-        obj, incomplete = _resolve_incomplete(ctx, args, incomplete)\n-        return obj.shell_complete(ctx, incomplete)\n+\n+        try:\n+            obj, incomplete = _resolve_incomplete(ctx, args, incomplete)\n+            return obj.shell_complete(ctx, incomplete)\n+        finally:\n+            # Close the resolved context and its parents so that resources\n+            # such as files opened by parameter types are released.\n+            c: Context | None = ctx\n+            while c is not None:\n+                c.close()\n+                c = c.parent\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.0,
+          "line_recall": 0.0,
+          "line_f1": 0.0
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "3b06e0b",
+        "kind": "issue",
+        "number": 2674,
+        "sha": "3b06e0b75aaa68533c7fbd4f89053309f2e4ed8a",
+        "ts": 1731111778,
+        "subject": "Improve echo_via_pager behaviour in face of errors (#2775)",
+        "title": "echo_via_pager with generators leaves terminal in broken state",
+        "target": [
+          "src/click/_termui_impl.py"
+        ]
+      },
+      "body": "# Steps to reproduce\r\n\r\nRun the following test case:\r\n```\r\nimport click\r\n\r\ndef output_generator():\r\n    counter = 0\r\n    while True:\r\n        yield \"this is a line of output\\n\"\r\n        if counter == 1024:\r\n            click.echo(\"kaboom\", err=True)\r\n            click.get_current_context().exit(0)\r\n        counter += 1\r\n\r\n@click.command\r\ndef kaboom():\r\n    click.echo_via_pager(output_generator)\r\n\r\nif __name__ == \"__main__\":\r\n    kaboom()\r\n```\r\n\r\nAttempt to use the terminal afterwards\r\n\r\n# Expected result\r\n\r\nA working terminal.\r\n\r\n# Actual behavior\r\n\r\nNewlines and output are obscured.  Commands",
+      "real_diff": "# src/click/_termui_impl.py\n@@ def _pipepager(generator: cabc.Iterable[str], cmd: str, color: bool | None) -> N\n- except (OSError, KeyboardInterrupt):\n+ except BrokenPipeError:\n+  # In case the pager exited unexpectedly, ignore the broken pipe error.\n@@ def _pipepager(generator: cabc.Iterable[str], cmd: str, color: bool | None) -> N\n- else:\n-  stdin.close()\n- # Less doesn't respect ^C, but catches it for its own UI purposes (aborting\n\u2026 40 more changed lines",
+      "snapshot": "2cabbe3175026695210fe0bf9b179fd62d52634f",
+      "preds": {
+        "random": {
+          "files": [
+            ".pre-commit-config.yaml",
+            "examples/termui/termui.py",
+            "src/click/_termui_impl.py",
+            "src/click/core.py",
+            "examples/complex/pyproject.toml"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/termui.py",
+            "src/click/_termui_impl.py",
+            "src/click/utils.py",
+            ".github/workflows/publish.yaml",
+            "src/click/core.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/_termui_impl.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            ".github/workflows/publish.yaml",
+            "src/click/core.py"
+          ],
+          "why": "In _pipepager, close the pager's stdin and wait for the pager process in a finally block so that exceptions raised by the generator (such as ctx.exit()) no lon\u2026",
+          "patch": "--- a/src/click/_termui_impl.py\n+++ b/src/click/_termui_impl.py\n@@ -432,12 +432,4 @@\n-    else:\n-        stdin.close()\n-\n-    # Less doesn't respect ^C, but catches it for its own UI purposes (aborting\n-    # search or other commands inside less).\n-    #\n-    # That means when the user hits ^C, the parent process (click) terminates,\n-    # but less is still alive, paging the output and messing up the terminal.\n-    #\n-    # If the user wants to make the pager exit on ^C, they should set\n-    # `LESS='-K'`. It's not our decision to make.\n-    while True:\n+    finally:\n+        # Always close stdin and wait for the pager, even if the generator\n+        # raised another exception (e.g. SystemExit from ctx.exit()). Otherwise\n+        # the pager is left running on the terminal and the terminal is broken.\n@@ -445,2 +437,2 @@\n-            c.wait()\n-        except KeyboardInterrupt:\n+            stdin.close()\n+        except OSError:\n@@ -448,2 +440,16 @@\n-        else:\n-            break\n+\n+        # Less doesn't respect ^C, but catches it for its own UI purposes (aborting\n+        # search or other commands inside less).\n+        #\n+        # That means when the user hits ^C, the parent process (click) terminates,\n+        # but less is still alive, paging the output and messing up the terminal.\n+        #\n+        # If the user wants to make the pager exit on ^C, they should set\n+        # `LESS='-K'`. It's not our decision to make.\n+        while True:\n+            try:\n+                c.wait()\n+            except KeyboardInterrupt:\n+                pass\n+            else:\n+                break\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.3333333333333333
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.1111111111111111
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.5
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.8709677419354839,
+          "line_recall": 0.675,
+          "line_f1": 0.7605633802816901
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "5961d31",
+        "kind": "issue",
+        "number": 2263,
+        "sha": "5961d31fb566f089ad468a5b26a32f1ebfa7f63e",
+        "ts": 1732840291,
+        "subject": "Introduce Parameter.deprecated + Command.deprecated message customization (#2271)",
+        "title": "Mark parameter as deprecated",
+        "target": [
+          "src/click/core.py"
+        ]
+      },
+      "body": "Thanks for this great project!\r\nPerhaps it's just me who feels that it is rather cumbersome mark a single parameter as deprecated (the closet I found was https://stackoverflow.com/a/50402799). Is there perhaps a more official method to mark a single parameter as deprecated?\r\nThat would somewhat be similar to https://github.com/pallets/click/issues/1507.\r\n\r\nPossible scenarios:\r\n- the parameter was renamed (e.g. a previous version was using `--name` as option, but now a dev want's to make sure it's the `--sur-name`.\r\n- the parameter is not needed anymore\r\n\r\nPerhaps as an example consider:\r\n```\r\n",
+      "real_diff": "# src/click/core.py\n@@ class Command:\n- :param deprecated: issues a message indicating that\n-       the command is deprecated.\n+ :param deprecated: If ``True`` or non-empty string, issues a message\n+      indicating that the command is deprecated and highlights\n+      its deprecation in --help. The message can be customized\n+      by using a string as the value.\n@@ class Command:\n\u2026 86 more changed lines",
+      "snapshot": "fde47b4b4f978f179b9dff34583cb2b99021f482",
+      "preds": {
+        "random": {
+          "files": [
+            "src/click/parser.py",
+            "examples/completion/completion.py",
+            "examples/imagepipe/pyproject.toml",
+            "examples/aliases/aliases.py",
+            "examples/complex/pyproject.toml"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/decorators.py",
+            "src/click/_termui_impl.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/parser.py",
+            "src/click/utils.py",
+            "src/click/decorators.py"
+          ],
+          "why": "Adds a `deprecated` keyword to `Parameter.__init__` (bool or message string) and stores it on the instance, but the warning emission at parse time is not imple\u2026",
+          "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2046,0 +2047 @@\n+        deprecated: bool | str = False,\n@@ -2064,0 +2066 @@\n+        self.deprecated = deprecated\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 1.0,
+          "line_recall": 0.03125,
+          "line_f1": 0.06060606060606061
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "88328fc",
+        "kind": "issue",
+        "number": 2817,
+        "sha": "88328fc8743d43566081d9f17acad5f5552f5a87",
+        "ts": 1734627272,
+        "subject": "Add CliRunner default `catch_exceptions` parameter (#2818)",
+        "title": "Set the `catch_exceptions` value for the whole runner",
+        "target": [
+          "src/click/testing.py"
+        ]
+      },
+      "body": "I always pass `catch_exceptions=False` for all my test suites.\r\nIt would be convenient to configure this value once for all in `CLIRunner` for example.\r\n\r\nFor example, we could add a `CLIRunner.catch_exceptions` parameter, and make `invoke` use that value if not directly passed in parameter of `invoke`. Then I would just have to put the runner in a pytest fixture and that would do the thing for me.\r\n\r\nIf that is OK, I can open a PR for this.\r\n\r\nWhat do you think?",
+      "real_diff": "# src/click/testing.py\n@@ class CliRunner:\n+ :param catch_exceptions: Whether to catch any exceptions other than\n+       ``SystemExit`` when running :meth:`~CliRunner.invoke`.\n+ .. versionchanged:: 8.2\n+  Added the ``catch_exceptions`` parameter.\n@@ class CliRunner:\n+  catch_exceptions: bool = True,\n@@ class CliRunner:\n\u2026 8 more changed lines",
+      "snapshot": "5961d31fb566f089ad468a5b26a32f1ebfa7f63e",
+      "preds": {
+        "random": {
+          "files": [
+            ".github/ISSUE_TEMPLATE/config.yml",
+            "src/click/_compat.py",
+            "src/click/core.py",
+            "pyproject.toml",
+            "src/click/_textwrap.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/termui.py",
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/types.py",
+            "src/click/testing.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/testing.py",
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/types.py"
+          ],
+          "why": "Add a catch_exceptions option to CliRunner.__init__ that invoke uses as its default when the per-call argument is left as None.",
+          "patch": "--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -239,0 +240 @@\n+        catch_exceptions: bool = True,\n@@ -243,0 +245 @@\n+        self.catch_exceptions = catch_exceptions\n@@ -413 +415 @@\n-        catch_exceptions: bool = True,\n+        catch_exceptions: bool | None = None,\n@@ -459,0 +462,3 @@\n+        if catch_exceptions is None:\n+            catch_exceptions = self.catch_exceptions\n+\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 1.0,
+          "mrr": 0.2
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 1.0,
+          "line_recall": 0.46153846153846156,
+          "line_f1": 0.631578947368421
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "4ece17a",
+        "kind": "issue",
+        "number": 605,
+        "sha": "4ece17a107d7b2e8bc3bd14356c2b53038fe41cf",
+        "ts": 1736693998,
+        "subject": "Expand `Choice` token normalization + make generic (#2796)",
+        "title": "Python Enum support for click.Choice",
+        "target": [
+          "src/click/core.py",
+          "src/click/exceptions.py",
+          "src/click/types.py"
+        ]
+      },
+      "body": "I can work  around it as [described here](https://pythonpath.wordpress.com/2012/01/26/python-enum-with-namedtuple/) it would be great if `Choice` supported Python Enum.\n\nUnless of course I have missed something completely fundamental :-)\n",
+      "real_diff": "# src/click/core.py\n@@ class Parameter:\n- def make_metavar(self) -> str:\n+ def make_metavar(self, ctx: Context) -> str:\n@@ class Parameter:\n-  metavar = self.type.get_metavar(self)\n+  metavar = self.type.get_metavar(param=self, ctx=ctx)\n@@ class Option(Parameter):\n-    rv += f\" {self.make_metavar()}\"\n# src/click/exceptions.py\n@@ class MissingParameter(BadParameter):\n-   msg_extra = self.param.type.get_missing_message(self.param)\n+   msg_extra = self.param.type.get_missing_message(\n+    param=self.param, ctx=self.ctx\n+   )\n# src/click/types.py\n@@ import collections.abc as cabc\n+import enum\n@@ if t.TYPE_CHECKING:\n\u2026 133 more changed lines",
+      "snapshot": "8a47580a00f3404e7071b9ecfec3692a1e18309f",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/colors/colors.py",
+            "src/click/_textwrap.py",
+            "src/click/_compat.py",
+            ".pre-commit-config.yaml",
+            "examples/inout/pyproject.toml"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/types.py",
+            "src/click/shell_completion.py",
+            "src/click/termui.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/types.py",
+            "src/click/decorators.py",
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/shell_completion.py"
+          ],
+          "why": "Allow click.Choice to take an Enum class as its choices, matching values by member name and returning the enum member.",
+          "patch": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -288 +288,9 @@\n-        normed_choices = {choice: choice for choice in self.choices}\n+\n+        if hasattr(self.choices, \"__members__\"):\n+            # An Enum class: match on member names, return the member.\n+            if isinstance(value, self.choices):\n+                return value\n+\n+            normed_choices = dict(self.choices.__members__.items())\n+        else:\n+            normed_choices = {choice: choice for choice in self.choices}\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.6666666666666666,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.6666666666666666,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.6666666666666666,
+          "mrr": 1.0,
+          "line_precision": 0.125,
+          "line_recall": 0.008547008547008548,
+          "line_f1": 0.016
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "a1235aa",
+        "kind": "issue",
+        "number": 2703,
+        "sha": "a1235aacb1be55dc66ddcfefbf64dec44b6ab54d",
+        "ts": 1753126504,
+        "subject": "Fix Zsh completions with colons (#2846)",
+        "title": "zsh completion still misbehaving in the presence of `:`",
+        "target": [
+          "src/click/shell_completion.py"
+        ]
+      },
+      "body": "<!--\r\nThis issue tracker is a tool to address bugs in Click itself. Please use\r\nPallets Discord or Stack Overflow for questions about your own code.\r\n\r\nReplace this comment with a clear outline of what the bug is.\r\n-->\r\n\r\n<!--\r\nDescribe how to replicate the bug.\r\n\r\nInclude a minimal reproducible example that demonstrates the bug.\r\nInclude the full traceback if there was an exception.\r\n-->\r\n\r\nGiven `foo` containing:\r\n\r\n```python\r\n#!/usr/bin/env python3\r\nfrom click.shell_completion import CompletionItem\r\nimport click\r\n\r\nclass Foo(click.ParamType):\r\n    def convert(self, value, param, ctx):\r\n    ",
+      "real_diff": "# src/click/shell_completion.py\n@@ _SOURCE_BASH = \"\"\"\\\n+# See ZshComplete.format_completion below, and issue #2703, before\n+# changing this script.\n+#\n+# (TL;DR: _describe is picky about the format, but this Zsh script snippet\n+# is already widely deployed.  So freeze this script, and use clever-ish\n+# handling of colons in ZshComplet.format_completion.)\n@@ class ZshComplete(ShellComplete):\n\u2026 16 more changed lines",
+      "snapshot": "565f36d5bc4a15d304337b749e113fb4477b1843",
+      "preds": {
+        "random": {
+          "files": [
+            ".devcontainer/on-create-command.sh",
+            "examples/colors/colors.py",
+            "examples/aliases/pyproject.toml",
+            "src/click/parser.py",
+            ".pre-commit-config.yaml"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/shell_completion.py",
+            "pyproject.toml",
+            "src/click/core.py",
+            "src/click/types.py",
+            "src/click/utils.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/shell_completion.py",
+            "src/click/types.py",
+            "pyproject.toml",
+            "src/click/core.py",
+            "src/click/utils.py"
+          ],
+          "why": "Escape colons in the completion value for zsh so that _describe does not split values like \"baz:quux\" at the colon.",
+          "patch": "--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -376 +376,2 @@\n-        return f\"{item.type}\\n{item.value}\\n{item.help if item.help else '_'}\"\n+        value = item.value.replace(\":\", \"\\\\:\")\n+        return f\"{item.type}\\n{value}\\n{item.help if item.help else '_'}\"\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.3333333333333333,
+          "line_recall": 0.05263157894736842,
+          "line_f1": 0.09090909090909091
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "701b313",
+        "kind": "issue",
+        "number": 2995,
+        "sha": "701b313160be12752e49b3f7cea32402c0969a69",
+        "ts": 1754747026,
+        "subject": "Fix completions for quoted/escaped parameters in Fish (#3013)",
+        "title": "Incorrect handling of quoted & escaped parameters for Fish completions",
+        "target": [
+          "src/click/shell_completion.py"
+        ]
+      },
+      "body": "Completions for parameters in quotes, partially quoted or with escaped characters (e.g. whitespace) don't work properly for Fish shell.\n\nI believe the issue is that for fish completion, the incomplete paramater is passed through the `COMP_CWORD` environment variable and it's expected that it will be contained in `COMP_WORDS` as the last parameter. However, before doing this match `COMP_WORDS` is parsed, which quotes and unescapes the parameters, while `COMP_CWORD` is not causing the match to fail. See code [here](https://github.com/pallets/click/blob/91ac02718af3a0b88dbe282501c06642da0785fe/sr",
+      "real_diff": "# src/click/shell_completion.py\n@@ class FishComplete(ShellComplete):\n+  if incomplete:\n+   incomplete = split_arg_string(incomplete)[0]",
+      "snapshot": "3be1f33c8e0b13295853f6aa64d1f7412b5312df",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/naval/pyproject.toml",
+            "src/click/_winconsole.py",
+            ".github/workflows/tests.yaml",
+            "examples/complex/complex/__init__.py",
+            ".github/workflows/pre-commit.yaml"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/decorators.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/shell_completion.py",
+            "src/click/types.py",
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/shell_completion.py",
+            "src/click/types.py",
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py"
+          ],
+          "why": "Fish completion now parses the raw COMP_CWORD partial word the same way as COMP_WORDS so quoted and escaped incomplete values match and produce completions.",
+          "patch": "--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -407 +407 @@\n-        incomplete = os.environ[\"COMP_CWORD\"]\n+        raw_incomplete = os.environ[\"COMP_CWORD\"]\n@@ -408,0 +409,11 @@\n+\n+        # COMP_CWORD holds the raw, unparsed partial word (it may contain\n+        # quotes or escapes), while COMP_WORDS is already parsed. Parse the\n+        # partial word the same way so it can be compared and passed on.\n+        try:\n+            parts = split_arg_string(raw_incomplete)\n+        except ValueError:\n+            # Unclosed quote, e.g. ``\"hello``.\n+            parts = [raw_incomplete.lstrip(\"\\\"'\")]\n+\n+        incomplete = parts[0] if parts else \"\"\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.14285714285714285
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.0,
+          "line_recall": 0.0,
+          "line_f1": 0.0
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "2468b70",
+        "kind": "issue",
+        "number": 2968,
+        "sha": "2468b70997a6ec27ced4b4867954c90da3f92075",
+        "ts": 1777504822,
+        "subject": "Fix readline backspace/line-wrapping on linux (#2969)",
+        "title": "backspace and line-wrapping acting strange on Linux",
+        "target": [
+          "src/click/termui.py"
+        ]
+      },
+      "body": "When running any app using click.prompt on linux, something weird happens with backspace.\n\n### Recording\nThis screen recording shows 2 letters being removed when I hit backspace once, and the prompt being deleted when I backspace the entire line.\n\n![Image](https://github.com/user-attachments/assets/dd505b9f-b412-49e0-aceb-d878cd291552)\n([asciinema link](https://asciinema.org/a/qWORhMIcnEuG3iLtLvm9FwkhY))\n\nThe returned input is also different from the text shown on screen.\n\n### Environment:\n\n- Python version: 3.13.3\n- Click version: 8.2.1\n\n\n### Cause:\n\ntermui contains a workaround for windows w",
+      "real_diff": "# src/click/termui.py\n@@ from contextlib import AbstractContextManager\n+from contextlib import redirect_stdout\n@@ from ._compat import strip_ansi\n+from ._compat import WIN\n@@ def hidden_prompt_func(prompt: str) -> str:\n+def _readline_prompt(func: t.Callable[[str], str], text: str, err: bool) -> str:\n+ \"\"\"Call a prompt function, passing the full prompt on non-Windows so\n+ readline can handle line editing and cursor positioning correctly.\n\u2026 28 more changed lines",
+      "snapshot": "ddede2147c9370ab8275f81db4826b6895d2e7dc",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/naval/naval.py",
+            "examples/aliases/aliases.py",
+            ".github/workflows/lock.yaml",
+            "examples/termui/termui.py",
+            "examples/repo/pyproject.toml"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/termui.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/core.py",
+            "src/click/_termui_impl.py",
+            "src/click/testing.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/termui.py",
+            "src/click/_termui_impl.py",
+            "src/click/utils.py",
+            "src/click/core.py",
+            "src/click/testing.py"
+          ],
+          "why": "Only use the manual prompt-echo workaround on Windows, so that on Linux and other platforms readline receives and renders the full prompt, fixing backspace and\u2026",
+          "patch": "--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -152,4 +152,8 @@\n-            echo(text[:-1], nl=False, err=err)\n-            # Echo the last character to stdout to work around an issue where\n-            # readline causes backspace to clear the whole line.\n-            return f(text[-1:])\n+            if sys.platform == \"win32\":\n+                echo(text[:-1], nl=False, err=err)\n+                # Echo the last character to stdout to work around an issue where\n+                # readline causes backspace to clear the whole line.\n+                return f(text[-1:])\n+            # On other platforms let readline handle the whole prompt so that\n+            # backspace and line wrapping work correctly.\n+            return f(text)\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 1.0,
+          "mrr": 0.2
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.4166666666666667,
+          "line_recall": 0.18518518518518517,
+          "line_f1": 0.2564102564102564
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "19fd4d6",
+        "kind": "issue",
+        "number": 3043,
+        "sha": "19fd4d6e18bc9fce451f92f422696b11169faa57",
+        "ts": 1777505851,
+        "subject": "Fix: Ensure fish completion handles multiline help strings correctly (#3126)",
+        "title": "Multi-line help text is not handled correctly in fish",
+        "target": [
+          ".gitignore",
+          "src/click/shell_completion.py"
+        ]
+      },
+      "body": "Multi-line help text (e.g. `help=\"\\b\\nAttachment with explicit mimetype,\\n--at image.jpg image/jpeg\"`) causes error when doing shell completion in fish.\n\n# How to replicate\n\nFrom [simonw/llm](https://github.com/simonw/llm/blob/921fae9a0ad3d664a872e35e4639b16089b61c1d/llm/cli.py#L365-L373):\n\n```py\n@click.option(\n    \"attachment_types\",\n    \"--at\",\n    \"--attachment-type\",\n    type=(str, str),\n    multiple=True,\n    callback=attachment_types_callback,\n    help=\"\\b\\nAttachment with explicit mimetype,\\n--at image.jpg image/jpeg\",\n)\n```\n\nType `llm --`, then press <kbd>Tab</kbd> to complete, observe",
+      "real_diff": "# .gitignore\n@@ docs/_build/\n+.venv\n# src/click/shell_completion.py\n@@ COMP_CWORD=(commandline -t) %(prog_name)s);\n-  set -l metadata (string split \",\" $completion);\n+  set -l metadata (string split \\n $completion);\n@@ COMP_CWORD=(commandline -t) %(prog_name)s);\n-   echo $metadata[2];\n+   if test $metadata[3] != \"_\";\n+    echo $metadata[2]\\t$metadata[3];\n+   else;\n\u2026 16 more changed lines",
+      "snapshot": "c69643b60cf971cd5d8e5d3902632807ceab9b8f",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/aliases/pyproject.toml",
+            "examples/completion/pyproject.toml",
+            "examples/complex/pyproject.toml",
+            "src/click/globals.py",
+            "examples/repo/repo.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/termui.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/core.py",
+            "src/click/shell_completion.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/_termui_impl.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/shell_completion.py",
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/_termui_impl.py"
+          ],
+          "why": "Collapse newlines and extra whitespace in completion help text before formatting, so multi-line help no longer splits a completion item across lines and breaks\u2026",
+          "patch": "--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -299,0 +300,4 @@\n+        for item in completions:\n+            if item.help:\n+                item.help = \" \".join(item.help.split())\n+\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "mrr": 0.5
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "mrr": 1.0,
+          "line_precision": 0.0,
+          "line_recall": 0.0,
+          "line_f1": 0.0
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "831c8f0",
+        "kind": "issue",
+        "number": 3107,
+        "sha": "831c8f0948af519e45b90801d7430ff25451f972",
+        "ts": 1777506794,
+        "subject": "Add NoSuchCommand exception with suggestions for misspelled commands (#3228)",
+        "title": "Suggest `Did you mean` for misspelled commands",
+        "target": [
+          "src/click/__init__.py",
+          "src/click/core.py",
+          "src/click/exceptions.py",
+          "src/click/parser.py"
+        ]
+      },
+      "body": "### Summary\n\nIt would be useful to end users of click CLI applications if when they misspelled CLI sub-commands they got a helpful `Did you mean...` error message in a similar way to when they misspell an `@option` name (e.g., `--name`).\n\n### Motivating Example\n\nConsider the following example Click CLI app:\n\n```py\nimport click\n\n\n@click.group()\ndef cli():\n    pass\n\n\n@cli.command()\n@click.option(\"--name\", \"-n\", default=\"World\")\ndef greet(name: str) -> None:\n    click.echo(f\"Hello, {name}\")\n\n\n@cli.command()\n@click.option(\"--name\", \"-n\", default=\"Friend\")\ndef farewell(name: str) -> None:\n    click",
+      "real_diff": "# src/click/__init__.py\n@@ from .exceptions import MissingParameter as MissingParameter\n+from .exceptions import NoSuchCommand as NoSuchCommand\n# src/click/core.py\n@@ from .exceptions import NoArgsIsHelpError\n+from .exceptions import NoSuchCommand\n@@ class Group(Command):\n-  original_cmd_name = cmd_name\n@@ class Group(Command):\n-   ctx.fail(_(\"No such command {name!r}.\").format(name=original_cmd_name))\n+   raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)\n# src/click/exceptions.py\n@@ def _join_param_hints(param_hint: cabc.Sequence[str] | str | None) -> str | None\n+def _format_possibilities(possibilities: list[str]) -> str:\n+ possibility_str = \", \".join(repr(p) for p in sorted(possibilities))\n+ return ngettext(\n+  \"Did you mean {possibility}?\",\n+  \"(Did you mean one of: {possibilities}?)\",\n+  len(possibilities),\n\u2026 46 more changed lines",
+      "snapshot": "19fd4d6e18bc9fce451f92f422696b11169faa57",
+      "preds": {
+        "random": {
+          "files": [
+            "src/click/termui.py",
+            ".github/workflows/lock.yaml",
+            "src/click/testing.py",
+            "src/click/decorators.py",
+            "examples/aliases/aliases.ini"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/termui.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/core.py",
+            "src/click/_termui_impl.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/types.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/core.py",
+            "src/click/exceptions.py",
+            "src/click/_termui_impl.py",
+            "src/click/termui.py",
+            "src/click/utils.py"
+          ],
+          "why": "When a subcommand name is misspelled, the group's error message now suggests the closest matching command name using difflib.",
+          "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1960 +1960,7 @@\n-            ctx.fail(_(\"No such command {name!r}.\").format(name=original_cmd_name))\n+            message = _(\"No such command {name!r}.\").format(name=original_cmd_name)\n+            from difflib import get_close_matches\n+\n+            matches = get_close_matches(original_cmd_name, self.list_commands(ctx))\n+            if matches:\n+                message = f\"{message} Did you mean {matches[0]!r}?\"\n+            ctx.fail(message)\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.25,
+          "mrr": 1.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.25,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 0.5,
+          "mrr": 1.0,
+          "line_precision": 0.14285714285714285,
+          "line_recall": 0.019230769230769232,
+          "line_f1": 0.03389830508474577
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "fc6c7c4",
+        "kind": "issue",
+        "number": 3105,
+        "sha": "fc6c7c47edd6110b6bd5a1a5297b2035214b0cd1",
+        "ts": 1778248067,
+        "subject": "`FuncParamType` should use `ValueError` message in `self.fail()` (#3211)",
+        "title": "`FuncParamType` should use `ValueError` for `self.fail(message)`",
+        "target": [
+          "src/click/types.py"
+        ]
+      },
+      "body": "FuncParamType currently just calls self.fail(value,...) if it self.func(value) raise a ValueError.  This is missing the point of the self.fail which is to give better feedback.  \nUsing typer so something like \n```python\n\n@dataclass\nclass MyClass:\n    myvalue: str\n     @staticmethod\n      def from_str(cls, input:Any) -> 'MyClass':\n              if input != 'works':\n                  raise ValueError(f'input was  {input=}, should be works')\n              return cls(input)\n@app.command('test', help='get snapshot')\nasync def test(\n    mydata: Annotated[\n        MyClass, typer.Argument(parser=MyCla",
+      "real_diff": "# src/click/types.py\n@@ class FuncParamType(ParamType[ParamTypeValue]):\n-  except ValueError:\n-   try:\n-    value = str(value)\n-   except UnicodeError:\n-    value = value.decode(\"utf-8\", \"replace\")\n+  except ValueError as exc:\n+   message = str(exc)\n\u2026 7 more changed lines",
+      "snapshot": "5b9630f50fde938b72ad8c99542efe3a6f5717e2",
+      "preds": {
+        "random": {
+          "files": [
+            "src/click/_termui_impl.py",
+            "examples/naval/pyproject.toml",
+            "src/click/core.py",
+            "examples/aliases/aliases.py",
+            ".devcontainer/devcontainer.json"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/termui.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/types.py",
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/shell_completion.py",
+            "src/click/testing.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/types.py",
+            "src/click/core.py",
+            "src/click/utils.py",
+            "src/click/shell_completion.py",
+            "src/click/testing.py"
+          ],
+          "why": "FuncParamType now reports the ValueError's message via self.fail instead of the raw input value.",
+          "patch": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -198,7 +198,2 @@\n-        except ValueError:\n-            try:\n-                value = str(value)\n-            except UnicodeError:\n-                value = value.decode(\"utf-8\", \"replace\")\n-\n-            self.fail(value, param, ctx)\n+        except ValueError as e:\n+            self.fail(str(e), param, ctx)\n",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 0.5
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0,
+          "line_precision": 0.75,
+          "line_recall": 0.42857142857142855,
+          "line_f1": 0.5454545454545454
+        }
+      }
+    },
+    {
+      "task": {
+        "id": "c353590",
+        "kind": "issue",
+        "number": 3043,
+        "sha": "c3535905c77a29afc84861b29d3ad366ce5451bd",
+        "ts": 1779519916,
+        "subject": "Fix broken fish completion and multiline help string",
+        "title": "Multi-line help text is not handled correctly in fish",
+        "target": [
+          "src/click/shell_completion.py"
+        ]
+      },
+      "body": "Multi-line help text (e.g. `help=\"\\b\\nAttachment with explicit mimetype,\\n--at image.jpg image/jpeg\"`) causes error when doing shell completion in fish.\n\n# How to replicate\n\nFrom [simonw/llm](https://github.com/simonw/llm/blob/921fae9a0ad3d664a872e35e4639b16089b61c1d/llm/cli.py#L365-L373):\n\n```py\n@click.option(\n    \"attachment_types\",\n    \"--at\",\n    \"--attachment-type\",\n    type=(str, str),\n    multiple=True,\n    callback=attachment_types_callback,\n    help=\"\\b\\nAttachment with explicit mimetype,\\n--at image.jpg image/jpeg\",\n)\n```\n\nType `llm --`, then press <kbd>Tab</kbd> to complete, observe",
+      "real_diff": "# src/click/shell_completion.py\n@@ COMP_CWORD=(commandline -t) %(prog_name)s);\n-  set -l metadata (string split \\n $completion);\n+  set -l metadata (string split \",\" $completion);\n@@ COMP_CWORD=(commandline -t) %(prog_name)s);\n-   if test $metadata[3] != \"_\";\n-    echo $metadata[2]\\t$metadata[3];\n-   else;\n-    echo $metadata[2];\n\u2026 19 more changed lines",
+      "snapshot": "bc36cd1a2b3bc18f401a98476154dbc5a2d212c9",
+      "preds": {
+        "random": {
+          "files": [
+            "examples/complex/complex/commands/__init__.py",
+            "src/click/_winconsole.py",
+            "examples/complex/pyproject.toml",
+            "examples/imagepipe/pyproject.toml",
+            "src/click/core.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "most_changed_files": {
+          "files": [
+            "src/click/core.py",
+            "src/click/types.py",
+            ".github/workflows/tests.yaml",
+            ".pre-commit-config.yaml",
+            "src/click/termui.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "kb_heuristic": {
+          "files": [
+            "src/click/shell_completion.py",
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/types.py"
+          ],
+          "why": "",
+          "patch": "",
+          "preview": null
+        },
+        "claude_insight": {
+          "files": [
+            "src/click/shell_completion.py",
+            "src/click/core.py",
+            "src/click/termui.py",
+            "src/click/utils.py",
+            "src/click/types.py"
+          ],
+          "why": "No edit made: FishComplete.format_completion already escapes newlines in value and help, and the remaining fish error comes from the _SOURCE_FISH script templa\u2026",
+          "patch": "",
+          "preview": null
+        }
+      },
+      "scores": {
+        "random": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "most_changed_files": {
+          "kind": "issue",
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "recall@5": 0.0,
+          "mrr": 0.0
+        },
+        "kb_heuristic": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        },
+        "claude_insight": {
+          "kind": "issue",
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "recall@5": 1.0,
+          "mrr": 1.0
+        }
+      }
+    }
+  ]
+}

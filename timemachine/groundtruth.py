@@ -24,7 +24,7 @@ NAMED_RE = re.compile(r"(?:\b(?:regression|bug|crash|broken|introduced|error)\b[
 
 
 class Oracle:
-    def __init__(self, db_path: str, repo: str, szz: str = "basic", labels: str = "keyword"):
+    def __init__(self, db_path: str, repo: str, labels: str = "keyword", szz: str = "basic"):
         """labels: keyword, strict or named (docs/GROUND_TRUTH.md).
         szz: basic (blame of the lines a fix changed) or meta (meta-change-aware: skips commits that only
         reformatted or moved the code and follows moved lines; see gitutil.szz_introducers)."""

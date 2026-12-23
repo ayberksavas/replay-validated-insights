@@ -60,7 +60,7 @@ released fixes  <= T ──► BugKB (kb/bugs.py)            one record per fix:
   released in (t, t + window] traces back to it. Only rows with t + window <= T are used, and SZZ is answered by the
   host for released fixes only, with the same rule as the oracle (`--szz basic|meta`).
 - **Fair comparison**: `kb_learned` is the same model without Claude. What claude_insight --scorer learned adds over
-  kb_learned is what Claude adds over the knowledge base; `size_only` and `kb_heuristic` stay as the simple baselines.
+  kb_learned is what Claude adds over the knowledge base; `largest_change` and `kb_heuristic` stay as the simple baselines.
 - **Tests**: tests/test_bugs.py (records, similar-bug search, only released fixes; the learned ranking and the full
   Claude prompt are identical when the store holds no row after T), tests/test_szz_meta.py, tests/test_evidence.py.
 

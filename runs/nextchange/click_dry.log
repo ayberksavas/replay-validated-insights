@@ -1,0 +1,21 @@
+audit: 0 HIGH, 0 warnings, 0 host requests, 0 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/click_nextchange_dry/tm_sandbox_random_pxc9d4gs
+audit: 0 HIGH, 0 warnings, 0 host requests, 0 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/click_nextchange_dry/tm_sandbox_most_changed_files__aoxo7hs
+audit: 0 HIGH, 0 warnings, 0 host requests, 0 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/click_nextchange_dry/tm_sandbox_kb_heuristic_c2_4sy28
+audit: 0 HIGH, 0 warnings, 0 host requests, 48 prompts -> /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/audit/click_nextchange_dry/tm_sandbox_claude_insight_lpfy_bnc
+
+== NEXT CODE CHANGE ==  pallets/click  2020-08-01 -> 2026-11-01 | kinds: issue | predictors: random, most_changed_files, kb_heuristic, claude_insight | Claude: claude-haiku-5-5, dry-run
+
+== NEXT CHANGE ==  24 tasks scored (24 mined, skipped 0), 14.5 s
+
+  issue tasks (24)                          random  most_changed_files        kb_heuristic      claude_insight
+  hit@1                                        0.000               0.417               0.708               0.958
+  hit@3                                        0.083               0.542               0.917               1.000
+  recall@5                                     0.083               0.517               0.899               0.910
+  mrr                                          0.055               0.515               0.824               0.979
+  line_f1                                        n/a                 n/a                 n/a               0.181
+
+  claude_insight: 48 requests prepared, ~138,410 prompt tokens vs ~1,651,085 naive (estimates, 4 chars/token)
+  patches 23, edits applied 31, dropped 1
+  gateway: mode dry-run, API calls 0, cache hits 48, dry-run 0
+
+report: /Users/ayberksavas/Desktop/replay-validated-insights-1/runs/nextchange/click_dry.html

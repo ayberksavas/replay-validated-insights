@@ -38,8 +38,8 @@ def _top(flags, n_top):
 
 
 def replay(db_path, repo, predictor, replay_times, window_days=180, lookback_days=30, top_frac=0.2, k=5, redact=True,
-           szz="basic", labels="keyword"):
-    oracle = Oracle(db_path, repo, szz, labels)
+           labels="keyword", szz="basic"):
+    oracle = Oracle(db_path, repo, labels, szz)
     rows = {"risky": [], "tests": [], "dups": [], "risky_pool": [], "tests_pool": [], "size_steps": []}
     lead = []
     for T in replay_times:
@@ -115,15 +115,15 @@ def plan_checkpoints(oracle, replay_times, lookback_days):
 def replay_incremental(db_path, repo, predictors, replay_times, window_days=180, lookback_days=30, top_frac=0.2,
                        k=5, redact=True, llm=None, options=None, sandbox_dirs=None, code_snapshot=False,  # bool or set of names
                        on_step=None, probe=False, runtime="process", image=None, memory_paths=None, prompt_log=None,
-                       szz="basic", labels="keyword"):
+                       labels="keyword", szz="basic"):
     """memory_paths: {predictor: notebook .jsonl} (per repo; see kb/memory.py).
-    predictors: names (random, size_only, most_changed_files, kb_heuristic, claude_insight). Returns
+    predictors: names (random, most_changed_files, largest_change, kb_heuristic, claude_insight). Returns
     {"results": [summary per predictor], "run": run stats, "steps": per-T log}."""
     from .sandbox.host import SandboxHost
     from .timeline import Timeline
 
     t0 = time.perf_counter()
-    oracle = Oracle(db_path, repo, szz, labels)
+    oracle = Oracle(db_path, repo, labels, szz)
     replay_times = sorted(replay_times)
     timeline = Timeline(db_path)
     hosts, container = {}, None
