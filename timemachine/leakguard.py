@@ -6,7 +6,9 @@ it refuses a prompt that contains anything that only became visible after the st
 - a commit hash (10+ hex characters) that belongs to a commit after T,
 - the message subject of a commit after T (25+ characters, and not also the subject of an earlier commit),
 - the title of an issue or pull request opened after T (25+ characters, same rule).
-The one exception is the title of the issue an Output 3 query asks about: it opens one second after T.
+Two exceptions, both decided by the host: the title of the issue an Output 3 query asks about (it opens one second
+after T), and text that also appears in code the host served for a released commit (users often paste an error
+message from the code into a later issue title; the code was there first).
 Dates and "#N" references are reported but not blocked: code and data contain them for other reasons.
 Every check is logged (see SandboxHost(prompt_log=...)) so a run can be audited afterwards.
 """
@@ -51,7 +53,7 @@ class LeakGuard:
     def scan(self, text: str, as_of: int, allow=()) -> dict:
         """-> {"blocking": [...], "info": [...]}; blocking is empty when the prompt is clean.
         allow: texts the host itself put to the predictor (the title of the issue an Output 3 query is about)."""
-        blocking, info = [], []
+        blocking, info, texts = [], [], []
         for h in set(HEX_RE.findall(text)):
             vts = self.sha10.get(h[:10])
             if vts is not None and vts > as_of:
@@ -60,6 +62,7 @@ class LeakGuard:
         for t in self._texts[start:]:
             if t in text and t not in allow:
                 blocking.append(f"future commit/issue text: {t[:80]!r}")
+                texts.append(t)
                 if len(blocking) > 20:
                     break
         from datetime import datetime, timezone
@@ -69,4 +72,4 @@ class LeakGuard:
                     info.append(f"date after T: {y}-{m}-{d}")
             except ValueError:
                 pass
-        return {"blocking": blocking, "info": info[:10]}
+        return {"blocking": blocking, "info": info[:10], "texts": texts}

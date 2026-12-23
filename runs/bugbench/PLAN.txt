@@ -1,0 +1,4 @@
+Written before any score on these repos. kb_change and bugbench unchanged (sha1 in frozen.sha).
+Repos: at least 50 named culprits. Start: first year from which named culprits are regular. End 2025-12-01 (one-year window closed).
+meson 2018, portage 2011, yt-dlp 2021, qutebrowser 2014 (if >= 50), wagtail out.
+Primary: share of bugs caught in the top 20%, pooled, kb_change vs kb_heuristic. Secondary: vs size; AUC; same-size AUC; each repo.

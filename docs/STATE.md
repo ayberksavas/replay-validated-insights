@@ -1,4 +1,11 @@
-# Current state (as of 2026-12-02)
+# Current state (as of 2026-12-02; headline updated 2026-12-23)
+
+## Headline
+1. **Next code change (Output 8) is the main result.** Claude Haiku 0.74 vs 0.46 first guess right on 61 issues. History of
+   similar past work (`kb_history`) lifts the no-LLM baseline on pull-request tasks, not on issues (`docs/NEXT_CHANGE.md`).
+2. **Risky commits (Output 1):** `kb_bugs`, learned from bugs whose culprit the developers named, catches 449 of 879 over five
+   projects (each held out), against 349 for the heuristic and 393 for size. Worse than both on python-on-whales, where labels
+   come from blame (`docs/BUG_FINDING.md`). Counts of past changes and fixes add little.
 
 ## Done
 - Timestamped SQLite store (commits, per-file changes, issues/PRs, issue events, comments).

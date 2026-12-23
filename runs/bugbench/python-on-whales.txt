@@ -1,0 +1,7 @@
+data/gabrieldemarmiesse__python-on-whales: 663 code commits, 67 bugs (strict labels)
+  size          caught in top 20%: 32/67  AUC 0.803  same size 0.502
+  kb_heuristic  caught in top 20%: 30/67  AUC 0.788  same size 0.509
+  kb_change     caught in top 20%: 32/67  AUC 0.801  same size 0.538
+  kb_bugs       caught in top 20%: 25/67  AUC 0.800  same size 0.546
+  kb_bugs vs kb_heuristic: caught -0.075 [-0.179, -0.031]; any_size +0.012 [-0.067, +0.026]; same_size +0.037 [-0.118, +0.125]
+  kb_bugs vs size: caught -0.104 [-0.263, -0.024]; any_size -0.003 [-0.090, +0.010]; same_size +0.044 [-0.105, +0.143]

@@ -1,4 +1,4 @@
-"""Interface the system under test implements + trivial baselines (random, most-changed-files)."""
+"""Interface the system under test implements + trivial baselines (random, size-only, most-changed-files)."""
 import random
 import re
 from dataclasses import dataclass
@@ -43,6 +43,28 @@ class RandomBaseline(Predictor):
     def predict_change(self, view, task, k):
         files = view.code.files()
         return {"files": self.r.sample(files, min(k, len(files)))}
+
+
+class SizeOnly(Predictor):
+    """Score a commit by the code lines it changed and nothing else: the bar a real risk signal has to clear.
+    SZZ labels favour big commits (the more lines a commit writes, the more a later fix can blame on it), so a
+    predictor that only notices size already looks good on Output 1. No opinion on Outputs 3 and 8."""
+    name = "size_only"
+
+    @staticmethod
+    def _code(view, sha):
+        return [f for f in view.files(sha) if not f["is_test"] and not f["is_doc"]]
+
+    def _score(self, view, sha):
+        code = self._code(view, sha)
+        return float(sum((f["added"] or 0) + (f["deleted"] or 0) for f in code)) if code else -1.0
+
+    def risky_commits(self, view, candidates):
+        return [Flag(c["sha"], self._score(view, c["sha"])) for c in candidates]
+
+    def missing_tests(self, view, candidates):
+        return [Flag(c["sha"], self._score(view, c["sha"])) for c in candidates
+                if self._code(view, c["sha"]) and not any(f["is_test"] for f in view.files(c["sha"]))]
 
 
 class MostChangedFiles(Predictor):

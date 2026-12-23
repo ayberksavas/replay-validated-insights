@@ -11,7 +11,7 @@ import time
 from collections import Counter, defaultdict
 
 from .groundtruth import Oracle, DAY, DUP_RE
-from .metrics import pool_step, pooled
+from .metrics import code_sizes, pool_step, pooled, same_size
 from .view import TimeView
 
 
@@ -37,9 +37,10 @@ def _top(flags, n_top):
     return sorted(flags, key=lambda f: -f.score)[:n_top]
 
 
-def replay(db_path, repo, predictor, replay_times, window_days=180, lookback_days=30, top_frac=0.2, k=5, redact=True):
-    oracle = Oracle(db_path, repo)
-    rows = {"risky": [], "tests": [], "dups": [], "risky_pool": [], "tests_pool": []}
+def replay(db_path, repo, predictor, replay_times, window_days=180, lookback_days=30, top_frac=0.2, k=5, redact=True,
+           szz="basic", labels="keyword"):
+    oracle = Oracle(db_path, repo, szz, labels)
+    rows = {"risky": [], "tests": [], "dups": [], "risky_pool": [], "tests_pool": [], "size_steps": []}
     lead = []
     for T in replay_times:
         view = TimeView(db_path, repo, T)
@@ -50,7 +51,9 @@ def replay(db_path, repo, predictor, replay_times, window_days=180, lookback_day
         n_top = max(1, int(len(cands) * top_frac))
         # Output 1
         buggy = {s: t for s, t in oracle.buggy_commits(T, window_days).items() if s in shas}
-        flagged = {f.target for f in _top(predictor.risky_commits(view, cands), n_top)}
+        risk = predictor.risky_commits(view, cands)
+        flagged = {f.target for f in _top(risk, n_top)}
+        rows["size_steps"].append(({f.target: f.score for f in risk}, set(buggy), code_sizes(oracle.db, shas)))
         rows["risky_pool"].append(pool_step(flagged, set(buggy), len(cands)))   # every step: flags in quiet steps are false alarms
         if buggy:  # no positives at this T: macro precision/recall are undefined, so the macro average skips it
             rows["risky"].append(prf(flagged, set(buggy)) + (len(cands), len(buggy)))
@@ -84,7 +87,7 @@ def summarize(rows, lead, name):
     return {
         "predictor": name,
         "output1_risky_change": {"precision": avg(rows["risky"], 0), "recall": avg(rows["risky"], 1), "f1": avg(rows["risky"], 2),
-                                  "pooled": pooled(rows.get("risky_pool", [])),
+                                  "pooled": pooled(rows.get("risky_pool", [])), "same_size": same_size(rows.get("size_steps", [])),
                                   "positives": sum(r[4] for r in rows["risky"]), "replay_points": len(rows["risky"]), "median_lead_days": round(statistics.median(lead), 1) if lead else None},
         "output2_missing_tests": {"precision": avg(rows["tests"], 0), "recall": avg(rows["tests"], 1), "f1": avg(rows["tests"], 2),
                                    "pooled": pooled(rows.get("tests_pool", [])),
@@ -111,15 +114,16 @@ def plan_checkpoints(oracle, replay_times, lookback_days):
 
 def replay_incremental(db_path, repo, predictors, replay_times, window_days=180, lookback_days=30, top_frac=0.2,
                        k=5, redact=True, llm=None, options=None, sandbox_dirs=None, code_snapshot=False,  # bool or set of names
-                       on_step=None, probe=False, runtime="process", image=None, memory_paths=None, prompt_log=None):
+                       on_step=None, probe=False, runtime="process", image=None, memory_paths=None, prompt_log=None,
+                       szz="basic", labels="keyword"):
     """memory_paths: {predictor: notebook .jsonl} (per repo; see kb/memory.py).
-    predictors: names (random, most_changed_files, kb_heuristic, claude_insight). Returns
+    predictors: names (random, size_only, most_changed_files, kb_heuristic, claude_insight). Returns
     {"results": [summary per predictor], "run": run stats, "steps": per-T log}."""
     from .sandbox.host import SandboxHost
     from .timeline import Timeline
 
     t0 = time.perf_counter()
-    oracle = Oracle(db_path, repo)
+    oracle = Oracle(db_path, repo, szz, labels)
     replay_times = sorted(replay_times)
     timeline = Timeline(db_path)
     hosts, container = {}, None
@@ -133,8 +137,8 @@ def replay_incremental(db_path, repo, predictors, replay_times, window_days=180,
             hosts[name] = SandboxHost(db_path, repo, name, options=(options or {}).get(name), llm=llm,
                                       root=(sandbox_dirs or {}).get(name), memory_path=(memory_paths or {}).get(name),
                                       code_snapshot=(name in code_snapshot) if isinstance(code_snapshot, (set, list, tuple)) else code_snapshot,
-                                      timeline=timeline, runtime=runtime, prompt_log=prompt_log, **({"image": image} if image else {}))
-        rows = {n: {"risky": [], "tests": [], "dups": defaultdict(lambda: [0, 0]), "risky_pool": [], "tests_pool": []} for n in hosts}
+                                      timeline=timeline, runtime=runtime, prompt_log=prompt_log, szz=szz, **({"image": image} if image else {}))
+        rows = {n: {"risky": [], "tests": [], "dups": defaultdict(lambda: [0, 0]), "risky_pool": [], "tests_pool": [], "size_steps": []} for n in hosts}
         lead = {n: [] for n in hosts}
         active, steps, probes = set(), [], {}
         plan = plan_checkpoints(oracle, replay_times, lookback_days)
@@ -154,12 +158,14 @@ def replay_incremental(db_path, repo, predictors, replay_times, window_days=180,
                 n_top = max(1, int(len(cands) * top_frac))
                 buggy = {s: t for s, t in oracle.buggy_commits(T, window_days).items() if s in set(cands)}
                 covered = oracle.untested_later_covered(T, window_days, set(cands))
-                step.update(positives_risky=len(buggy), positives_tests=len(covered), buggy=buggy, n_top=n_top)
+                sizes = code_sizes(oracle.db, cands)      # logged too, so a saved run can be rescored without the store
+                step.update(positives_risky=len(buggy), positives_tests=len(covered), buggy=buggy, n_top=n_top, sizes=sizes)
                 for n, h in hosts.items():
                     ranked = _top(h.risky(cands), len(cands))
                     top_r = ranked[:n_top]
                     flagged = {f.target for f in top_r}
                     rows[n]["risky_pool"].append(pool_step(flagged, set(buggy), len(cands)))
+                    rows[n]["size_steps"].append(({f.target: f.score for f in ranked}, set(buggy), sizes))
                     if buggy:
                         rows[n]["risky"].append(prf(flagged, set(buggy)) + (len(cands), len(buggy)))
                     lead[n] += [(buggy[s] - T) / DAY for s in flagged & set(buggy)]

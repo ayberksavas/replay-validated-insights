@@ -94,3 +94,28 @@ def test_guard_is_not_mixed_up_between_histories():
         events = [{"kind": "commit", "vts": T + 1, "row": [sha, T + 1, T + 1, "a", "msg", ""]}]
         assert LeakGuard.for_events(events).scan(f"see {sha}", T)["blocking"], f"history {i} checked against another one"
         del events
+
+
+def test_a_later_title_that_quotes_released_code_is_not_a_leak(history, tmp_path):
+    """A user pastes a line of code (an error message) into a later issue title: the code was there first."""
+    import shutil
+    import sqlite3
+    db, repo = history
+    db2 = str(tmp_path / "quoted.db")
+    shutil.copyfile(db, db2)
+    c = sqlite3.connect(db2)
+    sha = c.execute("SELECT sha FROM commits WHERE ts<=? AND message LIKE 'Add feature%' ORDER BY ts DESC", (T,)).fetchone()[0]
+    quoted = "diff --git a/src/core.py b/src/core.py"           # a line of every diff of src/core.py
+    c.execute("INSERT INTO issues VALUES(?,?,?,?,?,?)", (99, 0, ts("2020-11-01T00:00:00Z"), "u", quoted, "x"))
+    c.commit(); c.close()
+    fake = Fake()
+    with SandboxHost(db2, repo, "kb_heuristic", llm=LLMGateway(model="claude-haiku-5-5", client=fake, mode="live")) as h:
+        h.advance(T)
+        req = {"system": "s", "schema": {"type": "object"}, "tag": "t", "user": f"diff:\n{quoted}\n+ x = 1"}
+        assert h._serve({"rpc": "llm", "request": req})["result"]["skipped"] == "leak_guard"   # nothing served yet
+        h._serve({"rpc": "diff", "sha": sha})                       # the host serves that released diff
+        assert "skipped" not in h._serve({"rpc": "llm", "request": req})["result"]
+        assert h.stats["llm_blocked_leak"] == 1 and h.stats["llm_guard_code_quotes"] == 1
+        later = {**req, "user": f"see {quoted} and {_future_and_past(db2)[0][1].splitlines()[0]}"}
+        assert h._serve({"rpc": "llm", "request": later})["result"]["skipped"] == "leak_guard"   # real future text still stops it
+    assert fake.calls == 1

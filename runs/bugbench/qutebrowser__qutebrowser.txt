@@ -1,0 +1,6 @@
+data/qutebrowser__qutebrowser: 16037 code commits, 38 bugs (named labels)
+  size          caught in top 20%: 21/38  AUC 0.767  same size 0.501
+  kb_heuristic  caught in top 20%: 17/38  AUC 0.686  same size 0.481
+  kb_change     caught in top 20%: 20/38  AUC 0.776  same size 0.564
+  kb_change vs kb_heuristic: caught +0.079 [-0.088, +0.243]; any_size +0.089 [+0.018, +0.154]; same_size +0.083 [-0.054, +0.205]
+  kb_change vs size: caught -0.026 [-0.171, +0.108]; any_size +0.009 [-0.021, +0.038]; same_size +0.063 [-0.051, +0.178]

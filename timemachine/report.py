@@ -26,6 +26,12 @@ def _lift(x):
     return "n/a" if not x or x["lift"] is None else f"{x['lift']}x"
 
 
+def _same(x):
+    if not x:
+        return "n/a"
+    return f"{x['score']:.2f}" + (f" ({x['ci95'][0]:.2f}-{x['ci95'][1]:.2f})" if x["ci95"] else "")
+
+
 def token_summary(res):
     """Numbers for the token panel: what claude_insight sent vs a naive design."""
     r = next((x for x in res["results"] if x["predictor"] == "claude_insight"), None)
@@ -94,8 +100,8 @@ class Console:
     def footer(self, res):
         rs = res["results"]
         names = [r["predictor"] for r in rs]
-        w = max(14, *(len(n) + 2 for n in names))
-        print("\n== RESULTS ==  F1 and P/R: mean over replay points that have positives (flatters precision);\n   pooled P/R: hits / all flags over EVERY point, quiet ones count as false alarms; lift: pooled P vs a random flagger")
+        w = max(18, *(len(n) + 2 for n in names))
+        print("\n== RESULTS ==  F1 and P/R: mean over replay points that have positives (flatters precision);\n   pooled P/R: hits / all flags over EVERY point, quiet ones count as false alarms; lift: pooled P vs a random flagger;\n   same-size: how often a buggy commit outranks a clean one of similar size (0.5 = coin flip)")
         print(" " * 32 + "".join(f"{n:>{w}}" for n in names))
         for key, label, metric in OUTPUTS:
             print(f"{label:<32}" + "".join(f"{fmt(r[key][metric]):>{w}}" for r in rs))
@@ -106,6 +112,8 @@ class Console:
                 pl = [r[key].get("pooled") for r in rs]
                 print(f"{'  pooled P / R (all steps)':<32}" + "".join(f"{_pr(x):>{w}}" for x in pl))
                 print(f"{'  lift vs random':<32}" + "".join(f"{_lift(x):>{w}}" for x in pl))
+                if key == "output1_risky_change":
+                    print(f"{'  same-size ranking (95% int.)':<32}" + "".join(f"{_same(r[key].get('same_size')):>{w}}" for r in rs))
             n = rs[0][key].get("positives", rs[0][key].get("n_dup_issues"))
             print(f"{'    positives, points':<32}" + f"{str(n) + ', ' + str(rs[0][key]['replay_points']):>{w}}")
         run = res["run"]
@@ -204,6 +212,12 @@ def render_html(res, slug, args, subjects):
         cells = "".join(f"<td class='n{' best' if v is not None and v == best and best > 0 else ''}'>{fmt(v)}</td>" for v in vals)
         n = rs[0][key].get("positives", rs[0][key].get("n_dup_issues"))
         out.append(f"<tr><td>{e(label.split('  ', 1)[1])} <span class=lbl>({e(metric)})</span></td>{cells}<td class=n>{n}, {rs[0][key]['replay_points']}</td></tr>")
+        if key == "output1_risky_change":
+            same = [r[key].get("same_size") for r in rs]
+            first = next((x for x in same if x), None)
+            out.append("<tr><td>risky change <span class=lbl>(same-size ranking, 0.5 = coin flip)</span></td>"
+                       + "".join(f"<td class=n>{e(_same(x))}</td>" for x in same)
+                       + f"<td class=n>{str(first['bugs']) + ' bugs' if first else 'n/a'}</td></tr>")
     out.append("</table></div><div class=lbl style='margin-top:6px'>Averaged over replay points that have at least one positive. Output 3 queries have 'duplicate of #N' text removed.</div>")
     if t:
         llm = t["llm"] or {}

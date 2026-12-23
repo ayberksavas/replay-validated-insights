@@ -8,14 +8,14 @@ from datetime import datetime, timezone
 from .evaluate import replay, replay_incremental
 from .gitutil import require_repo, GitError
 from .groundtruth import DAY
-from .heuristics import KBHeuristic
+from .heuristics import KBBugs, KBChange, KBHeuristic
 from .ingest_git import ingest_git
 from .ingest_github import ingest_github
-from .predictor import RandomBaseline, MostChangedFiles
+from .predictor import RandomBaseline, SizeOnly, MostChangedFiles
 from .snapshot import export_snapshot
 
-BASELINES = ["random", "most_changed_files", "kb_heuristic"]
-IN_PROCESS = {"random": RandomBaseline, "most_changed_files": MostChangedFiles, "kb_heuristic": KBHeuristic}
+BASELINES = ["random", "size_only", "most_changed_files", "kb_heuristic", "kb_change", "kb_bugs"]
+IN_PROCESS = {p.name: p for p in (RandomBaseline, SizeOnly, MostChangedFiles, KBHeuristic, KBChange, KBBugs)}
 
 
 def parse_date(s):
@@ -32,7 +32,7 @@ def add_replay_args(p, demo=False):
     p.add_argument("--every-days", type=int, default=60 if demo else 30)
     p.add_argument("--window-days", type=int, default=180); p.add_argument("--lookback-days", type=int, default=30)
     p.add_argument("--predictors", default=",".join(BASELINES + (["claude_insight"] if demo else [])),
-                   help="comma list of: random, most_changed_files, kb_heuristic, claude_insight")
+                   help="comma list of: random, size_only, most_changed_files, kb_heuristic, kb_change, kb_bugs, kb_history (nextchange), kb_learned, claude_insight")
     p.add_argument("--llm", choices=["auto", "live", "dry-run"], default="auto",
                    help="claude_insight: live API calls, or dry-run (no calls; falls back to the KB heuristic). "
                         "auto = live if Anthropic credentials are found")
@@ -48,6 +48,23 @@ def add_replay_args(p, demo=False):
     p.add_argument("--blend", type=float, default=None, metavar="W",
                    help="claude_insight: rank-average Claude's risk (weight W) with the heuristic score (1-W) over the "
                         "reviewed commits; default = Claude's risk alone")
+    p.add_argument("--evidence", action="store_true",
+                   help="claude_insight: richer history in each packet (function-level changes and fixes, earlier fixes in "
+                        "the same functions, bugs already traced to the commit, files usually changed with it that were "
+                        "left out, PR / issue context, what earlier fixes in the same functions changed, reviewer "
+                        "comments) and every changed function shown whole")
+    p.add_argument("--deep", action="store_true",
+                   help="claude_insight at full strength: --evidence with the bug knowledge base (similar past bugs), "
+                        "structured answers, Claude reads every code commit, and a model learned on closed outcomes "
+                        "combines its answers with the knowledge base (compare with kb_learned)")
+    p.add_argument("--change-history", action="store_true",
+                   help="claude_insight, nextchange: Claude picks from the files that similar past work changed (kb_history) "
+                        "instead of the plain text match (kb_heuristic)")
+    p.add_argument("--structured", action="store_true",
+                   help="claude_insight: answer kind / risky areas / incomplete / resembles-a-past-bug besides the scores")
+    p.add_argument("--scorer", choices=["llm", "learned"], default="llm",
+                   help="claude_insight: llm = Claude's score orders the commits; learned = a model fitted on closed "
+                        "outcomes combines Claude's answers with the knowledge base")
     p.add_argument("--anonymize", default=None, metavar="TERMS",
                    help="claude_insight: mask these comma-separated names (package, owner) and PR numbers in prompts")
     p.add_argument("--no-kb", action="store_true", help="claude_insight without the knowledge base: a random sample of commits "
@@ -64,6 +81,12 @@ def add_replay_args(p, demo=False):
     p.add_argument("--keep-dup-markers", action="store_true",
                    help="do not redact 'duplicate of #N' from Output 3 queries (they leak the answer)")
     p.add_argument("--json", dest="json_out", help="write the full result as JSON")
+    p.add_argument("--labels", choices=["keyword", "strict", "named"], default="keyword",
+                   help="ground truth for `replay`: strict drops style/docs/CI fixes and mechanical introducers; named counts only commits a later "
+                        "message names as the cause, e.g. Regression in <sha> (docs/GROUND_TRUTH.md)")
+    p.add_argument("--szz", choices=["basic", "meta"], default="basic",
+                   help="how a bug fix is traced back to the commits that caused it: basic SZZ, or meta (skips commits that "
+                        "only reformatted or moved code and follows moved lines); used by the oracle and by the sandbox")
     p.add_argument("--sandbox", choices=["process", "docker"], default="process",
                    help="process: local isolated python + jail; docker: the same worker in a container with no network")
     p.add_argument("--docker-image", default=None, help="image for --sandbox docker (default python:3.12-slim)")
@@ -103,6 +126,7 @@ def main():
     nc = sub.add_parser("nextchange", help="Output 8: predict the next code change (files + patch) for issues/PRs, "
                                           "scored against the real commit")
     add_replay_args(nc, demo=True)
+    nc.set_defaults(predictors="random,most_changed_files,kb_heuristic,kb_history,claude_insight")   # size says nothing about Output 8
     nc.add_argument("--kinds", default="issue", help="comma list: issue (issue a commit closed), pr (PR description)")
     nc.add_argument("--limit", type=int, default=None, help="score at most this many tasks")
     nc.add_argument("--top-k", type=int, default=10)
@@ -167,6 +191,7 @@ def main():
               + (f" | Claude: {llm.model}, {llm.mode}" if llm else ""))
         res = replay_next_change(db, repo, names, parse_date(a.start), parse_date(a.end),
                                  kinds=tuple(x.strip() for x in a.kinds.split(",")), k=a.top_k, limit=a.limit, llm=llm,
+                                 options={"claude_insight": {"change_history": True}} if a.change_history else None,
                                  on_task=con.task, runtime=a.sandbox, image=a.docker_image)
         con.footer(res)
         from .report import render_nextchange_html
@@ -178,11 +203,13 @@ def main():
             with open(a.json_out, "w", encoding="utf-8") as f:
                 json.dump({**res, "tasks": con.records}, f, indent=2, default=str)
         return
+    if a.labels != "keyword" and a.cmd != "replay":
+        raise SystemExit("--labels strict / named works with `tm replay` only")
     times = list(range(parse_date(a.start), parse_date(a.end), a.every_days * DAY))
     redact = not a.keep_dup_markers
     if a.cmd == "replay" and a.mode == "rebuild":
         out = [replay(db, repo, IN_PROCESS[n](), times, window_days=a.window_days, lookback_days=a.lookback_days,
-                      redact=redact) for n in names if n in IN_PROCESS]
+                      redact=redact, szz=a.szz, labels=a.labels) for n in names if n in IN_PROCESS]
         print(json.dumps(out, indent=2))
         return
     llm = make_llm(a, d, names)
@@ -194,6 +221,18 @@ def main():
         mem.setdefault("options", {}).setdefault("claude_insight", {})["use_kb"] = False
     if a.anonymize:
         mem.setdefault("options", {}).setdefault("claude_insight", {})["anonymize"] = a.anonymize
+    opts = mem.setdefault("options", {})
+    opts.setdefault("kb_learned", {})["window_days"] = a.window_days   # its labels use the replay's truth window
+    if a.deep:
+        a.evidence, a.structured, a.scorer = True, True, "learned"
+        opts.setdefault("claude_insight", {})["review_all"] = True
+    if a.structured:
+        opts.setdefault("claude_insight", {})["structured"] = True
+    if a.scorer == "learned":
+        opts.setdefault("claude_insight", {}).update(scorer="learned", learn_window=a.window_days)
+    if a.evidence:   # more history per packet, and room for the context lines of the diff
+        mem.setdefault("options", {}).setdefault("claude_insight", {}).update(
+            evidence=True, diff_context=True, whole_functions=True, diff_lines=100, per_file=40)
     if a.kb_parts:  # which part of the KB helps: select, facts, arch (comma list; parts not named are off)
         parts = {x.strip() for x in a.kb_parts.split(",")}
         mem.setdefault("options", {}).setdefault("claude_insight", {}).update(
@@ -203,17 +242,18 @@ def main():
     if a.cmd == "coverage":
         from .coverage import bug_coverage, render
         res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,
-                                 redact=redact, llm=llm, runtime=a.sandbox, image=a.docker_image, **mem)
+                                 redact=redact, llm=llm, runtime=a.sandbox, image=a.docker_image, szz=a.szz, **mem)
         watch_steps = None
         if a.watch:
             with open(a.watch, encoding="utf-8") as f:
                 watch_steps = json.load(f)["steps"]
-        cov = bug_coverage(db, repo, res, window_days=a.window_days, lookback_days=a.lookback_days, watch_steps=watch_steps)
+        cov = bug_coverage(db, repo, res, window_days=a.window_days, lookback_days=a.lookback_days, watch_steps=watch_steps,
+                           szz=a.szz)
         print(render(cov))
         res = {"coverage": cov, "results": res["results"], "run": res["run"]}
     elif a.cmd == "replay":
         res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,
-                                 redact=redact, llm=llm, runtime=a.sandbox, image=a.docker_image, **mem)
+                                 redact=redact, llm=llm, runtime=a.sandbox, image=a.docker_image, szz=a.szz, labels=a.labels, **mem)
         print(json.dumps(res["results"], indent=2)); print(json.dumps(res["run"], indent=2))
     else:
         from .report import Console, render_html
@@ -221,7 +261,7 @@ def main():
         con.header(a, names, llm, times)
         res = replay_incremental(db, repo, names, times, window_days=a.window_days, lookback_days=a.lookback_days,
                                  redact=redact, llm=llm, code_snapshot=set() if a.no_code_snapshot else {names[-1]}, on_step=con.step, probe=True,
-                                 runtime=a.sandbox, image=a.docker_image, **mem)
+                                 runtime=a.sandbox, image=a.docker_image, szz=a.szz, **mem)
         con.footer(res)
         html = a.html or os.path.join(d, "demo_report.html")
         with open(html, "w", encoding="utf-8") as f:

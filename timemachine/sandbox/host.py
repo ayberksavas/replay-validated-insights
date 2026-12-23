@@ -27,7 +27,7 @@ from ..timeline import Timeline
 
 # The only modules that exist inside the sandbox.
 SANDBOX_MODULES = ("__init__.py", "store.py", "predictor.py", "heuristics.py", "insight.py",
-                   "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py",
+                   "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py", "kb/evidence.py", "kb/bugs.py", "kb/learn.py", "kb/change_facts.py", "kb/bug_weights.py",
                    "sandbox/__init__.py", "sandbox/jail.py", "sandbox/worker.py",
                    "system/__init__.py", "system/watcher.py", "system/arch.py", "system/systemic.py",
                    "system/writer.py", "system/monitor.py", "system/testwriter.py")
@@ -121,7 +121,7 @@ def _inside(path, root):
 class SandboxHost:
     def __init__(self, db_path, repo, predictor="kb_heuristic", options=None, root=None, llm=None,
                  code_snapshot=False, timeline: Timeline | None = None, runtime="process", image=DEFAULT_IMAGE,
-                 memory_path=None, system=None, audit_dir=None, leak_guard=True, prompt_log=None):
+                 memory_path=None, system=None, audit_dir=None, leak_guard=True, prompt_log=None, szz="basic"):
         """runtime: "process" (local python -I + audit-hook jail) or "docker" (the same worker inside a
         container: no network, read-only root fs, no capabilities, unprivileged user, jail still on).
         system: options for the in-sandbox monitoring system (Watcher, architecture, findings, Writer),
@@ -145,7 +145,8 @@ class SandboxHost:
         # prompt_log: JSONL audit of every prompt, its step T and the check's result
         self.leak_guard, self.prompt_log = leak_guard, prompt_log
         self._asked = ()          # title of the issue similar() is asking about right now: not a leak
-        self._szz = {}
+        self._served = set()      # long lines of code served for released commits (LeakGuard: written before T)
+        self._szz, self.szz = {}, szz      # szz: the oracle's tracing rule, so outcomes seen at T match the labels
         self.code = IncrementalSnapshot(self._repo, os.path.join(self.root, "code")) if code_snapshot else None
         # the audit trail lives OUTSIDE the sandbox dir: the system under test can write inside its own dir
         self.audit_dir = os.path.abspath(audit_dir or audit_dir_for(self.root))
@@ -197,6 +198,23 @@ class SandboxHost:
                 raise SandboxError(r["error"])
             return r["result"]
 
+    def _remember(self, text):
+        """Keep the long lines of code served to the sandbox (all from released commits) for the LeakGuard."""
+        from ..leakguard import MIN_TEXT
+        for line in text.splitlines():
+            s = (line[1:] if line[:1] in "+- " else line).strip()
+            if len(s) >= MIN_TEXT:
+                self._served.add(s)
+        return text
+
+    def _py_attrs(self):
+        """A git attributes file (host side, outside the sandbox) that turns on git's Python diff driver."""
+        path = os.path.join(self.audit_dir, "py.gitattributes")
+        if not os.path.exists(path):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("*.py diff=python\n*.pyi diff=python\n")
+        return path.replace(os.sep, "/")
+
     def _log_tail(self):
         self._log.flush()
         try:
@@ -217,13 +235,22 @@ class SandboxHost:
                     return {"error": f"LeakageError: commit {sha[:12]} is not visible at T={self.timeline.as_of}"}
                 self.stats["git_" + op] += 1
                 self.audit.request(self.timeline.as_of, op, "ok", sha=sha, path=r.get("path"))
+                if op == "diff" and r.get("whole"):
+                    # every changed function shown whole (git --function-context with the python diff driver)
+                    return {"result": self._remember(run_git(self._repo, "-c", f"core.attributesFile={self._py_attrs()}",
+                                                             "show", "--format=", "-W", "--no-color", sha))}
+                if op == "diff" and r.get("funcs"):
+                    # no context lines, and hunk headers name the enclosing Python function or method (git's
+                    # python diff driver), so the sandbox can tell which functions a released commit changed
+                    return {"result": self._remember(run_git(self._repo, "-c", f"core.attributesFile={self._py_attrs()}",
+                                                             "show", "--format=", "-U0", "--no-color", sha))}
                 if op == "diff":
-                    return {"result": run_git(self._repo, "show", "--format=", "-U3", "--no-color", sha)}
+                    return {"result": self._remember(run_git(self._repo, "show", "--format=", "-U3", "--no-color", sha))}
                 if op == "introducers":
                     if sha not in self._szz:
-                        self._szz[sha] = sorted(szz_introducers(self._repo, sha))
+                        self._szz[sha] = sorted(szz_introducers(self._repo, sha, meta=self.szz == "meta"))
                     return {"result": self._szz[sha]}
-                return {"result": run_git(self._repo, "show", f"{sha}:{r['path']}")}
+                return {"result": self._remember(run_git(self._repo, "show", f"{sha}:{r['path']}"))}
             if op == "llm":
                 self.stats["llm_requests"] += 1
                 req = r["request"]
@@ -232,7 +259,13 @@ class SandboxHost:
                 if self.leak_guard:
                     from ..leakguard import LeakGuard
                     guard = LeakGuard.for_events(self.timeline._ev)
-                    check = guard.scan(f"{req.get('system', '')}\n{req.get('user', '')}", self.timeline.as_of, self._asked)
+                    prompt = f"{req.get('system', '')}\n{req.get('user', '')}"
+                    check = guard.scan(prompt, self.timeline.as_of, self._asked)
+                    in_code = tuple(t for t in check["texts"] if any(t in line for line in self._served))
+                    if in_code:     # the "future" text is a line of code that existed at T: a later title quoted it
+                        check = guard.scan(prompt, self.timeline.as_of, self._asked + in_code)
+                        check["in_released_code"] = [t[:80] for t in in_code]
+                        self.stats["llm_guard_code_quotes"] += 1
                     if check["blocking"]:
                         self.stats["llm_blocked_leak"] += 1
                 self._log_prompt(req, check)

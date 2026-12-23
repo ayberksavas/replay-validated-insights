@@ -1,0 +1,137 @@
+audit: 0 HIGH, 0 warnings, 1577 host requests, 47 prompts (0 refused by LeakGuard) -> C:\Users\furka\AppData\Local\Temp\claude\s\674579761881\scratchpad\audit_live_ev\tm_sandbox_claude_insight_m4jm218g
+[
+  {
+    "predictor": "claude_insight",
+    "output1_risky_change": {
+      "precision": 0.424,
+      "recall": 0.506,
+      "f1": 0.41,
+      "pooled": {
+        "precision": 0.108,
+        "recall": 0.417,
+        "f1": 0.171,
+        "hits": 10,
+        "flagged": 93,
+        "positives": 24,
+        "candidates": 498,
+        "steps": 47,
+        "steps_with_positives": 15,
+        "base_rate": 0.048,
+        "random_precision": 0.047,
+        "random_recall": 0.184,
+        "lift": 2.27
+      },
+      "same_size": {
+        "score": 0.436,
+        "ci95": [
+          0.273,
+          0.625
+        ],
+        "bugs": 16,
+        "pairs": 55,
+        "any_size": 0.646,
+        "ratio": 2.0
+      },
+      "positives": 24,
+      "replay_points": 15,
+      "median_lead_days": 25.4
+    },
+    "output2_missing_tests": {
+      "precision": 0.75,
+      "recall": 0.572,
+      "f1": 0.614,
+      "pooled": {
+        "precision": 0.78,
+        "recall": 0.486,
+        "f1": 0.599,
+        "hits": 71,
+        "flagged": 91,
+        "positives": 146,
+        "candidates": 214,
+        "steps": 47,
+        "steps_with_positives": 40,
+        "base_rate": 0.579,
+        "random_precision": 0.612,
+        "random_recall": 0.381,
+        "lift": 1.28
+      },
+      "positives": 146,
+      "replay_points": 40
+    },
+    "output3_similar_issue_hit@k": {
+      "hit_rate": null,
+      "n_dup_issues": 0,
+      "replay_points": 0,
+      "hit_rate_pooled": null
+    },
+    "sandbox": {
+      "pid": 22520,
+      "dir": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_sandbox_claude_insight_m4jm218g",
+      "runtime": "process",
+      "container": null,
+      "events_received": 5463,
+      "steps": 49,
+      "host_requests": {
+        "git_diff": 1477,
+        "git_introducers": 100,
+        "llm_requests": 47,
+        "llm_guard_code_quotes": 1
+      },
+      "kb": {
+        "as_of": 1733875200,
+        "events": 5463,
+        "commits": 739,
+        "files": 377,
+        "issues": 196,
+        "prs": 454,
+        "fixes": 97,
+        "bug_issues": 14
+      },
+      "predictor_stats": {
+        "commits_seen": 498,
+        "commits_sent": 431,
+        "diff_chars_raw": 7334066,
+        "diff_chars_naive": 3008134,
+        "naive_chars": 4220270,
+        "naive_requests": 498,
+        "diff_chars_sent": 613825,
+        "requests": 47,
+        "prompt_chars": 1054388,
+        "system_chars": 184099,
+        "llm_scored": 431
+      }
+    }
+  }
+]
+{
+  "checkpoints": 49,
+  "replay_points": 49,
+  "issue_queries": 0,
+  "events_total": 6086,
+  "events_fed_once": 5463,
+  "rows_a_rebuild_would_copy": 159595,
+  "wall_seconds": 183.2,
+  "llm": {
+    "model": "claude-haiku-5-5",
+    "mode": "live",
+    "calls": {
+      "requests": 47,
+      "requests_commits": 47,
+      "api_calls": 47
+    },
+    "usage": {
+      "input_tokens": 374523,
+      "output_tokens": 19767,
+      "cache_creation_input_tokens": 1570,
+      "cache_read_input_tokens": 72220
+    },
+    "tokens_spent": 468080,
+    "cost_usd": 0.04825425,
+    "budget": 5000000,
+    "max_cost_usd": 0.5,
+    "errors": []
+  },
+  "probe": null,
+  "runtime": "process",
+  "container_check": null
+}

@@ -1,0 +1,6 @@
+data/yt-dlp__yt-dlp: 5149 code commits, 194 bugs (named labels)
+  size          caught in top 20%: 69/194  AUC 0.654  same size 0.519
+  kb_heuristic  caught in top 20%: 78/194  AUC 0.679  same size 0.584
+  kb_change     caught in top 20%: 76/194  AUC 0.657  same size 0.532
+  kb_change vs kb_heuristic: caught -0.010 [-0.068, +0.043]; any_size -0.021 [-0.048, +0.001]; same_size -0.052 [-0.104, -0.003]
+  kb_change vs size: caught +0.036 [-0.019, +0.087]; any_size +0.003 [-0.013, +0.019]; same_size +0.013 [-0.049, +0.075]

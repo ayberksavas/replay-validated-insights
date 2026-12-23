@@ -1,0 +1,6 @@
+data/django__django: 3532 code commits, 219 bugs (named labels)
+  size          caught in top 20%: 100/219  AUC 0.734  same size 0.513
+  kb_heuristic  caught in top 20%: 89/219  AUC 0.691  same size 0.571
+  kb_change     caught in top 20%: 109/219  AUC 0.755  same size 0.620
+  kb_change vs kb_heuristic: caught +0.091 [+0.043, +0.141]; any_size +0.064 [+0.031, +0.100]; same_size +0.049 [-0.006, +0.111]
+  kb_change vs size: caught +0.041 [-0.023, +0.099]; any_size +0.021 [+0.001, +0.042]; same_size +0.107 [+0.041, +0.173]
