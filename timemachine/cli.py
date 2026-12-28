@@ -135,6 +135,31 @@ def main():
     nc.add_argument("--top-k", type=int, default=10)
     nc.add_argument("--quiet", action="store_true")
     nc.add_argument("--html", help="report path (default data/<slug>/nextchange_report.html)")
+    kc = sub.add_parser("kbcompare", help="does the knowledge base help Claude solve issues? Same tasks, model and candidate files "
+                                          "with no KB, index facts, the wiki, a shuffled wiki (placebo), and candidate files the KB adds")
+    kc.add_argument("slug"); kc.add_argument("--workdir", default="data")
+    kc.add_argument("--from", dest="start", required=True); kc.add_argument("--to", dest="end", required=True)
+    kc.add_argument("--arms", default="none,index,wiki,shuffled,more,files,wiki+files")
+    kc.add_argument("--kinds", default="issue", help="comma list: issue, pr")
+    kc.add_argument("--limit", type=int, default=None, help="only the latest N tasks")
+    kc.add_argument("--knowledge-chars", type=int, default=6000, help="most knowledge per request, in characters")
+    kc.add_argument("--extra-files", type=int, default=4, help="candidates the arms more, files and wiki+files add to the first 8")
+    kc.add_argument("--retry", action="store_true", help="when an edit of Claude's patch does not apply, show it why and let it answer once more (all arms)")
+    kc.add_argument("--run-tests", action="store_true", help="also run the real fix's tests on every patch, in a container (needs Docker, no extra Claude calls)")
+    kc.add_argument("--detail-days", type=int, default=365, help="see `tm watch`")
+    kc.add_argument("--llm", choices=["auto", "live", "dry-run"], default="auto")
+    kc.add_argument("--model", default="claude-haiku-5-5")
+    kc.add_argument("--token-budget", type=int, default=5_000_000)
+    kc.add_argument("--max-cost", type=float, default=1.0, metavar="USD", help="stop calling Claude once this many dollars are spent (default 1)")
+    kc.add_argument("--json", dest="json_out", help="write the full result as JSON (default data/<slug>/kbcompare.json)")
+    kc.add_argument("--sandbox", choices=["process", "docker"], default="process")
+    kc.add_argument("--docker-image", default=None)
+    kc.add_argument("--quiet", action="store_true")
+    kt = sub.add_parser("kbtests", help="score the patches of a saved `tm kbcompare` result by running the real fixes' tests (Docker, no Claude calls)")
+    kt.add_argument("slug"); kt.add_argument("--workdir", default="data")
+    kt.add_argument("--result", required=True, help="JSON written by `tm kbcompare`")
+    kt.add_argument("--json", dest="json_out", help="write the result with the test scores here (default: next to --result, *_tested.json)")
+    kt.add_argument("--jobs", type=int, default=4, help="containers at the same time")
     cv = sub.add_parser("coverage", help="which bugs are caught / missed by type, which are out of reach, and recall per "
                                          "review budget (tokens)")
     add_replay_args(cv)
@@ -185,6 +210,17 @@ def main():
         return
     if a.cmd == "watch":
         return run_watch(a, d, repo, db)
+    if a.cmd == "kbcompare":
+        return run_kbcompare(a, d, repo, db)
+    if a.cmd == "kbtests":
+        with open(a.result, encoding="utf-8") as f:
+            res = json.load(f)
+        run_fix_tests(d, repo, db, res, a.jobs)
+        out = a.json_out or os.path.splitext(a.result)[0] + "_tested.json"
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(res, f, indent=2, default=str)
+        print(f"json: {os.path.abspath(out)}")
+        return
     names = [n.strip() for n in a.predictors.split(",") if n.strip()]
     if a.cmd == "nextchange":
         from .nextchange import replay_next_change, Console as ChangeConsole
@@ -283,10 +319,6 @@ def main():
             json.dump(res, f, indent=2, default=str)
 
 
-if __name__ == "__main__":
-    main()
-
-
 def run_watch(a, d, repo, db):
     import shutil
     from .watch import watch, save
@@ -331,3 +363,42 @@ def run_watch(a, d, repo, db):
     out = a.json_out or os.path.join(d, "watch.json")
     save(res, out)
     print(f"wiki: {os.path.abspath(os.path.join(wiki, 'index.md'))}\njson: {os.path.abspath(out)}")
+
+
+def run_fix_tests(d, repo, db, res, jobs=4):
+    from .fixtests import FixTests, ensure_images, render_tests, score_by_tests
+    ensure_images()
+    print(render_tests(score_by_tests(FixTests(db, repo), res, os.path.join(d, "fixtests.json"), jobs)))
+
+
+def run_kbcompare(a, d, repo, db):
+    from .kbcompare import compare_knowledge, print_task, render
+    if a.run_tests:             # find out before paying for the patches, not after
+        from .fixtests import ensure_images
+        ensure_images()
+    split = lambda s: tuple(x.strip() for x in s.split(",") if x.strip())
+    llm = make_llm(a, d, ["claude_insight"])
+    print(f"\n== KNOWLEDGE COMPARISON ==  {a.slug}  {a.start} -> {a.end} | arms: {a.arms} | Claude: {llm.model}, {llm.mode}")
+    seen = []
+
+    def on_task(row):
+        seen.append(row)
+        if not a.quiet:
+            print_task(row, len(seen))
+
+    res = compare_knowledge(db, repo, parse_date(a.start), parse_date(a.end), arms=split(a.arms), kinds=split(a.kinds), limit=a.limit,
+                            llm=llm, options={"knowledge_chars": a.knowledge_chars, "extra_files": a.extra_files, "patch_retry": a.retry}, title=a.slug, detail_days=a.detail_days,
+                            on_task=on_task, runtime=a.sandbox, image=a.docker_image)
+    print(render(res))
+    out = a.json_out or os.path.join(d, "kbcompare.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(res, f, indent=2, default=str)
+    print(f"json: {os.path.abspath(out)}")
+    if a.run_tests:             # after the patches are saved, so nothing paid for can be lost
+        run_fix_tests(d, repo, db, res)
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(res, f, indent=2, default=str)
+
+
+if __name__ == "__main__":
+    main()

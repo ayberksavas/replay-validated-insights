@@ -26,6 +26,8 @@ import zlib
 from collections import Counter
 
 from .heuristics import KBHeuristic, KBHistory
+from .kb.facts import index_facts, own_numbers
+from .kb.suggest import FileSuggester
 from .predictor import Flag, task_text
 
 COMMIT_SYSTEM = """You are a senior reviewer inside a software-quality assistant. You see commits that \
@@ -146,6 +148,31 @@ change it ranked as safe that a later bug fix was traced back to, or one it flag
 fix). Read the second kind as hints about where your judgement has been off for this repository. Notes \
 are not facts about the packet in front of you: they can be outdated, and the evidence in the packet wins \
 when they disagree. Use a note only when the packet touches what it names."""
+
+# What change prediction may read besides the task and the code (`change_kb`, or per task: task["knowledge"]):
+#   none      nothing: the control
+#   index     facts from the KnowledgeBase index (file history, similar past issues)
+#   wiki      the sections of the Writer's wiki that match the task
+#   shuffled  placebo: unrelated wiki sections of the same kinds and lengths
+# In all four the candidate files come from a search of the code alone, so the arms differ only in the prompt.
+# arm -> (knowledge text in the prompt, where extra candidate files come from)
+KNOWLEDGE_ARMS = {
+    "none": ("none", None), "index": ("index", None), "wiki": ("wiki", None), "shuffled": ("shuffled", None),
+    "more": ("none", "code"),            # the code search's own next files: is a longer list enough?
+    "files": ("none", "kb"),             # files the knowledge base suggests (kb/suggest.py)
+    "wiki+files": ("wiki", "kb"),
+    "lessons": ("lessons", None),        # what past bug fixes taught, written by an LLM (system/lessons.py)
+    "lessons-shuffled": ("lessons-shuffled", None),      # placebo: lessons of unrelated fixes
+}
+KNOWLEDGE = tuple(KNOWLEDGE_ARMS)
+LESSON_CHARS = 2000      # a lesson is one argument (cause, rule, fix, when): never cut one of its parts away
+
+KNOWLEDGE_SYSTEM = """
+
+The request also carries PROJECT KNOWLEDGE: excerpts from a knowledge base about this repository, built \
+automatically from its history up to now (earlier changes, bug fixes, issues, structure). The excerpts were \
+picked by a search, so some or all of them may have nothing to do with the task. Use what bears on the task \
+and ignore the rest; when an excerpt disagrees with the task or the code, the task and the code win."""
 
 COMMIT_SCHEMA = {
     "type": "object",
@@ -349,6 +376,17 @@ exactly once is dropped.
 default, a check or a branch where the behaviour is decided.
 Return JSON only, matching the schema."""
 
+RETRY_REQUEST = """YOUR FIRST ANSWER to this task could not be applied completely.
+
+Your edits:
+{edits}
+
+Problems:
+{errors}
+
+Answer again with ALL the edits of the change, the ones that had no problem included: nothing from the first answer \
+is kept. Edits are applied in order, each to the result of the one before it."""
+
 PATCH_SCHEMA = {
     "type": "object",
     "properties": {"edits": {"type": "array", "items": {
@@ -383,13 +421,16 @@ def excerpt(text: str, where: str, max_lines: int = 300, window: int = 60) -> st
     return "\n".join(out) + ("\n..." if prev < len(lines) - 1 else "")
 
 
-def apply_edits(code, edits, allowed):
-    """Apply search/replace edits to copies of the files; returns (unified diff, applied, failed)."""
+def apply_edits(code, edits, allowed, errors=None):
+    """Apply search/replace edits to copies of the files; returns (unified diff, applied, failed). When `errors` is a
+    list, one (edit number, reason) is added to it for each failed edit."""
     new, applied, failed = {}, 0, 0
-    for e in edits or []:
+    errors = [] if errors is None else errors
+    for i, e in enumerate(edits or [], 1):
         p = e.get("file")
         if p not in allowed:
             failed += 1
+            errors.append((i, f"{p} is not one of the files shown"))
             continue
         cur = new[p] if p in new else code.read(p)
         find = e.get("find") or ""
@@ -399,6 +440,9 @@ def apply_edits(code, edits, allowed):
         else:
             new.setdefault(p, cur)
             failed += 1
+            n = cur.count(find) if find else 0
+            errors.append((i, "find is empty" if not find else "find does not occur in the file" if not n else
+                           f"find occurs {n} times in the file; it must occur exactly once, so include more of the lines around it"))
     parts = []
     for p, text in new.items():
         old = code.read(p)
@@ -418,7 +462,8 @@ class ClaudeInsight(KBHeuristic):
                  review_all=False, blend=None, anonymize=None, evidence=False, diff_context=False,
                  whole_functions=False, structured=False, scorer="llm", learn_window=180, learn_min_pos=5, change_history=False,
                  full_diff=False, bug_pairs=False, full_diff_chars=40_000,
-                 max_pairs=3, pair_diff_chars=3_000, max_request_chars=150_000):
+                 max_pairs=3, pair_diff_chars=3_000, max_request_chars=150_000,
+                 change_kb=None, knowledge_chars=6_000, extra_files=4, patch_retry=False):
         super().__init__()
         # change_history: Output 8 shortlist from kb_history (files that similar past work changed) instead of kb_heuristic
         self.history = KBHistory() if change_history else None
@@ -432,6 +477,7 @@ class ClaudeInsight(KBHeuristic):
         self.note_kinds = tuple(note_kinds.split(",")) if isinstance(note_kinds, str) else (tuple(note_kinds) if note_kinds else None)
         self.change_pool, self.patch_files, self.patch_lines = change_pool, patch_files, patch_lines
         self.patch_effort, self.write_patches = patch_effort, write_patches
+        self.patch_retry = patch_retry      # one more request when an edit of the patch does not apply
         self.prefilter, self.min_llm, self.max_llm = prefilter, min_llm, max_llm
         # review_all: Claude reads every code commit of the step, not just the heuristic's top half (the default
         #   lets it only re-order a short list the formula already chose, so it cannot add anything outside it)
@@ -451,6 +497,10 @@ class ClaudeInsight(KBHeuristic):
         self.full_diff_chars, self.max_pairs, self.pair_diff_chars = full_diff_chars, max_pairs, pair_diff_chars
         self.max_request_chars = max_request_chars
         self._introducers, self._history_diffs = {}, {}     # of released commits: they never change
+        # change_kb: one of KNOWLEDGE, or None = the original prompts and heuristic shortlist (tm nextchange)
+        self.change_kb, self.knowledge_chars = change_kb, knowledge_chars
+        # extra_files: how many candidates the arms "more", "files" and "wiki+files" add to the change_pool
+        self.extra_files, self._suggester = extra_files, None
         self.diff_lines, self.per_file = diff_lines, per_file
         self.issue_pool, self.gate_ratio, self.effort = issue_pool, gate_ratio, effort
         self.measure_naive = measure_naive
@@ -829,22 +879,36 @@ class ClaudeInsight(KBHeuristic):
         shortlist, seeing only paths, sizes and defined names (cheap). 3. Claude writes search/replace
         edits for its top picks, seeing only those files (or the parts around the names it chose).
         No LLM answer (dry run, budget, error) = the heuristic's ranking and no patch."""
-        base = (self.history or super()).predict_change(view, task, max(k, self.change_pool))["files"]
+        mode = task.get("knowledge", self.change_kb)
+        if mode is not None and mode not in KNOWLEDGE:
+            raise ValueError(f"knowledge must be one of {', '.join(KNOWLEDGE)}; got {mode!r}")
+        mode, extra = KNOWLEDGE_ARMS.get(mode, (None, None))
+        if mode is None:
+            base = (self.history or super()).predict_change(view, task, max(k, self.change_pool))["files"]
+        else:       # the KB must not pick the files either, or the "none" arm would still be using it
+            base = self.code_shortlist(view, task, max(k, self.change_pool))
+        pool, text = base[:self.change_pool], task_text(task, 2500)
+        info = {"knowledge": mode, "added": [], "answered": False, "knowledge_chars": [], "sections": []}
+        if extra:
+            info["added"] = self._extra_candidates(view, task, text, pool, extra, info)
+            pool = pool + info["added"]
+            base = list(dict.fromkeys(pool + base))
+        info["shortlist"] = pool
         self.stats["change_tasks"] += 1
         if not base:
-            return {"files": []}
-        text = task_text(task, 2500)
-        ids = {f"f{i + 1}": p for i, p in enumerate(base[:self.change_pool])}
+            return {"files": [], "info": info}
+        ids = {f"f{i + 1}": p for i, p in enumerate(pool)}
         lines = []
         for cid, p in ids.items():
             body = view.code.read(p)
             lines.append(f"{cid} {p} ({body.count(chr(10)) + 1} lines): {', '.join(view.code.outline(p)) or '-'}")
-        user = (self._notes(view, paths=list(ids.values()), text=text, k=4)
+        known = self._knowledge(view, task, text, list(ids.values()), mode, info)
+        user = (self._notes(view, paths=list(ids.values()), text=text, k=4) + known
                 + f"TASK ({task['kind']} #{task['number']}):\n{text}\n\nCANDIDATE FILES:\n" + "\n".join(lines))
         if self.measure_naive:   # naive: the task plus every shortlisted file in full, one big request
             self.stats["change_naive_chars"] += len(PATCH_SYSTEM) + len(text) + sum(len(view.code.read(p)) for p in ids.values())
         self.stats["requests"] += 1
-        system = self._sys(LOCALIZE_SYSTEM)
+        system = self._sys(LOCALIZE_SYSTEM) + (KNOWLEDGE_SYSTEM if known else "")
         self.stats["change_prompt_chars"] += len(system) + len(user)
         self.stats["system_chars"] += len(system)
         rows = _parse(view.llm(system=system, user=user, schema=LOCALIZE_SCHEMA, effort=self.effort,
@@ -852,28 +916,89 @@ class ClaudeInsight(KBHeuristic):
         if rows is None:
             self.stats["fallback_requests"] += 1
             if self.write_patches:   # what the patch request would have cost, had Claude picked the heuristic's top files
-                self.stats["patch_est_chars"] += len(PATCH_SYSTEM) + len(text) + sum(
+                self.stats["patch_est_chars"] += len(PATCH_SYSTEM) + len(known) + len(text) + sum(
                     len(excerpt(view.code.read(p), "", self.patch_lines)) + 12 for p in base[:self.patch_files])
-            return {"files": base[:k], "preview": user[:1800]}   # the request Claude would have received
+            return {"files": base[:k], "preview": user[:1800], "info": info}   # the request Claude would have received
         picks = sorted((r for r in rows if str(r.get("id")) in ids), key=lambda r: -int(r.get("confidence", 0)))
         chosen = [ids[str(r["id"])] for r in picks]
         where = {ids[str(r["id"])]: str(r.get("where", "")) for r in picks}
         ranked = list(dict.fromkeys(chosen + base))[:k]
         to_edit = chosen[:self.patch_files]
         if not self.write_patches or not to_edit:
-            return {"files": ranked, "why": "; ".join(f"{p}: {where[p]}" for p in to_edit)}
+            info["answered"] = True
+            return {"files": ranked, "why": "; ".join(f"{p}: {where[p]}" for p in to_edit), "info": info}
         blocks = [f"=== {p} ===\n{excerpt(view.code.read(p), where.get(p, ''), self.patch_lines)}" for p in to_edit]
-        user2 = f"TASK ({task['kind']} #{task['number']}):\n{text}\n\nFILES:\n" + "\n\n".join(blocks)
+        known = self._knowledge(view, task, text, to_edit, mode, info)
+        system2 = PATCH_SYSTEM + (KNOWLEDGE_SYSTEM if known else "")
+        user2 = known + f"TASK ({task['kind']} #{task['number']}):\n{text}\n\nFILES:\n" + "\n\n".join(blocks)
         self.stats["requests"] += 1
-        self.stats["change_prompt_chars"] += len(PATCH_SYSTEM) + len(user2)
-        self.stats["system_chars"] += len(PATCH_SYSTEM)
-        data = _parse(view.llm(system=PATCH_SYSTEM, user=user2, schema=PATCH_SCHEMA, effort=self.patch_effort,
+        self.stats["change_prompt_chars"] += len(system2) + len(user2)
+        self.stats["system_chars"] += len(system2)
+        data = _parse(view.llm(system=system2, user=user2, schema=PATCH_SCHEMA, effort=self.patch_effort,
                                max_tokens=8000, tag="patch"))
         if not data:
             self.stats["fallback_requests"] += 1
-            return {"files": ranked}
-        patch, ok, bad = apply_edits(view.code, data.get("edits"), set(to_edit))
+            return {"files": ranked, "info": info}
+        info["answered"] = True
+        errors = []
+        patch, ok, bad = apply_edits(view.code, data.get("edits"), set(to_edit), errors)
+        if bad and self.patch_retry:
+            data, patch, ok, bad = self._retry_patch(view, system2, user2, data, errors, to_edit, info, (patch, ok, bad))
         self.stats["edits_applied"] += ok
         self.stats["edits_failed"] += bad
         self.stats["patches"] += bool(patch)
-        return {"files": ranked, "patch": patch, "why": clip(data.get("summary", ""), 160)}
+        return {"files": ranked, "patch": patch, "why": clip(data.get("summary", ""), 160), "info": info}
+
+    def _retry_patch(self, view, system, user, data, errors, to_edit, info, first):
+        """Claude sees what did not apply and answers once more. It learns only whether its text matches the files it was
+        shown, nothing about the real change. The new answer counts only if more of it applies: at least one edit, and
+        no more failed edits than before."""
+        self.stats["requests"] += 1
+        self.stats["patch_retries"] += 1
+        info["retry"] = "failed"
+        ask = user + "\n\n" + RETRY_REQUEST.format(edits=json.dumps(data["edits"], indent=1, ensure_ascii=False),
+                                                   errors="\n".join(f"- edit {i}: {why}" for i, why in errors))
+        self.stats["change_prompt_chars"] += len(system) + len(ask)
+        self.stats["system_chars"] += len(system)
+        again = _parse(view.llm(system=system, user=ask, schema=PATCH_SCHEMA, effort=self.patch_effort, max_tokens=8000, tag="patch_retry"))
+        if not again:                       # error, budget or dry run: the task does not count, as without a first answer
+            info["retry"], info["answered"] = "no answer", False
+        else:
+            patch, ok, bad = apply_edits(view.code, again.get("edits"), set(to_edit))
+            if patch and bad <= first[2]:
+                info["retry"] = "fixed" if not bad else "partly fixed"
+                self.stats["patch_retries_used"] += 1
+                return again, patch, ok, bad
+        return (data, *first)
+
+    def _extra_candidates(self, view, task, text, pool, extra, info) -> list[str]:
+        """extra_files more candidates, listed after the first ones and not marked in the prompt."""
+        if extra == "code":
+            return self.code_shortlist(view, task, len(pool) + self.extra_files)[len(pool):]
+        kb = self.kb(view)
+        if self._suggester is None or self._suggester.kb is not kb:
+            self._suggester = FileSuggester(kb)
+        files, info["suggested_by"] = self._suggester.suggest(
+            text, pool, view.code, getattr(view, "arch", None), own_numbers(kb, task["number"]), self.extra_files)
+        return files
+
+    def _knowledge(self, view, task, text, paths, mode, info) -> str:
+        """The PROJECT KNOWLEDGE block for these files ('' for none). What it holds about the task's own issue
+        or pull request is left out in every arm: a commit that already names the issue is close to the answer."""
+        if mode in (None, "none"):
+            return ""
+        kb = self.kb(view)
+        hide = own_numbers(kb, task["number"])
+        if mode == "index":
+            body = index_facts(kb, text, paths, hide=hide, budget=self.knowledge_chars)
+        else:
+            wiki = getattr(view, "lessons" if mode.startswith("lessons") else "wiki", None)
+            if wiki is None:      # never fall back silently: the run would report a wiki arm that had no wiki
+                raise ValueError(f"knowledge={mode!r} needs the monitoring system: SandboxHost(system={{...}}), with lessons=True for the lessons")
+            got = wiki.retrieve(text, paths=paths, hide=hide, budget=self.knowledge_chars,
+                                section_chars=LESSON_CHARS if mode.startswith("lessons") else 900, shuffled=mode.endswith("shuffled"),
+                                seed=f"{view.as_of}:{task['number']}")
+            info["sections"].append([s["id"] for s in got])
+            body = "\n\n".join(s["text"] for s in got)
+        info["knowledge_chars"].append(len(body))
+        return f"PROJECT KNOWLEDGE (written from the history up to now):\n{body}\n\n" if body else ""

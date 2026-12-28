@@ -1,0 +1,129 @@
+
+== KNOWLEDGE COMPARISON ==  pallets/click  2014-01-01 -> 2026-12-20 | arms: none,lessons,lessons-shuffled | Claude: claude-haiku-5-5, live
+[1] 2014-04-27  issue #38: optparse optimizations break gettext
+     none: HIT f1 0.40  lessons: HIT f1 0.40  lessons-shuffled: HIT f1 0.40
+[2] 2014-05-02  issue #53: Help doesn't show up if help is a longer string?
+     none: HIT f1 0.07  lessons: HIT f1 0.07  lessons-shuffled: HIT f1 0.07
+[3] 2014-05-06  issue #42: Feature: override defaults from a config file
+     none: HIT f1 0.22  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.19
+[4] 2014-05-11  issue #77: File arguments documentation is confusing
+     none: miss f1 0.00  lessons: miss f1 0.00  lessons-shuffled: miss f1 0.00
+[5] 2014-05-21  issue #87: Multiple options passed via environment variables are split by charact
+     none: HIT f1 0.14  lessons: HIT f1 0.07  lessons-shuffled: HIT f1 0.20
+[6] 2014-05-29  issue #103: Write argument errors to stderr
+     none: miss f1 0.00  lessons: miss f1 0.00  lessons-shuffled: miss f1 0.00
+[7] 2014-05-30  issue #107: _tempfilepager typo
+     none: HIT f1 1.00  lessons: miss f1 0.00  lessons-shuffled: miss f1 0.00
+[8] 2014-06-04  issue #120: add option for displaying full help when missing required args
+     none: miss f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[9] 2014-06-26  issue #165: Issues with dots '.' in the method documentation
+     none: HIT f1 0.75  lessons: miss f1 0.50  lessons-shuffled: miss f1 0.75
+[10] 2014-08-11  issue #186: Can't pad progress bars labels from the left
+     none: HIT f1 0.67  lessons: HIT f1 0.67  lessons-shuffled: HIT f1 0.67
+[11] 2014-09-09  issue #216: HelpFormatter width unnecessarily(?) constrained to 78 characters
+     none: HIT f1 0.28  lessons: HIT f1 0.28  lessons-shuffled: HIT f1 0.28
+[12] 2015-03-31  issue #222: unexpected behaviour with options and argument with nargs=-1
+     none: miss f1 0.00  lessons: miss f1 0.00  lessons-shuffled: miss f1 0.00
+[13] 2015-03-31  issue #239: Different types for multi value options
+     none: HIT f1 0.28  lessons: HIT f1 0.17  lessons-shuffled: HIT f1 0.18
+[14] 2015-06-10  issue #357: Opening a File for reading with atomic=True truncates file
+     none: miss f1 0.00  lessons: miss f1 0.00  lessons-shuffled: miss f1 0.00
+[15] 2015-08-08  issue #403: Crash when PAGER=""
+     none: HIT f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[16] 2015-09-15  issue #418: ProgressBar should flush only when necessary
+     none: HIT f1 0.03  lessons: HIT f1 0.03  lessons-shuffled: HIT f1 0.03
+[17] 2015-09-15  issue #415: Chain doesn't work with nested groups
+     none: HIT f1 0.07  lessons: HIT f1 0.07  lessons-shuffled: HIT f1 0.00
+[18] 2015-09-15  issue #412: Context is closed *after* it is poped
+     none: HIT f1 0.80  lessons: HIT f1 0.36  lessons-shuffled: HIT f1 0.80
+[19] 2015-09-16  issue #420: Make it easier to only specify off flag
+     none: HIT f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[20] 2015-11-06  issue #444: Mapping of '-' to stdout fails when resolve_path=True
+     none: HIT f1 0.04  lessons: HIT f1 0.04  lessons-shuffled: HIT f1 0.04
+[21] 2015-11-24  issue #463: defaults for arguments with nargs>1 not picked up
+     none: miss f1 0.00  lessons: miss f1 0.00  lessons-shuffled: miss f1 0.00
+[22] 2015-11-25  issue #464: UnboundLocalError: local variable 'clear_width' referenced before assi
+     none: HIT f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[23] 2016-03-23  issue #471: Bash completion for MultiCommands returns subcommands twice until it s
+     none: HIT f1 0.16  lessons: HIT f1 0.16  lessons-shuffled: HIT f1 0.16
+[24] 2016-05-07  issue #577: CHANGES missing version 6.6
+     none: miss f1 0.00  lessons: miss f1 0.00  lessons-shuffled: miss f1 0.00
+[25] 2018-03-31  issue #776: File('x') should default to stdout not stdin
+     none: miss f1 0.00  lessons: miss f1 0.00  lessons-shuffled: miss f1 0.00
+[26] 2020-11-01  issue #676: Avoid rendering on highly frequent updates in progressbar
+     none: HIT f1 0.00  lessons: HIT f1 0.10  lessons-shuffled: HIT f1 0.00
+[27] 2021-01-14  issue #1752: Use of deprecated & insecure tempfile.mktemp()
+     none: miss f1 0.33  lessons: HIT f1 0.40  lessons-shuffled: HIT f1 0.40
+[28] 2021-03-05  issue #1749: Traceback when CLI option has bad default could be more helpful
+     none: HIT f1 0.11  lessons: HIT f1 0.14  lessons-shuffled: HIT f1 0.30
+[29] 2024-11-02  issue #2356: `show_choices=False` seems to have no effect
+     none: HIT f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[30] 2024-11-02  issue #2516: Split extra help item computing with help record rendering
+     none: HIT f1 0.03  lessons: HIT f1 0.03  lessons-shuffled: HIT f1 0.07
+[31] 2024-11-03  issue #2522: `CliRunner`: restrict `mix_stderr` influence to `<output>`; keep `<std
+     none: HIT f1 0.11  lessons: HIT f1 0.00  lessons-shuffled: no answer
+[32] 2024-11-03  issue #2695: show envvar in error hint
+     none: HIT f1 0.13  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[33] 2024-11-03  issue #2609: `progressbar(hide=True)` option for hiding the progress bar
+     none: HIT f1 0.06  lessons: HIT f1 0.06  lessons-shuffled: HIT f1 0.06
+[34] 2024-11-03  issue #2396: Issue UserWarning when overriding Parameter name
+     none: HIT f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[35] 2024-11-03  issue #2746: `flag_value` is not taken into account with `envvar`
+     none: HIT f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[36] 2024-11-03  issue #2621: Allow customizing fail message for invalid choice in `click.types.Choi
+     none: HIT f1 0.76  lessons: HIT f1 0.47  lessons-shuffled: HIT f1 0.74
+[37] 2024-11-03  issue #1394: Command w/o args displaying usage should return non-zero
+     none: HIT f1 0.14  lessons: HIT f1 0.14  lessons-shuffled: HIT f1 0.14
+[38] 2024-11-03  issue #2644: Click doesn't close file options during shell completion
+     none: HIT f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[39] 2024-11-09  issue #2674: echo_via_pager with generators leaves terminal in broken state
+     none: HIT f1 0.00  lessons: HIT f1 0.76  lessons-shuffled: HIT f1 0.09
+[40] 2024-11-29  issue #2263: Mark parameter as deprecated
+     none: HIT f1 0.06  lessons: HIT f1 0.06  lessons-shuffled: HIT f1 0.00
+[41] 2024-12-19  issue #2817: Set the `catch_exceptions` value for the whole runner
+     none: HIT f1 0.63  lessons: HIT f1 0.52  lessons-shuffled: HIT f1 0.63
+[42] 2025-01-12  issue #605: Python Enum support for click.Choice
+     none: HIT f1 0.02  lessons: HIT f1 0.02  lessons-shuffled: HIT f1 0.03
+[43] 2025-07-21  issue #2703: zsh completion still misbehaving in the presence of `:`
+     none: HIT f1 0.09  lessons: HIT f1 0.09  lessons-shuffled: HIT f1 0.09
+[44] 2025-08-09  issue #2995: Incorrect handling of quoted & escaped parameters for Fish completions
+     none: HIT f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.00
+[45] 2026-04-29  issue #2968: backspace and line-wrapping acting strange on Linux
+     none: HIT f1 0.50  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.41
+[46] 2026-04-29  issue #3043: Multi-line help text is not handled correctly in fish
+     none: HIT f1 0.00  lessons: HIT f1 0.07  lessons-shuffled: HIT f1 0.07
+[47] 2026-04-29  issue #3107: Suggest `Did you mean` for misspelled commands
+     none: HIT f1 0.03  lessons: HIT f1 0.03  lessons-shuffled: HIT f1 0.03
+[48] 2026-05-08  issue #3105: `FuncParamType` should use `ValueError` for `self.fail(message)`
+     none: HIT f1 0.55  lessons: HIT f1 0.55  lessons-shuffled: HIT f1 0.55
+[49] 2026-05-23  issue #3043: Multi-line help text is not handled correctly in fish
+     none: HIT f1 0.00  lessons: HIT f1 0.00  lessons-shuffled: HIT f1 0.07
+audit: 0 HIGH, 0 warnings, 2503 host requests, 618 prompts -> /var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_claude_insight_lirttdzz.audit
+
+== KNOWLEDGE COMPARISON ==  49 tasks run, 48 answered in every arm (49 mined, skipped 0), 1507.0 s
+the 8 candidate files hold a right one in 96% of the tasks (no arm can do better on hit@1)
+
+                    search only         none      lessonslessons-shuffled
+  hit@1                   0.583        0.812        0.812        0.812
+  hit@3                   0.771        0.938        0.896        0.896
+  recall@5                0.676        0.751        0.713        0.723
+  mrr                     0.717        0.872        0.864        0.864
+  patch_f1                    -        0.174        0.130        0.155
+  patched                     -        0.896        0.833        0.917
+
+  per-task difference (95% interval; tasks better / worse / same)
+  lessons vs none     hit@1     +0.000  [-0.083, +0.083]  2 / 2 / 44
+  lessons vs none     patch_f1  -0.044  [-0.108, +0.015]  5 / 14 / 29
+  lessons vs lessons-shuffledhit@1     +0.000  [+0.000, +0.000]  0 / 0 / 48
+  lessons vs lessons-shuffledpatch_f1  -0.025  [-0.065, +0.018]  5 / 15 / 28
+  lessons-shuffled vs nonehit@1     +0.000  [-0.083, +0.083]  2 / 2 / 44
+  lessons-shuffled vs nonepatch_f1  -0.019  [-0.068, +0.012]  9 / 10 / 29
+
+  none              knowledge ~0 tokens per task, 62 API calls, $0.037
+  lessons           knowledge ~2,842 tokens per task, 98 API calls, $0.079
+  lessons-shuffled  knowledge ~2,702 tokens per task, 96 API calls, $0.083
+  lesson agent: 324 fixes read, 231 lessons kept, 80 taught nothing, 13 rejected for invented names, 0 unreadable, 0 still missing; 265 API calls, $0.070
+  leak audit: 0 HIGH, 0 warnings over 618 prompts
+
+  Lessons: no effect shown on patches, the 95% interval of lessons minus none includes 0.
+json: runs/kbcompare/click_lessons.json

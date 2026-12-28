@@ -20,6 +20,7 @@ Spec of inputs, outputs and ground-truth rules: `PROJECT.pdf`. Original notes: `
 - `docs/BUG_FINDING.md`: the learned bug predictor `kb_bugs`, its benchmark and results.
 - `docs/FUNCTION_RISK.md`: why ranking commits measures size, and the function-level bug test.
 - `docs/NEXT_CHANGE.md`: Output 8, predicting the next code change (files + patch) for an issue or PR.
+- `docs/KB_COMPARE.md`: does the knowledge base help Claude fix issues? Method, test-based scoring and all results.
 - `docs/SYSTEM.md`: the monitoring system (Watcher, architecture, systemic findings, Writer wiki and its checks), bug coverage, scale.
 
 ## Quick start

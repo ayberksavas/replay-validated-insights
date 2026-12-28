@@ -1,0 +1,45 @@
+audit: 0 HIGH, 0 warnings, 941 host requests, 511 prompts -> /var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_claude_insight_5wgik31f.audit
+
+== KNOWLEDGE COMPARISON ==  gabrieldemarmiesse/python-on-whales  2020-08-01 -> 2026-12-01 | arms: none,lessons,lessons-shuffled | Claude: claude-haiku-5-5, live
+
+== KNOWLEDGE COMPARISON ==  61 tasks run, 61 answered in every arm (61 mined, skipped 0), 179.2 s
+the 8 candidate files hold a right one in 85% of the tasks (no arm can do better on hit@1)
+
+                         search only              none           lessons  lessons-shuffled
+  hit@1                        0.459             0.754             0.770             0.738
+  hit@3                        0.738             0.836             0.836             0.836
+  recall@5                     0.661             0.740             0.734             0.739
+  mrr                          0.607             0.797             0.805             0.787
+  patch_f1                         -             0.315             0.298             0.305
+  patched                          -             0.836             0.852             0.803
+
+  per-task difference (95% interval; tasks better / worse / same)
+  lessons vs none              hit@1     +0.016  [+0.000, +0.049]  1 / 0 / 60
+  lessons vs none              patch_f1  -0.018  [-0.046, +0.015]  10 / 13 / 38
+  lessons vs lessons-shuffled  hit@1     +0.033  [+0.000, +0.082]  2 / 0 / 59
+  lessons vs lessons-shuffled  patch_f1  -0.007  [-0.027, +0.012]  12 / 10 / 39
+  lessons-shuffled vs none     hit@1     -0.016  [-0.049, +0.000]  0 / 1 / 60
+  lessons-shuffled vs none     patch_f1  -0.010  [-0.035, +0.018]  8 / 12 / 41
+
+  none              knowledge ~0 tokens per task, 9 API calls, $0.008
+  lessons           knowledge ~2,828 tokens per task, 9 API calls, $0.011
+  lessons-shuffled  knowledge ~2,760 tokens per task, 11 API calls, $0.013
+  retried patches: none 4 failed, 4 fixed, 1 partly fixed; lessons 5 failed, 4 fixed; lessons-shuffled 6 failed, 5 fixed
+  lesson agent: 116 fixes read, 90 lessons kept, 14 taught nothing, 12 rejected for invented names, 0 unreadable, 0 still missing; 0 API calls, $0.000
+  leak audit: 0 HIGH, 0 warnings over 511 prompts
+
+  Lessons: no effect shown on patches, the 95% interval of lessons minus none includes 0.
+json: runs/kbcompare/pow_retry.json
+
+== FIXES JUDGED BY THE REAL FIX'S TESTS ==  17 of 61 tasks have tests that can judge, 17 answered in every arm
+  left out: 27 (no test fails before the real fix and passes after it here)
+  left out: 14 (the real fix changed no tests)
+  left out: 3 (no test fails before the real fix and passes after it every time)
+
+  none              solved   8 of 17 (47%), broke other tests 0, could not run 0, patch_f1 on the same tasks 0.337
+  lessons           solved   7 of 17 (41%), broke other tests 0, could not run 0, patch_f1 on the same tasks 0.330
+  lessons-shuffled  solved   6 of 17 (35%), broke other tests 0, could not run 0, patch_f1 on the same tasks 0.330
+  per-task difference in the solved share (95% interval; tasks better / worse / same)
+  lessons vs none               -0.059  [-0.176, +0.000]  0 / 1 / 16
+  lessons vs lessons-shuffled   +0.059  [+0.000, +0.176]  1 / 0 / 16
+  lessons-shuffled vs none      -0.118  [-0.294, +0.000]  0 / 2 / 15
