@@ -6,6 +6,7 @@ Pages (under <sandbox>/wiki, also handed to the host on request):
 - changes/<YYYY-MM>.md: the Watcher's change record of every commit in that month (one anchor per commit).
 - bugs.md: known bug fixes by component and the files with most fixes.
 - issues/<from>-<to>.md: issues that commits refer to, with the commits that mention them.
+- lessons/<YYYY-MM>.md: what each bug fix taught (lessons.py, the only part an LLM writes; only when switched on).
 - findings.md: open and resolved systemic findings with their evidence.
 Every reference is a relative link with an explicit anchor, so pages point at each other and at the
 change record behind each claim.
@@ -50,6 +51,10 @@ def fanchor(fid):
 def esc(s):
     return (s or "").replace("|", "\\|").replace("\n", " ").replace("<", "&lt;")
 
+def top(counts, n):
+    """Counter.most_common with ties in name order: the counts are built from sets, so their own order changes per run."""
+    return sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:n]
+
 
 class Writer:
     def __init__(self, root=None, title="repository", recent=15, sample_edges=30, issues_per_page=500):
@@ -82,7 +87,7 @@ class Writer:
         return self._link(page, f"components/{slug(comp)}.md", text=f"`{comp}`")
 
     # ---- one step ----
-    def update(self, kb, watcher: Watcher, arch, detector, memory, as_of, new_records, delta) -> dict:
+    def update(self, kb, watcher: Watcher, arch, detector, memory, as_of, new_records, delta, lessons=None) -> dict:
         self.steps += 1
         self._step_pages = set()
         self._watcher, self._kb, self._arch, self._det, self._mem, self.as_of = watcher, kb, arch, detector, memory, as_of
@@ -93,6 +98,7 @@ class Writer:
         if arch is not None and (arch.code.last_changed or arch.code.last_removed):
             touched |= {component(p) for p in arch.code.last_changed | arch.code.last_removed}
         first = not self.pages
+        self._lessons = lessons or {}
         months = {month(r["ts"]) for r in new_records}
         if first:
             months |= {month(watcher.records[s]["ts"]) for s in watcher.order}
@@ -103,6 +109,8 @@ class Writer:
         for comp in sorted(comps_now if first else (touched & set(comps_now)) | {c for c in touched if c not in comps_now}):
             self._put(f"components/{slug(comp)}.md", self._component_page(comp))
         self._put("bugs.md", self._bugs_page())
+        for m in sorted({month(l["ts"]) for l in self._lessons.values()}):
+            self._put(f"lessons/{m}.md", self._lessons_page(m))
         for p, text in self._issues_pages().items():
             self._put(p, text)
         self._put("findings.md", self._findings_page())
@@ -169,6 +177,9 @@ class Writer:
             if r["components"]:
                 out.append("- components: " + ", ".join(self._comp(page, c) for c in r["components"][:10]))
             out.append("- files: " + ", ".join(f"{v} {k}" for k, v in sorted(r["kinds"].items())))
+            code = [f["path"] for f in r["files"] if f["kind"] == "code"]
+            if code:
+                out.append("- code changed: " + ", ".join(f"`{p}`" for p in code[:6]) + (f" and {len(code) - 6} more" if len(code) > 6 else ""))
             s = r["symbols"]
             for label, key in (("added", "added"), ("removed", "removed"), ("modified", "modified")):
                 if s[key]:
@@ -190,6 +201,9 @@ class Writer:
                     done.append(page)
             elif page.startswith("changes/"):
                 self._put(page, self._changes_page(page[len("changes/"):-3]))
+                done.append(page)
+            elif page.startswith("lessons/"):
+                self._put(page, self._lessons_page(page[len("lessons/"):-3]))
                 done.append(page)
             elif page.startswith("issues/"):
                 for p, text in self._issues_pages(only={page}).items():
@@ -221,9 +235,9 @@ class Writer:
                 out.append("## Dependencies")
                 out.append("")
                 if info["depends_on"]:
-                    out.append("- depends on: " + ", ".join(f"{self._comp(page, c)} ({k})" for c, k in info["depends_on"].most_common(12)))
+                    out.append("- depends on: " + ", ".join(f"{self._comp(page, c)} ({k})" for c, k in top(info["depends_on"], 12)))
                 if info["used_by"]:
-                    out.append("- used by: " + ", ".join(f"{self._comp(page, c)} ({k})" for c, k in info["used_by"].most_common(12)))
+                    out.append("- used by: " + ", ".join(f"{self._comp(page, c)} ({k})" for c, k in top(info["used_by"], 12)))
                 out.append("")
         year = [r for r in self._year() if comp in r["components"]]
         authors = Counter(r["author"] for r in year)
@@ -279,6 +293,21 @@ class Writer:
     def _issue_bucket(self, n):
         lo = n // self.issues_per_page * self.issues_per_page
         return f"issues/{lo}-{lo + self.issues_per_page - 1}.md"
+
+    def _lessons_page(self, m):
+        page = f"lessons/{m}.md"
+        self.cites[page] = {"commits": set(), "issues": set()}
+        here = sorted((l for l in self._lessons.values() if month(l["ts"]) == m), key=lambda l: (l["ts"], l["sha"]))
+        out = [f"# Lessons from bug fixes in {m}", "", self._link(page, "index.md", text="index") + f" · {len(here)} lesson(s), written by an LLM", ""]
+        for l in here:
+            linked = [self._issue(page, n) if n in self._kb.issue_commits and n in self._kb.issues else f"#{n}" for n in l["numbers"]]
+            out += [f'<a id="l-{l["sha"][:10]}"></a>',
+                    f"### {day(l['ts'])} · {self._commit(page, self._watcher.records[l['sha']])} · {esc(l['title'])}"
+                    + (f" ({', '.join(linked)})" if linked else ""),
+                    "- files: " + ", ".join(f"`{p}`" for p in l["files"][:6]),
+                    f"- root cause: {esc(l['root_cause'])}", f"- rule: {esc(l['rule'])}",
+                    f"- how it was fixed: {esc(l['fix_pattern'])}", f"- remember when: {esc(l['applies_when'])}", ""]
+        return "\n".join(out)
 
     def _issues_pages(self, only=None):
         """Issues that commits refer to, in pages of `issues_per_page` numbers. Returns {page: text}."""
@@ -351,11 +380,12 @@ class Writer:
                f"{len(arch.sources()) if arch is not None else '-'} | {len(self._det.open())} |", "",
                "Pages: " + " · ".join(self._link(page, p, text=t) for p, t in
                                        (("findings.md", "findings"), ("bugs.md", "bug fixes"),
-                                        (f"changes/{month(self.as_of)}.md", "this month's changes"))), "",
+                                        (f"changes/{month(self.as_of)}.md", "this month's changes"),
+                                        *([(max(p for p in self.pages if p.startswith("lessons/")), "latest lessons")] if self._lessons else []))), "",
                "## Components", "", "| component | modules | lines | commits (1y) | fixes (1y) | depends on |", "|---|---|---|---|---|---|"]
         for c in sorted(comps, key=lambda c: (-per[c][0], c))[:80]:
             info = ci.get(c, {})
-            deps = ", ".join(x for x, _ in info.get("depends_on", Counter()).most_common(3)) if info else ""
+            deps = ", ".join(x for x, _ in top(info.get("depends_on", Counter()), 3)) if info else ""
             out.append(f"| {self._comp(page, c)} | {len(info.get('files', [])) if info else '-'} | {info.get('loc', '-') if info else '-'} | "
                        f"{per[c][0]} | {per[c][1]} | {esc(deps)} |")
         out.append("")

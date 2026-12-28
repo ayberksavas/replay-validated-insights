@@ -24,6 +24,7 @@ from ..heuristics import KBHeuristic, LargestChange
 from ..insight import ClaudeInsight
 from ..system.monitor import SystemMonitor
 from ..system.testwriter import TestWriter
+from ..system.wikisearch import WikiSearch
 from .jail import install_jail
 
 PREDICTORS = {p.name: p for p in (RandomBaseline, MostChangedFiles, LargestChange, KBHeuristic, ClaudeInsight)}
@@ -134,6 +135,8 @@ class Worker:
         self.predictor = PREDICTORS[predictor](**(options or {}))
         # the monitoring system (Watcher, architecture, systemic findings, Writer); off unless the host asks
         self.system = SystemMonitor(root, self.view.code, **system) if system is not None else None
+        self.view.wiki = WikiSearch(self.system.writer) if self.system else None   # the wiki, searchable by the predictor
+        self.view.lessons = WikiSearch(self.system.writer, lessons=True) if self.system and self.system.lessons else None
         self.testwriter = None     # the Writer's test-based check, created on the first request
 
     def advance(self, as_of, events):
@@ -165,6 +168,7 @@ class Worker:
         out = {"as_of": as_of, "new_events": len(events), "kb": self.kb.summary()}
         if self.system is not None:
             out["system"] = self.system.step(self.view, events, self.kb, self.memory, as_of)
+            self.view.arch = self.system.arch          # the import graph as of T
         out.update(self._drain())
         return out
 
@@ -219,9 +223,14 @@ class Worker:
         if op == "change":
             k = msg["k"]
             self.view.code.refresh()
-            out = self.predictor.predict_change(self.view, self.change_task(msg["task"]), k) or {}
+            task = self.change_task(msg["task"])
+            if msg.get("knowledge") is not None:
+                task["knowledge"] = msg["knowledge"]
+            out = self.predictor.predict_change(self.view, task, k) or {}
+            if out.get("info") is not None and self.system is not None and self.system.lessons is not None:
+                out["info"]["lessons_missing"] = len(self.system.lessons.missing)
             return {"files": list(out.get("files") or [])[:k], "patch": out.get("patch"), "why": out.get("why", ""),
-                    "preview": (out.get("preview") or "")[:2000] or None}
+                    "preview": (out.get("preview") or "")[:2000] or None, "info": out.get("info")}
         if op == "stats":
             return {"predictor": dict(getattr(self.predictor, "stats", {}) or {}), "kb": self.kb.summary(),
                     "memory": self.memory.summary(self.view.as_of),
