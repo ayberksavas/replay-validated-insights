@@ -20,14 +20,15 @@ from ..kb.code import CodeIndex
 from ..kb.events import COMMIT, ISSUE, ISSUE_EVENT, COMMENT
 from ..kb.memory import InsightMemory, NoteError, PredictionLog, derive_notes, outcome_notes
 from ..predictor import Flag, RandomBaseline, MostChangedFiles
-from ..heuristics import KBHeuristic, LargestChange
+from ..heuristics import KBBugs, KBChange, KBHeuristic, KBHistory, KBLearned, LargestChange
 from ..insight import ClaudeInsight
 from ..system.monitor import SystemMonitor
 from ..system.testwriter import TestWriter
 from ..system.wikisearch import WikiSearch
 from .jail import install_jail
 
-PREDICTORS = {p.name: p for p in (RandomBaseline, MostChangedFiles, LargestChange, KBHeuristic, ClaudeInsight)}
+PREDICTORS = {p.name: p for p in (RandomBaseline, MostChangedFiles, LargestChange, KBHeuristic, KBChange, KBBugs, KBHistory,
+                                  KBLearned, ClaudeInsight)}
 READ_ONLY = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
 
 
@@ -105,8 +106,12 @@ class SandboxView:
         return self.db.execute("SELECT * FROM comments WHERE number=? ORDER BY ts, id", (number,)).fetchall()
 
     # ---- served by the host, which refuses commits after T ----
-    def diff(self, sha):
-        return self._ch.rpc("diff", sha=sha)
+    def diff(self, sha, funcs=False, whole=False):
+        """funcs=True: no context lines, hunk headers name the enclosing Python function or method.
+        whole=True: every changed function shown whole."""
+        if whole:
+            return self._ch.rpc("diff", sha=sha, whole=True)
+        return self._ch.rpc("diff", sha=sha, funcs=True) if funcs else self._ch.rpc("diff", sha=sha)
 
     def file_at(self, sha, path):
         return self._ch.rpc("file_at", sha=sha, path=path)

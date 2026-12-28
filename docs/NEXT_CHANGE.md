@@ -76,6 +76,29 @@ The PR tasks have not been run live. Dry-run estimate: about 2.1M prompt tokens 
 input tokens came out about 2x the 4-chars-per-token estimate on the issue run, so expect ~$1-2 on
 Haiku 5.5 and far more on Opus 5.5. Use `--limit` and `--token-budget`.
 
+## Does the knowledge base help? `kb_history` (2026-12-23, no LLM, $0)
+`kb_history` treats every past commit as a document (its message plus the issues and pull requests it names) that
+points at the files it changed. The 20 past commits most like the task vote for their files, and the votes are added to
+`kb_heuristic`'s match of the task's words against the code. Commits that touch more than 15 code files are left out.
+
+The weight of the votes (0.25, 0.5 or 1.0) was chosen on the earliest 40% of the python-on-whales tasks; the table is
+the latest 60%. (A first run of all 395 tasks with weight 1.0 had already been seen when the split was made.)
+
+| 237 later tasks | kb_heuristic | kb_history (0.5) |
+| --- | --- | --- |
+| hit@1 | 0.426 | **0.494** (33 gained, 17 lost, exact McNemar p = 0.03) |
+| hit@3 | 0.692 | 0.709 |
+| a right file in the top 8 (what Claude can choose from) | 0.823 | 0.869 |
+| recall@5 | 0.623 | 0.676 |
+
+- **It is the content, not busy files.** Placebo, all 395 tasks, weight 1.0: when each past commit points at the files of
+  another random commit, hit@1 falls to 0.246; with the real links it is 0.499 (kb_heuristic: 0.438).
+- **The gain is in pull-request tasks** (195 later ones: 0.405 -> 0.508). The 42 later issue tasks do not improve
+  (0.524 -> 0.429, 2 gained, 6 lost, p = 0.29). A PR description is written with the change at hand, so it sounds like
+  commit messages; read PR scores as "find the files this description is about".
+- One repository only: click has no GitHub data on this machine, and jwst is not here.
+- `tm nextchange --change-history` gives Claude this shortlist instead of `kb_heuristic`'s. It has not been run live.
+
 ## Not done
 - A live run on Opus 5.5, and on the 395 PR tasks.
 - Running the repository's tests on the predicted patch (needs a container per task, e.g. the Docker mode).

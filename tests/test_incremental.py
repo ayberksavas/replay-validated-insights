@@ -8,7 +8,7 @@ import pytest
 from conftest import ts
 from timemachine.evaluate import replay, replay_incremental
 from timemachine.groundtruth import DAY
-from timemachine.heuristics import KBHeuristic
+from timemachine.heuristics import KBHeuristic, LargestChange
 from timemachine.kb import KnowledgeBase
 from timemachine.predictor import RandomBaseline, MostChangedFiles
 from timemachine.sandbox.host import SandboxHost, SandboxError
@@ -91,9 +91,9 @@ def test_sandbox_dir_must_not_contain_the_data(history):
 
 def test_incremental_replay_matches_rebuild(history):
     db, repo = history
-    inc = replay_incremental(db, repo, ["random", "most_changed_files", "kb_heuristic"], TIMES,
+    inc = replay_incremental(db, repo, ["random", "largest_change", "most_changed_files", "kb_heuristic"], TIMES,
                              window_days=180, lookback_days=30)
-    for p, got in zip((RandomBaseline(), MostChangedFiles(), KBHeuristic()), inc["results"]):
+    for p, got in zip((RandomBaseline(), LargestChange(), MostChangedFiles(), KBHeuristic()), inc["results"]):
         want = replay(db, repo, p, TIMES, window_days=180, lookback_days=30)
         assert {k: v for k, v in got.items() if k != "sandbox"} == want, p.name
     kb = inc["results"][2]

@@ -1,4 +1,4 @@
-"""Interface the system under test implements + trivial baselines (random, most-changed-files)."""
+"""Interface the system under test implements + trivial baselines (random, size-only, most-changed-files)."""
 import random
 import re
 from dataclasses import dataclass

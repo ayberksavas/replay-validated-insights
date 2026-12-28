@@ -1,0 +1,2410 @@
+{
+ "result": {
+  "all": {
+   "size": {
+    "caught": 393,
+    "bugs": 879,
+    "any_size": {
+     "auc": 0.712,
+     "ci95": [
+      0.692,
+      0.734
+     ],
+     "pairs": 68095,
+     "steps": 306
+    },
+    "same_size": {
+     "auc": 0.519,
+     "ci95": [
+      0.505,
+      0.533
+     ],
+     "pairs": 5703,
+     "steps": 291
+    },
+    "against": {
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.05,
+       "ci95": [
+        0.016,
+        0.083
+       ]
+      },
+      "any_size": {
+       "gain": 0.027,
+       "ci95": [
+        0.009,
+        0.047
+       ]
+      },
+      "same_size": {
+       "gain": -0.037,
+       "ci95": [
+        -0.071,
+        -0.003
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": -0.001,
+       "ci95": [
+        -0.028,
+        0.03
+       ]
+      },
+      "any_size": {
+       "gain": 0.0,
+       "ci95": [
+        -0.009,
+        0.011
+       ]
+      },
+      "same_size": {
+       "gain": -0.013,
+       "ci95": [
+        -0.052,
+        0.021
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.064,
+       "ci95": [
+        -0.09,
+        -0.037
+       ]
+      },
+      "any_size": {
+       "gain": -0.028,
+       "ci95": [
+        -0.038,
+        -0.018
+       ]
+      },
+      "same_size": {
+       "gain": -0.105,
+       "ci95": [
+        -0.139,
+        -0.071
+       ]
+      }
+     }
+    }
+   },
+   "kb_heuristic": {
+    "caught": 349,
+    "bugs": 879,
+    "any_size": {
+     "auc": 0.685,
+     "ci95": [
+      0.662,
+      0.71
+     ],
+     "pairs": 68095,
+     "steps": 306
+    },
+    "same_size": {
+     "auc": 0.556,
+     "ci95": [
+      0.527,
+      0.588
+     ],
+     "pairs": 5703,
+     "steps": 291
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.05,
+       "ci95": [
+        -0.082,
+        -0.016
+       ]
+      },
+      "any_size": {
+       "gain": -0.027,
+       "ci95": [
+        -0.047,
+        -0.009
+       ]
+      },
+      "same_size": {
+       "gain": 0.037,
+       "ci95": [
+        0.003,
+        0.071
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": -0.051,
+       "ci95": [
+        -0.08,
+        -0.021
+       ]
+      },
+      "any_size": {
+       "gain": -0.027,
+       "ci95": [
+        -0.045,
+        -0.009
+       ]
+      },
+      "same_size": {
+       "gain": 0.024,
+       "ci95": [
+        -0.019,
+        0.066
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.114,
+       "ci95": [
+        -0.145,
+        -0.081
+       ]
+      },
+      "any_size": {
+       "gain": -0.055,
+       "ci95": [
+        -0.074,
+        -0.037
+       ]
+      },
+      "same_size": {
+       "gain": -0.068,
+       "ci95": [
+        -0.109,
+        -0.034
+       ]
+      }
+     }
+    }
+   },
+   "kb_change": {
+    "caught": 394,
+    "bugs": 879,
+    "any_size": {
+     "auc": 0.712,
+     "ci95": [
+      0.694,
+      0.73
+     ],
+     "pairs": 68095,
+     "steps": 306
+    },
+    "same_size": {
+     "auc": 0.532,
+     "ci95": [
+      0.501,
+      0.565
+     ],
+     "pairs": 5703,
+     "steps": 291
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.001,
+       "ci95": [
+        -0.03,
+        0.028
+       ]
+      },
+      "any_size": {
+       "gain": -0.0,
+       "ci95": [
+        -0.011,
+        0.009
+       ]
+      },
+      "same_size": {
+       "gain": 0.013,
+       "ci95": [
+        -0.02,
+        0.052
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.051,
+       "ci95": [
+        0.021,
+        0.08
+       ]
+      },
+      "any_size": {
+       "gain": 0.027,
+       "ci95": [
+        0.01,
+        0.046
+       ]
+      },
+      "same_size": {
+       "gain": -0.024,
+       "ci95": [
+        -0.066,
+        0.02
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.063,
+       "ci95": [
+        -0.093,
+        -0.035
+       ]
+      },
+      "any_size": {
+       "gain": -0.028,
+       "ci95": [
+        -0.039,
+        -0.017
+       ]
+      },
+      "same_size": {
+       "gain": -0.092,
+       "ci95": [
+        -0.13,
+        -0.056
+       ]
+      }
+     }
+    }
+   },
+   "kb_bugs": {
+    "caught": 449,
+    "bugs": 879,
+    "any_size": {
+     "auc": 0.74,
+     "ci95": [
+      0.72,
+      0.76
+     ],
+     "pairs": 68095,
+     "steps": 306
+    },
+    "same_size": {
+     "auc": 0.624,
+     "ci95": [
+      0.595,
+      0.654
+     ],
+     "pairs": 5703,
+     "steps": 291
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.064,
+       "ci95": [
+        0.037,
+        0.09
+       ]
+      },
+      "any_size": {
+       "gain": 0.028,
+       "ci95": [
+        0.018,
+        0.038
+       ]
+      },
+      "same_size": {
+       "gain": 0.105,
+       "ci95": [
+        0.071,
+        0.14
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.114,
+       "ci95": [
+        0.081,
+        0.145
+       ]
+      },
+      "any_size": {
+       "gain": 0.055,
+       "ci95": [
+        0.037,
+        0.074
+       ]
+      },
+      "same_size": {
+       "gain": 0.068,
+       "ci95": [
+        0.035,
+        0.11
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.063,
+       "ci95": [
+        0.035,
+        0.094
+       ]
+      },
+      "any_size": {
+       "gain": 0.028,
+       "ci95": [
+        0.017,
+        0.039
+       ]
+      },
+      "same_size": {
+       "gain": 0.092,
+       "ci95": [
+        0.056,
+        0.13
+       ]
+      }
+     }
+    }
+   }
+  },
+  "django__django": {
+   "size": {
+    "caught": 100,
+    "bugs": 219,
+    "any_size": {
+     "auc": 0.734,
+     "ci95": [
+      0.706,
+      0.763
+     ],
+     "pairs": 11111,
+     "steps": 59
+    },
+    "same_size": {
+     "auc": 0.513,
+     "ci95": [
+      0.484,
+      0.546
+     ],
+     "pairs": 974,
+     "steps": 58
+    },
+    "against": {
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.05,
+       "ci95": [
+        0.0,
+        0.101
+       ]
+      },
+      "any_size": {
+       "gain": 0.043,
+       "ci95": [
+        0.011,
+        0.078
+       ]
+      },
+      "same_size": {
+       "gain": -0.058,
+       "ci95": [
+        -0.12,
+        0.013
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": -0.041,
+       "ci95": [
+        -0.097,
+        0.02
+       ]
+      },
+      "any_size": {
+       "gain": -0.021,
+       "ci95": [
+        -0.041,
+        0.0
+       ]
+      },
+      "same_size": {
+       "gain": -0.107,
+       "ci95": [
+        -0.169,
+        -0.043
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.046,
+       "ci95": [
+        -0.097,
+        0.013
+       ]
+      },
+      "any_size": {
+       "gain": -0.016,
+       "ci95": [
+        -0.036,
+        0.007
+       ]
+      },
+      "same_size": {
+       "gain": -0.109,
+       "ci95": [
+        -0.176,
+        -0.04
+       ]
+      }
+     }
+    }
+   },
+   "kb_heuristic": {
+    "caught": 89,
+    "bugs": 219,
+    "any_size": {
+     "auc": 0.691,
+     "ci95": [
+      0.648,
+      0.731
+     ],
+     "pairs": 11111,
+     "steps": 59
+    },
+    "same_size": {
+     "auc": 0.571,
+     "ci95": [
+      0.509,
+      0.627
+     ],
+     "pairs": 974,
+     "steps": 58
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.05,
+       "ci95": [
+        -0.1,
+        0.0
+       ]
+      },
+      "any_size": {
+       "gain": -0.043,
+       "ci95": [
+        -0.077,
+        -0.011
+       ]
+      },
+      "same_size": {
+       "gain": 0.058,
+       "ci95": [
+        -0.012,
+        0.121
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": -0.091,
+       "ci95": [
+        -0.145,
+        -0.039
+       ]
+      },
+      "any_size": {
+       "gain": -0.064,
+       "ci95": [
+        -0.101,
+        -0.03
+       ]
+      },
+      "same_size": {
+       "gain": -0.049,
+       "ci95": [
+        -0.109,
+        0.014
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.096,
+       "ci95": [
+        -0.158,
+        -0.037
+       ]
+      },
+      "any_size": {
+       "gain": -0.059,
+       "ci95": [
+        -0.096,
+        -0.024
+       ]
+      },
+      "same_size": {
+       "gain": -0.051,
+       "ci95": [
+        -0.117,
+        0.015
+       ]
+      }
+     }
+    }
+   },
+   "kb_change": {
+    "caught": 109,
+    "bugs": 219,
+    "any_size": {
+     "auc": 0.755,
+     "ci95": [
+      0.723,
+      0.789
+     ],
+     "pairs": 11111,
+     "steps": 59
+    },
+    "same_size": {
+     "auc": 0.62,
+     "ci95": [
+      0.56,
+      0.683
+     ],
+     "pairs": 974,
+     "steps": 58
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.041,
+       "ci95": [
+        -0.019,
+        0.097
+       ]
+      },
+      "any_size": {
+       "gain": 0.021,
+       "ci95": [
+        -0.0,
+        0.042
+       ]
+      },
+      "same_size": {
+       "gain": 0.107,
+       "ci95": [
+        0.043,
+        0.169
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.091,
+       "ci95": [
+        0.04,
+        0.145
+       ]
+      },
+      "any_size": {
+       "gain": 0.064,
+       "ci95": [
+        0.031,
+        0.101
+       ]
+      },
+      "same_size": {
+       "gain": 0.049,
+       "ci95": [
+        -0.013,
+        0.11
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.005,
+       "ci95": [
+        -0.06,
+        0.052
+       ]
+      },
+      "any_size": {
+       "gain": 0.005,
+       "ci95": [
+        -0.011,
+        0.023
+       ]
+      },
+      "same_size": {
+       "gain": -0.003,
+       "ci95": [
+        -0.051,
+        0.048
+       ]
+      }
+     }
+    }
+   },
+   "kb_bugs": {
+    "caught": 110,
+    "bugs": 219,
+    "any_size": {
+     "auc": 0.75,
+     "ci95": [
+      0.716,
+      0.783
+     ],
+     "pairs": 11111,
+     "steps": 59
+    },
+    "same_size": {
+     "auc": 0.622,
+     "ci95": [
+      0.567,
+      0.687
+     ],
+     "pairs": 974,
+     "steps": 58
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.046,
+       "ci95": [
+        -0.01,
+        0.097
+       ]
+      },
+      "any_size": {
+       "gain": 0.016,
+       "ci95": [
+        -0.007,
+        0.036
+       ]
+      },
+      "same_size": {
+       "gain": 0.109,
+       "ci95": [
+        0.04,
+        0.177
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.096,
+       "ci95": [
+        0.037,
+        0.158
+       ]
+      },
+      "any_size": {
+       "gain": 0.059,
+       "ci95": [
+        0.024,
+        0.096
+       ]
+      },
+      "same_size": {
+       "gain": 0.051,
+       "ci95": [
+        -0.014,
+        0.119
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.005,
+       "ci95": [
+        -0.052,
+        0.061
+       ]
+      },
+      "any_size": {
+       "gain": -0.005,
+       "ci95": [
+        -0.023,
+        0.011
+       ]
+      },
+      "same_size": {
+       "gain": 0.003,
+       "ci95": [
+        -0.047,
+        0.051
+       ]
+      }
+     }
+    }
+   }
+  },
+  "gentoo__portage": {
+   "size": {
+    "caught": 168,
+    "bugs": 352,
+    "any_size": {
+     "auc": 0.728,
+     "ci95": [
+      0.686,
+      0.765
+     ],
+     "pairs": 22786,
+     "steps": 120
+    },
+    "same_size": {
+     "auc": 0.533,
+     "ci95": [
+      0.503,
+      0.557
+     ],
+     "pairs": 1963,
+     "steps": 108
+    },
+    "against": {
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.105,
+       "ci95": [
+        0.051,
+        0.164
+       ]
+      },
+      "any_size": {
+       "gain": 0.043,
+       "ci95": [
+        0.014,
+        0.076
+       ]
+      },
+      "same_size": {
+       "gain": -0.025,
+       "ci95": [
+        -0.077,
+        0.033
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.02,
+       "ci95": [
+        -0.021,
+        0.058
+       ]
+      },
+      "any_size": {
+       "gain": 0.007,
+       "ci95": [
+        -0.011,
+        0.024
+       ]
+      },
+      "same_size": {
+       "gain": 0.027,
+       "ci95": [
+        -0.043,
+        0.089
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.04,
+       "ci95": [
+        -0.074,
+        -0.003
+       ]
+      },
+      "any_size": {
+       "gain": -0.026,
+       "ci95": [
+        -0.042,
+        -0.01
+       ]
+      },
+      "same_size": {
+       "gain": -0.088,
+       "ci95": [
+        -0.141,
+        -0.037
+       ]
+      }
+     }
+    }
+   },
+   "kb_heuristic": {
+    "caught": 131,
+    "bugs": 352,
+    "any_size": {
+     "auc": 0.685,
+     "ci95": [
+      0.636,
+      0.728
+     ],
+     "pairs": 22786,
+     "steps": 120
+    },
+    "same_size": {
+     "auc": 0.558,
+     "ci95": [
+      0.497,
+      0.611
+     ],
+     "pairs": 1963,
+     "steps": 108
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.105,
+       "ci95": [
+        -0.163,
+        -0.051
+       ]
+      },
+      "any_size": {
+       "gain": -0.043,
+       "ci95": [
+        -0.076,
+        -0.014
+       ]
+      },
+      "same_size": {
+       "gain": 0.025,
+       "ci95": [
+        -0.032,
+        0.078
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": -0.085,
+       "ci95": [
+        -0.139,
+        -0.04
+       ]
+      },
+      "any_size": {
+       "gain": -0.036,
+       "ci95": [
+        -0.074,
+        -0.004
+       ]
+      },
+      "same_size": {
+       "gain": 0.052,
+       "ci95": [
+        -0.05,
+        0.144
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.145,
+       "ci95": [
+        -0.201,
+        -0.089
+       ]
+      },
+      "any_size": {
+       "gain": -0.069,
+       "ci95": [
+        -0.104,
+        -0.044
+       ]
+      },
+      "same_size": {
+       "gain": -0.063,
+       "ci95": [
+        -0.138,
+        -0.011
+       ]
+      }
+     }
+    }
+   },
+   "kb_change": {
+    "caught": 161,
+    "bugs": 352,
+    "any_size": {
+     "auc": 0.721,
+     "ci95": [
+      0.691,
+      0.748
+     ],
+     "pairs": 22786,
+     "steps": 120
+    },
+    "same_size": {
+     "auc": 0.506,
+     "ci95": [
+      0.454,
+      0.571
+     ],
+     "pairs": 1963,
+     "steps": 108
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.02,
+       "ci95": [
+        -0.058,
+        0.021
+       ]
+      },
+      "any_size": {
+       "gain": -0.007,
+       "ci95": [
+        -0.024,
+        0.011
+       ]
+      },
+      "same_size": {
+       "gain": -0.027,
+       "ci95": [
+        -0.088,
+        0.044
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.085,
+       "ci95": [
+        0.04,
+        0.141
+       ]
+      },
+      "any_size": {
+       "gain": 0.036,
+       "ci95": [
+        0.005,
+        0.075
+       ]
+      },
+      "same_size": {
+       "gain": -0.052,
+       "ci95": [
+        -0.144,
+        0.05
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.06,
+       "ci95": [
+        -0.111,
+        -0.01
+       ]
+      },
+      "any_size": {
+       "gain": -0.033,
+       "ci95": [
+        -0.056,
+        -0.01
+       ]
+      },
+      "same_size": {
+       "gain": -0.115,
+       "ci95": [
+        -0.189,
+        -0.041
+       ]
+      }
+     }
+    }
+   },
+   "kb_bugs": {
+    "caught": 182,
+    "bugs": 352,
+    "any_size": {
+     "auc": 0.754,
+     "ci95": [
+      0.718,
+      0.791
+     ],
+     "pairs": 22786,
+     "steps": 120
+    },
+    "same_size": {
+     "auc": 0.62,
+     "ci95": [
+      0.578,
+      0.671
+     ],
+     "pairs": 1963,
+     "steps": 108
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.04,
+       "ci95": [
+        0.003,
+        0.075
+       ]
+      },
+      "any_size": {
+       "gain": 0.026,
+       "ci95": [
+        0.01,
+        0.043
+       ]
+      },
+      "same_size": {
+       "gain": 0.088,
+       "ci95": [
+        0.038,
+        0.142
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.145,
+       "ci95": [
+        0.089,
+        0.203
+       ]
+      },
+      "any_size": {
+       "gain": 0.069,
+       "ci95": [
+        0.044,
+        0.104
+       ]
+      },
+      "same_size": {
+       "gain": 0.063,
+       "ci95": [
+        0.011,
+        0.138
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.06,
+       "ci95": [
+        0.01,
+        0.112
+       ]
+      },
+      "any_size": {
+       "gain": 0.033,
+       "ci95": [
+        0.01,
+        0.056
+       ]
+      },
+      "same_size": {
+       "gain": 0.115,
+       "ci95": [
+        0.041,
+        0.19
+       ]
+      }
+     }
+    }
+   }
+  },
+  "mesonbuild__meson": {
+   "size": {
+    "caught": 35,
+    "bugs": 76,
+    "any_size": {
+     "auc": 0.724,
+     "ci95": [
+      0.671,
+      0.78
+     ],
+     "pairs": 9159,
+     "steps": 43
+    },
+    "same_size": {
+     "auc": 0.506,
+     "ci95": [
+      0.473,
+      0.541
+     ],
+     "pairs": 794,
+     "steps": 41
+    },
+    "against": {
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.013,
+       "ci95": [
+        -0.092,
+        0.132
+       ]
+      },
+      "any_size": {
+       "gain": 0.034,
+       "ci95": [
+        -0.025,
+        0.098
+       ]
+      },
+      "same_size": {
+       "gain": -0.033,
+       "ci95": [
+        -0.111,
+        0.047
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.092,
+       "ci95": [
+        0.029,
+        0.164
+       ]
+      },
+      "any_size": {
+       "gain": 0.022,
+       "ci95": [
+        0.004,
+        0.043
+       ]
+      },
+      "same_size": {
+       "gain": 0.04,
+       "ci95": [
+        -0.03,
+        0.118
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.039,
+       "ci95": [
+        -0.132,
+        0.043
+       ]
+      },
+      "any_size": {
+       "gain": -0.019,
+       "ci95": [
+        -0.054,
+        0.011
+       ]
+      },
+      "same_size": {
+       "gain": -0.107,
+       "ci95": [
+        -0.198,
+        -0.018
+       ]
+      }
+     }
+    }
+   },
+   "kb_heuristic": {
+    "caught": 34,
+    "bugs": 76,
+    "any_size": {
+     "auc": 0.691,
+     "ci95": [
+      0.641,
+      0.737
+     ],
+     "pairs": 9159,
+     "steps": 43
+    },
+    "same_size": {
+     "auc": 0.539,
+     "ci95": [
+      0.462,
+      0.623
+     ],
+     "pairs": 794,
+     "steps": 41
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.013,
+       "ci95": [
+        -0.132,
+        0.095
+       ]
+      },
+      "any_size": {
+       "gain": -0.034,
+       "ci95": [
+        -0.098,
+        0.025
+       ]
+      },
+      "same_size": {
+       "gain": 0.033,
+       "ci95": [
+        -0.047,
+        0.113
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.079,
+       "ci95": [
+        -0.014,
+        0.17
+       ]
+      },
+      "any_size": {
+       "gain": -0.011,
+       "ci95": [
+        -0.071,
+        0.04
+       ]
+      },
+      "same_size": {
+       "gain": 0.072,
+       "ci95": [
+        -0.003,
+        0.153
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.053,
+       "ci95": [
+        -0.19,
+        0.068
+       ]
+      },
+      "any_size": {
+       "gain": -0.052,
+       "ci95": [
+        -0.126,
+        0.005
+       ]
+      },
+      "same_size": {
+       "gain": -0.074,
+       "ci95": [
+        -0.198,
+        0.038
+       ]
+      }
+     }
+    }
+   },
+   "kb_change": {
+    "caught": 28,
+    "bugs": 76,
+    "any_size": {
+     "auc": 0.702,
+     "ci95": [
+      0.655,
+      0.753
+     ],
+     "pairs": 9159,
+     "steps": 43
+    },
+    "same_size": {
+     "auc": 0.467,
+     "ci95": [
+      0.395,
+      0.547
+     ],
+     "pairs": 794,
+     "steps": 41
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.092,
+       "ci95": [
+        -0.163,
+        -0.029
+       ]
+      },
+      "any_size": {
+       "gain": -0.022,
+       "ci95": [
+        -0.042,
+        -0.004
+       ]
+      },
+      "same_size": {
+       "gain": -0.04,
+       "ci95": [
+        -0.118,
+        0.031
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": -0.079,
+       "ci95": [
+        -0.169,
+        0.014
+       ]
+      },
+      "any_size": {
+       "gain": 0.011,
+       "ci95": [
+        -0.04,
+        0.071
+       ]
+      },
+      "same_size": {
+       "gain": -0.072,
+       "ci95": [
+        -0.152,
+        0.003
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.132,
+       "ci95": [
+        -0.231,
+        -0.038
+       ]
+      },
+      "any_size": {
+       "gain": -0.041,
+       "ci95": [
+        -0.074,
+        -0.01
+       ]
+      },
+      "same_size": {
+       "gain": -0.147,
+       "ci95": [
+        -0.244,
+        -0.053
+       ]
+      }
+     }
+    }
+   },
+   "kb_bugs": {
+    "caught": 38,
+    "bugs": 76,
+    "any_size": {
+     "auc": 0.743,
+     "ci95": [
+      0.707,
+      0.786
+     ],
+     "pairs": 9159,
+     "steps": 43
+    },
+    "same_size": {
+     "auc": 0.613,
+     "ci95": [
+      0.519,
+      0.703
+     ],
+     "pairs": 794,
+     "steps": 41
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.039,
+       "ci95": [
+        -0.042,
+        0.132
+       ]
+      },
+      "any_size": {
+       "gain": 0.019,
+       "ci95": [
+        -0.011,
+        0.055
+       ]
+      },
+      "same_size": {
+       "gain": 0.107,
+       "ci95": [
+        0.02,
+        0.198
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.053,
+       "ci95": [
+        -0.068,
+        0.191
+       ]
+      },
+      "any_size": {
+       "gain": 0.052,
+       "ci95": [
+        -0.004,
+        0.126
+       ]
+      },
+      "same_size": {
+       "gain": 0.074,
+       "ci95": [
+        -0.037,
+        0.198
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.132,
+       "ci95": [
+        0.038,
+        0.232
+       ]
+      },
+      "any_size": {
+       "gain": 0.041,
+       "ci95": [
+        0.01,
+        0.074
+       ]
+      },
+      "same_size": {
+       "gain": 0.147,
+       "ci95": [
+        0.054,
+        0.246
+       ]
+      }
+     }
+    }
+   }
+  },
+  "qutebrowser__qutebrowser": {
+   "size": {
+    "caught": 21,
+    "bugs": 38,
+    "any_size": {
+     "auc": 0.767,
+     "ci95": [
+      0.701,
+      0.83
+     ],
+     "pairs": 6477,
+     "steps": 27
+    },
+    "same_size": {
+     "auc": 0.501,
+     "ci95": [
+      0.452,
+      0.549
+     ],
+     "pairs": 567,
+     "steps": 27
+    },
+    "against": {
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.105,
+       "ci95": [
+        -0.073,
+        0.286
+       ]
+      },
+      "any_size": {
+       "gain": 0.081,
+       "ci95": [
+        0.011,
+        0.156
+       ]
+      },
+      "same_size": {
+       "gain": 0.019,
+       "ci95": [
+        -0.132,
+        0.179
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.026,
+       "ci95": [
+        -0.095,
+        0.182
+       ]
+      },
+      "any_size": {
+       "gain": -0.009,
+       "ci95": [
+        -0.036,
+        0.026
+       ]
+      },
+      "same_size": {
+       "gain": -0.063,
+       "ci95": [
+        -0.171,
+        0.069
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": 0.026,
+       "ci95": [
+        -0.103,
+        0.171
+       ]
+      },
+      "any_size": {
+       "gain": -0.023,
+       "ci95": [
+        -0.052,
+        0.022
+       ]
+      },
+      "same_size": {
+       "gain": -0.122,
+       "ci95": [
+        -0.23,
+        0.024
+       ]
+      }
+     }
+    }
+   },
+   "kb_heuristic": {
+    "caught": 17,
+    "bugs": 38,
+    "any_size": {
+     "auc": 0.686,
+     "ci95": [
+      0.598,
+      0.786
+     ],
+     "pairs": 6477,
+     "steps": 27
+    },
+    "same_size": {
+     "auc": 0.481,
+     "ci95": [
+      0.37,
+      0.622
+     ],
+     "pairs": 567,
+     "steps": 27
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.105,
+       "ci95": [
+        -0.281,
+        0.074
+       ]
+      },
+      "any_size": {
+       "gain": -0.081,
+       "ci95": [
+        -0.154,
+        -0.01
+       ]
+      },
+      "same_size": {
+       "gain": -0.019,
+       "ci95": [
+        -0.176,
+        0.133
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": -0.079,
+       "ci95": [
+        -0.234,
+        0.097
+       ]
+      },
+      "any_size": {
+       "gain": -0.089,
+       "ci95": [
+        -0.153,
+        -0.017
+       ]
+      },
+      "same_size": {
+       "gain": -0.083,
+       "ci95": [
+        -0.205,
+        0.092
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.079,
+       "ci95": [
+        -0.244,
+        0.091
+       ]
+      },
+      "any_size": {
+       "gain": -0.104,
+       "ci95": [
+        -0.19,
+        -0.017
+       ]
+      },
+      "same_size": {
+       "gain": -0.141,
+       "ci95": [
+        -0.31,
+        0.035
+       ]
+      }
+     }
+    }
+   },
+   "kb_change": {
+    "caught": 20,
+    "bugs": 38,
+    "any_size": {
+     "auc": 0.776,
+     "ci95": [
+      0.718,
+      0.835
+     ],
+     "pairs": 6477,
+     "steps": 27
+    },
+    "same_size": {
+     "auc": 0.564,
+     "ci95": [
+      0.476,
+      0.65
+     ],
+     "pairs": 567,
+     "steps": 27
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.026,
+       "ci95": [
+        -0.182,
+        0.098
+       ]
+      },
+      "any_size": {
+       "gain": 0.009,
+       "ci95": [
+        -0.026,
+        0.036
+       ]
+      },
+      "same_size": {
+       "gain": 0.063,
+       "ci95": [
+        -0.067,
+        0.172
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.079,
+       "ci95": [
+        -0.097,
+        0.235
+       ]
+      },
+      "any_size": {
+       "gain": 0.089,
+       "ci95": [
+        0.017,
+        0.154
+       ]
+      },
+      "same_size": {
+       "gain": 0.083,
+       "ci95": [
+        -0.089,
+        0.209
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": 0.0,
+       "ci95": [
+        -0.132,
+        0.132
+       ]
+      },
+      "any_size": {
+       "gain": -0.015,
+       "ci95": [
+        -0.047,
+        0.024
+       ]
+      },
+      "same_size": {
+       "gain": -0.058,
+       "ci95": [
+        -0.172,
+        0.055
+       ]
+      }
+     }
+    }
+   },
+   "kb_bugs": {
+    "caught": 20,
+    "bugs": 38,
+    "any_size": {
+     "auc": 0.79,
+     "ci95": [
+      0.713,
+      0.858
+     ],
+     "pairs": 6477,
+     "steps": 27
+    },
+    "same_size": {
+     "auc": 0.623,
+     "ci95": [
+      0.503,
+      0.716
+     ],
+     "pairs": 567,
+     "steps": 27
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.026,
+       "ci95": [
+        -0.167,
+        0.103
+       ]
+      },
+      "any_size": {
+       "gain": 0.023,
+       "ci95": [
+        -0.021,
+        0.052
+       ]
+      },
+      "same_size": {
+       "gain": 0.122,
+       "ci95": [
+        -0.024,
+        0.231
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.079,
+       "ci95": [
+        -0.091,
+        0.245
+       ]
+      },
+      "any_size": {
+       "gain": 0.104,
+       "ci95": [
+        0.018,
+        0.191
+       ]
+      },
+      "same_size": {
+       "gain": 0.141,
+       "ci95": [
+        -0.034,
+        0.311
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.0,
+       "ci95": [
+        -0.132,
+        0.132
+       ]
+      },
+      "any_size": {
+       "gain": 0.015,
+       "ci95": [
+        -0.024,
+        0.047
+       ]
+      },
+      "same_size": {
+       "gain": 0.058,
+       "ci95": [
+        -0.055,
+        0.172
+       ]
+      }
+     }
+    }
+   }
+  },
+  "yt-dlp__yt-dlp": {
+   "size": {
+    "caught": 69,
+    "bugs": 194,
+    "any_size": {
+     "auc": 0.654,
+     "ci95": [
+      0.619,
+      0.69
+     ],
+     "pairs": 18562,
+     "steps": 57
+    },
+    "same_size": {
+     "auc": 0.519,
+     "ci95": [
+      0.494,
+      0.543
+     ],
+     "pairs": 1405,
+     "steps": 57
+    },
+    "against": {
+     "kb_heuristic": {
+      "caught": {
+       "gain": -0.046,
+       "ci95": [
+        -0.104,
+        0.018
+       ]
+      },
+      "any_size": {
+       "gain": -0.024,
+       "ci95": [
+        -0.056,
+        0.004
+       ]
+      },
+      "same_size": {
+       "gain": -0.065,
+       "ci95": [
+        -0.127,
+        -0.003
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": -0.036,
+       "ci95": [
+        -0.09,
+        0.017
+       ]
+      },
+      "any_size": {
+       "gain": -0.003,
+       "ci95": [
+        -0.02,
+        0.012
+       ]
+      },
+      "same_size": {
+       "gain": -0.013,
+       "ci95": [
+        -0.079,
+        0.046
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.155,
+       "ci95": [
+        -0.21,
+        -0.101
+       ]
+      },
+      "any_size": {
+       "gain": -0.043,
+       "ci95": [
+        -0.061,
+        -0.023
+       ]
+      },
+      "same_size": {
+       "gain": -0.118,
+       "ci95": [
+        -0.171,
+        -0.06
+       ]
+      }
+     }
+    }
+   },
+   "kb_heuristic": {
+    "caught": 78,
+    "bugs": 194,
+    "any_size": {
+     "auc": 0.679,
+     "ci95": [
+      0.639,
+      0.721
+     ],
+     "pairs": 18562,
+     "steps": 57
+    },
+    "same_size": {
+     "auc": 0.584,
+     "ci95": [
+      0.532,
+      0.64
+     ],
+     "pairs": 1405,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.046,
+       "ci95": [
+        -0.017,
+        0.106
+       ]
+      },
+      "any_size": {
+       "gain": 0.024,
+       "ci95": [
+        -0.004,
+        0.056
+       ]
+      },
+      "same_size": {
+       "gain": 0.065,
+       "ci95": [
+        0.005,
+        0.128
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.01,
+       "ci95": [
+        -0.041,
+        0.062
+       ]
+      },
+      "any_size": {
+       "gain": 0.021,
+       "ci95": [
+        -0.001,
+        0.047
+       ]
+      },
+      "same_size": {
+       "gain": 0.052,
+       "ci95": [
+        0.004,
+        0.098
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.108,
+       "ci95": [
+        -0.164,
+        -0.049
+       ]
+      },
+      "any_size": {
+       "gain": -0.018,
+       "ci95": [
+        -0.046,
+        0.012
+       ]
+      },
+      "same_size": {
+       "gain": -0.053,
+       "ci95": [
+        -0.101,
+        0.003
+       ]
+      }
+     }
+    }
+   },
+   "kb_change": {
+    "caught": 76,
+    "bugs": 194,
+    "any_size": {
+     "auc": 0.657,
+     "ci95": [
+      0.623,
+      0.692
+     ],
+     "pairs": 18562,
+     "steps": 57
+    },
+    "same_size": {
+     "auc": 0.532,
+     "ci95": [
+      0.48,
+      0.588
+     ],
+     "pairs": 1405,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.036,
+       "ci95": [
+        -0.016,
+        0.091
+       ]
+      },
+      "any_size": {
+       "gain": 0.003,
+       "ci95": [
+        -0.012,
+        0.02
+       ]
+      },
+      "same_size": {
+       "gain": 0.013,
+       "ci95": [
+        -0.045,
+        0.079
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": -0.01,
+       "ci95": [
+        -0.062,
+        0.041
+       ]
+      },
+      "any_size": {
+       "gain": -0.021,
+       "ci95": [
+        -0.047,
+        0.001
+       ]
+      },
+      "same_size": {
+       "gain": -0.052,
+       "ci95": [
+        -0.097,
+        -0.004
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.119,
+       "ci95": [
+        -0.168,
+        -0.074
+       ]
+      },
+      "any_size": {
+       "gain": -0.04,
+       "ci95": [
+        -0.057,
+        -0.022
+       ]
+      },
+      "same_size": {
+       "gain": -0.105,
+       "ci95": [
+        -0.158,
+        -0.046
+       ]
+      }
+     }
+    }
+   },
+   "kb_bugs": {
+    "caught": 99,
+    "bugs": 194,
+    "any_size": {
+     "auc": 0.697,
+     "ci95": [
+      0.662,
+      0.73
+     ],
+     "pairs": 18562,
+     "steps": 57
+    },
+    "same_size": {
+     "auc": 0.637,
+     "ci95": [
+      0.59,
+      0.685
+     ],
+     "pairs": 1405,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.155,
+       "ci95": [
+        0.101,
+        0.211
+       ]
+      },
+      "any_size": {
+       "gain": 0.043,
+       "ci95": [
+        0.024,
+        0.061
+       ]
+      },
+      "same_size": {
+       "gain": 0.118,
+       "ci95": [
+        0.061,
+        0.171
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.108,
+       "ci95": [
+        0.05,
+        0.164
+       ]
+      },
+      "any_size": {
+       "gain": 0.018,
+       "ci95": [
+        -0.012,
+        0.046
+       ]
+      },
+      "same_size": {
+       "gain": 0.053,
+       "ci95": [
+        -0.002,
+        0.101
+       ]
+      }
+     },
+     "kb_change": {
+      "caught": {
+       "gain": 0.119,
+       "ci95": [
+        0.074,
+        0.169
+       ]
+      },
+      "any_size": {
+       "gain": 0.04,
+       "ci95": [
+        0.023,
+        0.057
+       ]
+      },
+      "same_size": {
+       "gain": 0.105,
+       "ci95": [
+        0.046,
+        0.159
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "weights": {
+  "django__django": {
+   "lines": 0.619,
+   "added": 0.245,
+   "deleted": 0.55,
+   "code_files": 0.042,
+   "hunks": 0.639,
+   "spread": 0.123,
+   "moved": 0.146,
+   "rewritten": -0.316,
+   "branches": 0.389,
+   "branches_removed": 0.11,
+   "branch_share": 0.539,
+   "defs_removed": -0.033,
+   "defs_added": 0.162,
+   "new_file": -0.325,
+   "returns": 0.302,
+   "exceptions": 0.183,
+   "nones": 0.243,
+   "import_share": -0.116,
+   "string_share": -0.331,
+   "test_lines": 0.251,
+   "no_tests": -0.176,
+   "doc_lines": 0.725,
+   "message_length": 0.749,
+   "says_added": -0.186,
+   "says_refactor": 0.421,
+   "says_cleanup": -0.46,
+   "says_faster": 0.372,
+   "says_fixed": -0.04,
+   "says_version": -0.113,
+   "size_curve": 0.827
+  },
+  "gentoo__portage": {
+   "lines": 1.096,
+   "added": 0.156,
+   "deleted": 0.472,
+   "code_files": 0.097,
+   "hunks": 0.401,
+   "spread": 0.077,
+   "moved": 0.154,
+   "rewritten": -0.311,
+   "branches": 0.294,
+   "branches_removed": 0.238,
+   "branch_share": 0.219,
+   "defs_removed": -0.027,
+   "defs_added": 0.324,
+   "new_file": -0.212,
+   "returns": 0.318,
+   "exceptions": 0.023,
+   "nones": 0.121,
+   "import_share": -0.09,
+   "string_share": -0.477,
+   "test_lines": 0.691,
+   "no_tests": -0.187,
+   "doc_lines": 0.674,
+   "message_length": 0.471,
+   "says_added": -0.392,
+   "says_refactor": 0.423,
+   "says_cleanup": -0.52,
+   "says_faster": 0.145,
+   "says_fixed": 0.03,
+   "says_version": -0.256,
+   "size_curve": 0.503
+  },
+  "mesonbuild__meson": {
+   "lines": 0.804,
+   "added": 0.206,
+   "deleted": 0.638,
+   "code_files": 0.087,
+   "hunks": 0.794,
+   "spread": 0.098,
+   "moved": 0.15,
+   "rewritten": -0.244,
+   "branches": 0.252,
+   "branches_removed": -0.231,
+   "branch_share": 0.331,
+   "defs_removed": -0.117,
+   "defs_added": 0.28,
+   "new_file": -0.041,
+   "returns": 0.216,
+   "exceptions": 0.287,
+   "nones": 0.176,
+   "import_share": -0.193,
+   "string_share": -0.449,
+   "test_lines": 0.575,
+   "no_tests": -0.071,
+   "doc_lines": 0.577,
+   "message_length": 0.918,
+   "says_added": -0.091,
+   "says_refactor": 0.266,
+   "says_cleanup": -0.453,
+   "says_faster": 0.161,
+   "says_fixed": 0.011,
+   "says_version": -0.305,
+   "size_curve": 0.556
+  },
+  "qutebrowser__qutebrowser": {
+   "lines": 0.822,
+   "added": 0.189,
+   "deleted": 0.516,
+   "code_files": 0.015,
+   "hunks": 0.667,
+   "spread": 0.033,
+   "moved": 0.148,
+   "rewritten": -0.294,
+   "branches": 0.366,
+   "branches_removed": 0.043,
+   "branch_share": 0.288,
+   "defs_removed": -0.113,
+   "defs_added": 0.2,
+   "new_file": -0.343,
+   "returns": 0.305,
+   "exceptions": 0.195,
+   "nones": 0.169,
+   "import_share": 0.061,
+   "string_share": -0.477,
+   "test_lines": 0.69,
+   "no_tests": -0.184,
+   "doc_lines": 0.402,
+   "message_length": 0.853,
+   "says_added": -0.228,
+   "says_refactor": 0.339,
+   "says_cleanup": -0.49,
+   "says_faster": 0.26,
+   "says_fixed": -0.077,
+   "says_version": -0.197,
+   "size_curve": 0.666
+  },
+  "yt-dlp__yt-dlp": {
+   "lines": 1.316,
+   "added": 0.367,
+   "deleted": 0.504,
+   "code_files": -0.086,
+   "hunks": 0.667,
+   "spread": -0.086,
+   "moved": 0.041,
+   "rewritten": -0.36,
+   "branches": 0.363,
+   "branches_removed": 0.022,
+   "branch_share": 0.106,
+   "defs_removed": -0.124,
+   "defs_added": 0.223,
+   "new_file": -0.216,
+   "returns": 0.203,
+   "exceptions": 0.101,
+   "nones": 0.012,
+   "import_share": 0.071,
+   "string_share": -0.231,
+   "test_lines": 0.58,
+   "no_tests": -0.166,
+   "doc_lines": 0.265,
+   "message_length": 0.974,
+   "says_added": -0.193,
+   "says_refactor": 0.308,
+   "says_cleanup": -0.445,
+   "says_faster": 0.204,
+   "says_fixed": 0.018,
+   "says_version": -0.182,
+   "size_curve": 0.484
+  }
+ }
+}

@@ -51,12 +51,12 @@ def classify(oracle, fix) -> str:
 
 
 def bug_coverage(db_path, repo, res, window_days=180, lookback_days=30, top_frac=0.2, budgets=(0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0),
-                 tokens_per_commit=None, examples=12, watch_steps=None):
+                 tokens_per_commit=None, examples=12, watch_steps=None, szz="basic"):
     """watch_steps: the steps of a `tm watch` run on the same repo. Then, for fixes of bugs that no
     commit-level warning could reach (introduced before the lookback), we also count how many touched a
     file that an open systemic finding pointed at, at the latest watch step <= T."""
     from .groundtruth import Oracle
-    oracle = Oracle(db_path, repo)
+    oracle = Oracle(db_path, repo, szz=szz)
     preds = sorted({n for s in res["steps"] for n in s.get("by_predictor", {})})
     by_cat = defaultdict(lambda: {"bugs": 0, **{p: 0 for p in preds}})
     reach = Counter()

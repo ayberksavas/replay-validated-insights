@@ -10,7 +10,8 @@ tm replay pallets/click --from 2021-01-01 --to 2025-06-01 --every-days 60   # JS
 python -m pytest tests
 ```
 Useful flags (`replay` and `demo`):
-- `--predictors random,most_changed_files,kb_heuristic,claude_insight` (demo default includes `claude_insight`).
+- `--predictors random,largest_change,most_changed_files,kb_heuristic,claude_insight` (demo default includes `claude_insight`).
+- `python -m timemachine.metrics run.json --db data/<slug>/tm.db`: rescore a saved `--json` run (pooled scores, the same-size ranking, and what `largest_change` would have caught).
 - `--llm auto|live|dry-run`: `auto` calls Claude only when credentials exist. `dry-run` makes no calls and falls back to the KB heuristic, but still reports what would be sent.
 - `--model claude-opus-5-5` (default), `--token-budget 300000` (Claude stops being called after this; the run continues on the heuristic).
 - Responses are cached in `data/<slug>/llm_cache.jsonl`; re-running the same replay costs 0 tokens.

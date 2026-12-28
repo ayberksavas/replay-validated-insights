@@ -27,7 +27,7 @@ from ..timeline import Timeline
 
 # The only modules that exist inside the sandbox.
 SANDBOX_MODULES = ("__init__.py", "store.py", "predictor.py", "heuristics.py", "insight.py",
-                   "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py", "kb/facts.py", "kb/suggest.py",
+                   "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py", "kb/evidence.py", "kb/bugs.py", "kb/learn.py", "kb/change_facts.py", "kb/bug_weights.py", "kb/facts.py", "kb/suggest.py",
                    "sandbox/__init__.py", "sandbox/jail.py", "sandbox/worker.py",
                    "system/__init__.py", "system/watcher.py", "system/arch.py", "system/systemic.py",
                    "system/writer.py", "system/monitor.py", "system/testwriter.py", "system/lessons.py", "system/wikisearch.py")
@@ -121,7 +121,7 @@ def _inside(path, root):
 class SandboxHost:
     def __init__(self, db_path, repo, predictor="kb_heuristic", options=None, root=None, llm=None,
                  code_snapshot=False, timeline: Timeline | None = None, runtime="process", image=DEFAULT_IMAGE,
-                 memory_path=None, system=None, audit_dir=None):
+                 memory_path=None, system=None, audit_dir=None, leak_guard=True, prompt_log=None, szz="basic"):
         """runtime: "process" (local python -I + audit-hook jail) or "docker" (the same worker inside a
         container: no network, read-only root fs, no capabilities, unprivileged user, jail still on).
         system: options for the in-sandbox monitoring system (Watcher, architecture, findings, Writer),
@@ -129,7 +129,9 @@ class SandboxHost:
         code_snapshot = code_snapshot or system is not None
         require_repo(repo)
         self._repo, self._db_path = os.path.abspath(repo), os.path.abspath(db_path)
-        self.root = os.path.abspath(root or tempfile.mkdtemp(prefix=f"tm_sandbox_{predictor}_"))
+        # realpath: on macOS the temp folder is a link (/var -> /private/var), and the jail would block the sandbox's own
+        # modules when they are imported after it starts
+        self.root = os.path.realpath(root or tempfile.mkdtemp(prefix=f"tm_sandbox_{predictor}_"))
         for secret in (self._repo, self._db_path):
             if _inside(secret, self.root):
                 raise ValueError(f"sandbox dir {self.root} would contain {secret}; pick a dir outside the data")
@@ -141,7 +143,12 @@ class SandboxHost:
         self.llm = llm
         self.memory_path, self._warm = memory_path, memory_path is None   # per-repo notebook (JSONL), see kb/memory.py
         self.stats = Counter()
-        self._szz = {}
+        # every prompt is checked against the full history before it leaves for the LLM (leakguard.py);
+        # prompt_log: JSONL audit of every prompt, its step T and the check's result
+        self.leak_guard, self.prompt_log = leak_guard, prompt_log
+        self._asked = ()          # title of the issue similar() is asking about right now: not a leak
+        self._served = set()      # long lines of code served for released commits (LeakGuard: written before T)
+        self._szz, self.szz = {}, szz      # szz: the oracle's tracing rule, so outcomes seen at T match the labels
         self.code = IncrementalSnapshot(self._repo, os.path.join(self.root, "code")) if code_snapshot else None
         # the audit trail lives OUTSIDE the sandbox dir: the system under test can write inside its own dir
         self.audit_dir = os.path.abspath(audit_dir or audit_dir_for(self.root))
@@ -193,6 +200,23 @@ class SandboxHost:
                 raise SandboxError(r["error"])
             return r["result"]
 
+    def _remember(self, text):
+        """Keep the long lines of code served to the sandbox (all from released commits) for the LeakGuard."""
+        from ..leakguard import MIN_TEXT
+        for line in text.splitlines():
+            s = (line[1:] if line[:1] in "+- " else line).strip()
+            if len(s) >= MIN_TEXT:
+                self._served.add(s)
+        return text
+
+    def _py_attrs(self):
+        """A git attributes file (host side, outside the sandbox) that turns on git's Python diff driver."""
+        path = os.path.join(self.audit_dir, "py.gitattributes")
+        if not os.path.exists(path):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("*.py diff=python\n*.pyi diff=python\n")
+        return path.replace(os.sep, "/")
+
     def _log_tail(self):
         self._log.flush()
         try:
@@ -213,19 +237,45 @@ class SandboxHost:
                     return {"error": f"LeakageError: commit {sha[:12]} is not visible at T={self.timeline.as_of}"}
                 self.stats["git_" + op] += 1
                 self.audit.request(self.timeline.as_of, op, "ok", sha=sha, path=r.get("path"))
+                if op == "diff" and r.get("whole"):
+                    # every changed function shown whole (git --function-context with the python diff driver)
+                    return {"result": self._remember(run_git(self._repo, "-c", f"core.attributesFile={self._py_attrs()}",
+                                                             "show", "--format=", "-W", "--no-color", sha))}
+                if op == "diff" and r.get("funcs"):
+                    # no context lines, and hunk headers name the enclosing Python function or method (git's
+                    # python diff driver), so the sandbox can tell which functions a released commit changed
+                    return {"result": self._remember(run_git(self._repo, "-c", f"core.attributesFile={self._py_attrs()}",
+                                                             "show", "--format=", "-U0", "--no-color", sha))}
                 if op == "diff":
-                    return {"result": run_git(self._repo, "show", "--format=", "-U3", "--no-color", sha)}
+                    return {"result": self._remember(run_git(self._repo, "show", "--format=", "-U3", "--no-color", sha))}
                 if op == "introducers":
                     if sha not in self._szz:
-                        self._szz[sha] = sorted(szz_introducers(self._repo, sha))
+                        self._szz[sha] = sorted(szz_introducers(self._repo, sha, meta=self.szz == "meta"))
                     return {"result": self._szz[sha]}
-                return {"result": run_git(self._repo, "show", f"{sha}:{r['path']}")}
+                return {"result": self._remember(run_git(self._repo, "show", f"{sha}:{r['path']}"))}
             if op == "llm":
                 self.stats["llm_requests"] += 1
-                self.audit.llm(self.timeline.as_of, r["request"])
+                req = r["request"]
+                self.audit.llm(self.timeline.as_of, req)     # the trail keeps refused prompts too
+                check = None
+                if self.leak_guard:
+                    from ..leakguard import LeakGuard
+                    guard = LeakGuard.for_events(self.timeline._ev)
+                    prompt = f"{req.get('system', '')}\n{req.get('user', '')}"
+                    check = guard.scan(prompt, self.timeline.as_of, self._asked)
+                    in_code = tuple(t for t in check["texts"] if any(t in line for line in self._served))
+                    if in_code:     # the "future" text is a line of code that existed at T: a later title quoted it
+                        check = guard.scan(prompt, self.timeline.as_of, self._asked + in_code)
+                        check["in_released_code"] = [t[:80] for t in in_code]
+                        self.stats["llm_guard_code_quotes"] += 1
+                    if check["blocking"]:
+                        self.stats["llm_blocked_leak"] += 1
+                self._log_prompt(req, check)
+                if check and check["blocking"]:
+                    return {"result": {"text": None, "skipped": "leak_guard", "hits": check["blocking"][:5]}}
                 if self.llm is None:
                     return {"result": {"text": None, "skipped": "no-llm"}}
-                return {"result": self.llm.call(r["request"])}
+                return {"result": self.llm.call(req)}
         except Exception as e:  # noqa: BLE001 - report to the sandbox, keep the run going
             return {"error": f"{type(e).__name__}: {e}"}
         return {"error": f"unknown rpc {op!r}"}
@@ -285,7 +335,11 @@ class SandboxHost:
 
     def similar(self, issue: dict, k: int):
         q = {"number": issue["number"], "title": issue["title"], "body": issue.get("body") or ""}
-        return [Flag(*f) for f in self._call({"op": "similar", "issue": q, "k": k})]
+        self._asked = ((issue["title"] or "").strip(),)   # it opens just after T, so the guard would refuse it
+        try:
+            return [Flag(*f) for f in self._call({"op": "similar", "issue": q, "k": k})]
+        finally:
+            self._asked = ()
 
     def predict_change(self, task: dict, k: int, knowledge: str | None = None) -> dict:
         """task = {"kind": "issue"|"pr", "number": N}: only a reference; the sandbox reads the words itself.
@@ -295,6 +349,17 @@ class SandboxHost:
 
     def worker_stats(self) -> dict:
         return self._call({"op": "stats"})
+
+    def _log_prompt(self, req, check):
+        if not self.prompt_log:
+            return
+        import hashlib
+        entry = {"T": self.timeline.as_of, "predictor": self.predictor if hasattr(self, "predictor") else None,
+                 "tag": req.get("tag"), "chars": len(req.get("system", "")) + len(req.get("user", "")),
+                 "system_sha": hashlib.sha256(req.get("system", "").encode()).hexdigest()[:16],
+                 "user": req.get("user", ""), "leak_check": check}
+        with open(self.prompt_log, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry) + "\n")
 
     def wiki(self, dest: str) -> int:
         """Mirror the pages the Writer changed since the last call into `dest` (host side)."""
@@ -355,7 +420,8 @@ class SandboxHost:
                 self.audit_summary = scan(self.audit_dir, self._db_path)
                 s = self.audit_summary
                 print(f"audit: {s['high']} HIGH, {s['warn']} warnings, {s['requests']} host requests, "
-                      f"{s['prompts']} prompts -> {self.audit_dir}", file=sys.stderr)
+                      f"{s['prompts']} prompts ({self.stats['llm_blocked_leak']} refused by LeakGuard) -> {self.audit_dir}",
+                      file=sys.stderr)
             except Exception as e:  # noqa: BLE001
                 print(f"audit: scan failed ({type(e).__name__}: {e}); trail kept in {self.audit_dir}", file=sys.stderr)
 

@@ -1,0 +1,6 @@
+data/mesonbuild__meson: 9954 code commits, 76 bugs (named labels)
+  size          caught in top 20%: 35/76  AUC 0.724  same size 0.506
+  kb_heuristic  caught in top 20%: 34/76  AUC 0.691  same size 0.539
+  kb_change     caught in top 20%: 28/76  AUC 0.702  same size 0.467
+  kb_change vs kb_heuristic: caught -0.079 [-0.167, +0.014]; any_size +0.011 [-0.039, +0.069]; same_size -0.072 [-0.148, +0.005]
+  kb_change vs size: caught -0.092 [-0.163, -0.028]; any_size -0.022 [-0.041, -0.004]; same_size -0.040 [-0.111, +0.036]

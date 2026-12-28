@@ -25,7 +25,7 @@ import re
 import zlib
 from collections import Counter
 
-from .heuristics import KBHeuristic
+from .heuristics import KBHeuristic, KBHistory
 from .kb.facts import index_facts, own_numbers
 from .kb.suggest import FileSuggester
 from .predictor import Flag, task_text
@@ -66,6 +66,65 @@ documentation and build/CI changes score low.
 Calibrate across the batch: typically only about one commit in five is later traced to a bug. Use \
 the whole 0-100 range and make the scores rank the packets; do not give everything a middle value. \
 Return exactly one entry per packet id, using the ids as given."""
+
+EVIDENCE_SYSTEM = """
+
+Packets also carry history from this repository, all from before your review:
+- functions changed: each function the commit changed, with how many earlier commits / bug fixes touched that same \
+function in the last two years (`12c/4f`). A function that keeps being fixed is fragile.
+- earlier fix in <function>: a bug fix in the same function, before or after this commit, with the lines it \
+changed. Read it as precedent: does this commit write the same kind of logic that had to be fixed there before, \
+or undo what a fix did?
+- bugs traced to these functions before: how many past bugs (fixes traced back to the commit that caused them) \
+lived in each changed function, and their types.
+- similar past bug b<n>: a past bug of this repository whose buggy and fixed lines look most like this diff: what \
+was written (bug: -), how it was fixed (fix: +), the fix's subject and issue. Does this commit make the same \
+mistake again, or does it touch code where that kind of mistake happens?
+- already traced: a bug fix released after this commit changed lines it wrote, so at least one bug from it is \
+known. Follow-up fixes to the same change are common.
+- usually changed together, not in this commit: files that changed together with these files most of the time \
+(k of n changes) but were left out, often the matching test or a sibling module. An incomplete change is a classic \
+source of bugs and of missing tests.
+- PR / reviewers said / addresses issue: the pull request's description, review comments written before the \
+merge, and the issues it closes with their labels and the start of their text. Does the code do what the issue \
+asks? Did a reviewer raise a concern that the code does not answer?
+- the diff shows each changed function whole: unchanged lines start with a space. Check the changed lines against \
+the rest of the function: conditions, early returns, None and empty cases, types, units, off-by-one.
+A later bug fix is traced back to this commit when it changes lines this commit wrote. Weigh how much new or \
+rewritten logic the commit adds together with how likely that logic is wrong, judged from the code and the \
+history above."""
+
+KINDS = ["feature", "bugfix", "refactor", "mechanical", "tests_docs", "build_ci", "revert"]
+AREAS = ["error_handling", "parsing", "concurrency", "platform", "api_contract", "data_model", "defaults_config",
+         "performance", "security"]
+
+STRUCTURED_SYSTEM = """
+
+Answer with these fields for every packet (they replace risk):
+- defect (integer 0-100): how likely this commit introduced a defect that a later bug-fix commit will repair (the \
+fix would change lines this commit wrote). Same meaning and calibration as risk above.
+- needs_tests (integer 0-100): as above.
+- kind: feature, bugfix, refactor, mechanical (renames, moves, formatting, version bumps, generated code), \
+tests_docs, build_ci or revert.
+- areas: the risky areas the changed logic touches, zero to three of: error_handling, parsing, concurrency, \
+platform, api_contract, data_model, defaults_config, performance, security.
+- incomplete: true when callers, tests, docs or sibling code that should change together with it were left \
+inconsistent.
+- resembles: the id of a similar past bug in the packet (like b12) that this change repeats, or "" if none does.
+- why: at most 12 words naming the main reason."""
+
+COMMIT_SCHEMA_V2 = {
+    "type": "object",
+    "properties": {"commits": {"type": "array", "items": {
+        "type": "object",
+        "properties": {"id": {"type": "string"}, "defect": {"type": "integer"}, "needs_tests": {"type": "integer"},
+                       "kind": {"type": "string", "enum": KINDS},
+                       "areas": {"type": "array", "items": {"type": "string", "enum": AREAS}},
+                       "incomplete": {"type": "boolean"}, "resembles": {"type": "string"}, "why": {"type": "string"}},
+        "required": ["id", "defect", "needs_tests", "kind", "areas", "incomplete", "resembles", "why"],
+        "additionalProperties": False}}},
+    "required": ["commits"], "additionalProperties": False,
+}
 
 FULL_DIFF_SYSTEM = """
 
@@ -161,8 +220,9 @@ def clip(text, n):
     return text if len(text) <= n else text[: n - 1] + "…"
 
 
-def compact_diff(diff: str, keep, max_lines=40, per_file=12, width=110) -> tuple[str, int]:
-    """Changed code lines only. Returns (text, number of changed lines left out)."""
+def compact_diff(diff: str, keep, max_lines=40, per_file=12, width=110, context=False) -> tuple[str, int]:
+    """Changed code lines only (context=True: also the unchanged lines git shows around them, starting with a
+    space). Returns (text, number of changed lines left out)."""
     out, total, dropped = [], 0, 0
     skip, header, n_file = True, None, 0
     for line in diff.splitlines():
@@ -178,7 +238,7 @@ def compact_diff(diff: str, keep, max_lines=40, per_file=12, width=110) -> tuple
             if not ctx:
                 continue
             text = "@@ " + ctx
-        elif line[0] in "+-":
+        elif line[0] in "+-" or (context and line[0] == " "):
             body = line[1:].rstrip()
             if not body.strip():
                 continue
@@ -399,10 +459,14 @@ class ClaudeInsight(KBHeuristic):
                  gate_ratio=2.0, effort="low", measure_naive=True, change_pool=8, patch_files=2, patch_lines=300,
                  patch_effort="medium", write_patches=True, memory=False, notes_per_request=6, note_chars=320,
                  notes_per_packet=2, note_kinds=None, use_kb=True, kb_select=None, kb_facts=None, arch_context=False,
-                 review_all=False, blend=None, full_diff=False, bug_pairs=False, full_diff_chars=40_000,
+                 review_all=False, blend=None, anonymize=None, evidence=False, diff_context=False,
+                 whole_functions=False, structured=False, scorer="llm", learn_window=180, learn_min_pos=5, change_history=False,
+                 full_diff=False, bug_pairs=False, full_diff_chars=40_000,
                  max_pairs=3, pair_diff_chars=3_000, max_request_chars=150_000,
                  change_kb=None, knowledge_chars=6_000, extra_files=4, patch_retry=False):
         super().__init__()
+        # change_history: Output 8 shortlist from kb_history (files that similar past work changed) instead of kb_heuristic
+        self.history = KBHistory() if change_history else None
         # memory: False | True/"real" (the notes as written) | "generic" / "shuffled" (placebo controls, see _placebo)
         if memory not in (False, True, "real", "generic", "shuffled"):
             raise ValueError(f"memory must be one of False, True, real, generic, shuffled; got {memory!r}")
@@ -427,6 +491,8 @@ class ClaudeInsight(KBHeuristic):
         # bug_pairs: up to max_pairs (introducing commit, fix) pairs already known at T for the commit's files
         # With either on, a step's packets are split into requests of at most max_request_chars, to stay well
         # under Haiku 5.5's 100k-token price step.
+        if full_diff and (whole_functions or diff_context):
+            raise ValueError("full_diff and whole_functions / diff_context each choose how the diff is shown; use one")
         self.full_diff, self.bug_pairs = full_diff, bug_pairs
         self.full_diff_chars, self.max_pairs, self.pair_diff_chars = full_diff_chars, max_pairs, pair_diff_chars
         self.max_request_chars = max_request_chars
@@ -448,6 +514,30 @@ class ClaudeInsight(KBHeuristic):
         self.kb_facts = use_kb if kb_facts is None else kb_facts
         # arch_context: architecture facts from the code at T (who imports the file, import cycles, tests)
         self.arch_context, self._arch, self._arch_step = arch_context, None, (None, {}, set())
+        # anonymize: names that identify the project (package, owner), masked in every commit packet together
+        # with PR numbers, so the model cannot recognise the repository (memorisation control)
+        terms = anonymize.split(",") if isinstance(anonymize, str) else (anonymize or [])
+        self._anon = [re.compile(r"[_\- ]".join(re.escape(p) for p in re.split(r"[_\- ]", t.strip())), re.I)
+                      for t in terms if t.strip()]
+        # evidence: function-level history, earlier fixes in the same functions, bugs already traced to the commit,
+        # files usually changed with it that were left out, PR / issue context (kb/evidence.py); diff_context: the
+        # unchanged lines git shows around each change
+        # deep knowledge base (kb/bugs.py): function-level diffs, evidence facts and the bug records with similar-bug
+        # search, shared by the packets (evidence) and the learned scorer
+        if scorer not in ("llm", "learned"):
+            raise ValueError(f"scorer must be llm or learned, got {scorer!r}")
+        from .kb.bugs import DeepKB
+        self.deep = DeepKB() if (evidence or scorer == "learned") else None
+        self.evidence = self.deep.ev if evidence else None
+        # structured: Claude answers kind / areas / incomplete / resembles besides the scores (COMMIT_SCHEMA_V2)
+        # scorer: llm = Claude's score orders the reviewed commits; learned = a model fitted at every step on commits
+        #   whose outcome is known at T combines Claude's answers with the knowledge base (kb/learn.py)
+        self.structured, self.scorer, self.learned = structured, scorer, None
+        if scorer == "learned":
+            from .kb.learn import KB_FEATURES, LLM_FEATURES, LearnedRisk
+            self.learned = LearnedRisk(self.deep, KB_FEATURES + LLM_FEATURES, window_days=learn_window, min_pos=learn_min_pos)
+        self.diff_context = diff_context
+        self.whole_functions = whole_functions      # the diff shows every changed function whole
         self.stats = Counter()
         self._review_key, self._review = None, None
         self._diffs = (None, {})      # diffs of the current step, fetched from the host once
@@ -516,19 +606,23 @@ class ClaudeInsight(KBHeuristic):
         if len(code) > 8:
             lines.append(f"  … {len(code) - 8} more code files")
         lines.append(f"tests touched: {'yes' if f['touches_tests'] else 'no'}")
+        if self.evidence is not None and compact:
+            lines += self.evidence.lines(view, kb, sha, [x["path"] for x in code], [x["path"] for x in kb.commit_files(sha)],
+                                         bugkb=self.deep.bugs)
         if notes:
             lines.append(notes.rstrip("\n"))
         if self._diffs[0] != view.as_of:
             self._diffs = (view.as_of, {})
-        raw = self._diffs[1].get(sha)
+        whole = self.whole_functions and compact          # the naive-size count still uses the plain diff
+        raw = self._diffs[1].get((sha, whole))
         if raw is None:
-            raw = self._diffs[1][sha] = view.diff(sha)
+            raw = self._diffs[1][(sha, whole)] = view.diff(sha, whole=True) if whole else view.diff(sha)
         paths = {x["path"] for x in code}
         if compact and self.full_diff:
             d = cut(raw.strip(), self.full_diff_chars)
             self.stats["diffs_cut"] += len(raw.strip()) > self.full_diff_chars
         elif compact:
-            d, _ = compact_diff(raw, lambda p: p in paths, self.diff_lines, self.per_file)
+            d, _ = compact_diff(raw, lambda p: p in paths, self.diff_lines, self.per_file, context=self.diff_context)
         else:
             d = raw
         self.stats["diff_chars_raw"] += len(raw)
@@ -538,7 +632,13 @@ class ClaudeInsight(KBHeuristic):
             pairs = self._bug_pairs(view, kb, sha, paths)
             if pairs:
                 lines.append(pairs)
-        return "\n".join(lines)
+        text = "\n".join(lines)
+        if self._anon:
+            for rx in self._anon:
+                text = rx.sub("pkg", text)
+            text = re.sub(r"\(#\d+\)|#\d{2,}\b", "", text)
+            self.stats["anonymized_packets"] += 1
+        return text
 
     # ---- earlier bugs in the same files: (introducing commit, fix) pairs known at T ----
     def _bug_pairs(self, view, kb, sha, paths):
@@ -595,6 +695,8 @@ class ClaudeInsight(KBHeuristic):
         if key == self._review_key:
             return self._review
         kb = self.kb(view)
+        if self.deep is not None:
+            self.deep.refresh(view, kb)
         feats = {c["sha"]: kb.commit_features(c["sha"]) for c in candidates}
         code = [s for s, f in feats.items() if not f["docs_only"] and f["n_code_files"]]
         m = len(code) if self.review_all else max(self.min_llm, min(self.max_llm, math.ceil(self.prefilter * len(candidates))))
@@ -617,15 +719,17 @@ class ClaudeInsight(KBHeuristic):
             packets = [(cid, self._packet(view, kb, cid, s, feats[s],
                                           notes=self._notes(view, paths=code_paths(s), k=self.notes_per_packet)))
                        for cid, s in ids.items()]
-            system = self._sys(COMMIT_SYSTEM + (FULL_DIFF_SYSTEM if self.full_diff else "")
-                               + (BUG_PAIRS_SYSTEM if self.bug_pairs else ""))
+            system = self._sys(COMMIT_SYSTEM + (EVIDENCE_SYSTEM if self.evidence is not None else "")
+                               + (FULL_DIFF_SYSTEM if self.full_diff else "") + (BUG_PAIRS_SYSTEM if self.bug_pairs else "")
+                               + (STRUCTURED_SYSTEM if self.structured else ""))
             for batch in self._batches(packets):
                 user = "\n\n".join(text for _, text in batch)
                 self.stats["requests"] += 1
                 self.stats["prompt_chars"] += len(system) + len(user)
                 self.stats["system_chars"] += len(system)
                 self.stats["max_request_chars"] = max(self.stats["max_request_chars"], len(system) + len(user))
-                resp = view.llm(system=system, user=user, schema=COMMIT_SCHEMA, effort=self.effort,
+                resp = view.llm(system=system, user=user, schema=COMMIT_SCHEMA_V2 if self.structured else COMMIT_SCHEMA,
+                                effort=self.effort,
                                 max_tokens=max(4000, 90 * len(batch)), tag="commits")
                 rows = _parse(resp, "commits")
                 if rows is None:    # a half-scored step would mix two rankings: the whole step falls back
@@ -635,9 +739,13 @@ class ClaudeInsight(KBHeuristic):
                 for r in rows:
                     s = ids.get(str(r.get("id")))
                     if s and result is not None:
-                        result[s] = {"risk": max(0, min(100, int(r.get("risk", 0)))),
+                        result[s] = {"risk": max(0, min(100, int(r.get("defect" if self.structured else "risk", 0)))),
                                      "needs_tests": max(0, min(100, int(r.get("needs_tests", 0)))),
                                      "why": clip(r.get("why", ""), 120)}
+                        if self.structured:
+                            result[s].update(kind=r.get("kind") if r.get("kind") in KINDS else "",
+                                             areas=[a for a in (r.get("areas") or []) if a in AREAS][:3],
+                                             incomplete=bool(r.get("incomplete")), resembles=clip(r.get("resembles", ""), 12))
             self.stats["llm_scored"] += len(result or {})
         self._review_key, self._review = key, result
         return result
@@ -694,6 +802,11 @@ class ClaudeInsight(KBHeuristic):
         h = {c["sha"]: (self.risk_score(kb.commit_features(c["sha"])) if self.kb_select else self._coin(view, c["sha"]))
              for c in candidates}
         rev = self._reviewed(view, candidates)
+        if self.learned is not None:      # Claude's answers become inputs of a model learned on closed outcomes
+            p = self.learned.rank(view, kb, candidates, llm=rev or {})
+            self.stats["learned"] = self.learned.stats
+            if p is not None:
+                return [Flag(s, p[s], (rev or {}).get(s, {}).get("why", "")) if s in p else Flag(s, -1.0) for s in h]
         if rev is None:   # no LLM answer: exactly the heuristic ranking
             return [Flag(s, v) for s, v in h.items()]
         hn = self._norm(h)
@@ -771,7 +884,7 @@ class ClaudeInsight(KBHeuristic):
             raise ValueError(f"knowledge must be one of {', '.join(KNOWLEDGE)}; got {mode!r}")
         mode, extra = KNOWLEDGE_ARMS.get(mode, (None, None))
         if mode is None:
-            base = super().predict_change(view, task, max(k, self.change_pool))["files"]
+            base = (self.history or super()).predict_change(view, task, max(k, self.change_pool))["files"]
         else:       # the KB must not pick the files either, or the "none" arm would still be using it
             base = self.code_shortlist(view, task, max(k, self.change_pool))
         pool, text = base[:self.change_pool], task_text(task, 2500)

@@ -1,0 +1,7 @@
+data/pallets__click: 1314 code commits, 117 bugs (strict labels)
+  size          caught in top 20%: 59/117  AUC 0.807  same size 0.550
+  kb_heuristic  caught in top 20%: 50/117  AUC 0.783  same size 0.563
+  kb_change     caught in top 20%: 58/117  AUC 0.811  same size 0.549
+  kb_bugs       caught in top 20%: 58/117  AUC 0.822  same size 0.717
+  kb_bugs vs kb_heuristic: caught +0.068 [+0.000, +0.124]; any_size +0.039 [-0.009, +0.050]; same_size +0.154 [-0.027, +0.197]
+  kb_bugs vs size: caught -0.009 [-0.084, +0.079]; any_size +0.015 [-0.009, +0.056]; same_size +0.167 [-0.006, +0.278]

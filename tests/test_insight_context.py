@@ -1,4 +1,5 @@
 """--context full-diff, bug-pairs: more evidence per commit, never from after T."""
+import pytest
 from conftest import ts
 from timemachine.insight import ClaudeInsight, blamed_hunks, cut, diff_of
 from timemachine.sandbox.host import SandboxHost
@@ -61,3 +62,14 @@ def test_introducing_diff_keeps_only_the_hunks_the_fix_changed():
     got = blamed_hunks(cause, fix)
     assert "timeout = read(config)" in got and "unrelated_thing" not in got and got.startswith("diff --git")
     assert blamed_hunks(cause, "diff --git a/x.py b/x.py\n@@ -1 +1 @@\n+new") == cause
+
+
+def test_bug_pairs_work_together_with_evidence_and_structured_answers(history, tmp_path):
+    reqs = prompts(history, tmp_path, "2020-08-01", bug_pairs=True, evidence=True, structured=True, whole_functions=True)
+    assert "EARLIER BUGS IN THESE FILES" in reqs[0]["user"] and "defect (integer" in reqs[0]["system"]
+    assert "Fix crash in feature 7" not in "".join(r["user"] for r in reqs)       # after T
+
+
+def test_full_diff_and_whole_functions_exclude_each_other():
+    with pytest.raises(ValueError):
+        ClaudeInsight(full_diff=True, whole_functions=True)

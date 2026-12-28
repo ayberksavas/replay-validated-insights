@@ -1,5 +1,12 @@
 # Current state (as of 2026-12-28)
 
+## Headline
+1. **Next code change (Output 8) is the main result.** Claude Haiku 0.74 vs 0.46 first guess right on 61 issues. History of
+   similar past work (`kb_history`) lifts the no-LLM baseline on pull-request tasks, not on issues (`docs/NEXT_CHANGE.md`).
+2. **Risky commits (Output 1):** `kb_bugs`, learned from bugs whose culprit the developers named, catches 449 of 879 over five
+   projects (each held out), against 349 for the heuristic and 393 for size. Worse than both on python-on-whales, where labels
+   come from blame (`docs/BUG_FINDING.md`). Counts of past changes and fixes add little.
+
 ## Done
 - Timestamped SQLite store (commits, per-file changes, issues/PRs, issue events, comments).
 - Ingestion: git (`git log --numstat`) and GitHub (issues, repo-wide issue events, issue + review comments) via `gh` or, without `gh`, the REST API with `GITHUB_TOKEN`. **Incremental**: re-running `tm ingest` fetches the clone and only GitHub data updated since the last sync (`meta` table keeps the sync time).
@@ -20,7 +27,7 @@
 - **Lessons** (`system/lessons.py`, off by default): the Writer's LLM agent reads each past bug fix once and writes the root cause, the broken rule and when to remember it; lessons naming code that cannot be found are rejected.
 - **Scoring by the real fix's tests** (`fixtests.py`, `tm kbtests`, `tm kbcompare --run-tests`): runs them on Claude's patch in a locked-down container. 51 of 110 issues have tests that can judge; the real fixes pass in 51 of 51.
 - **Patch retry** (`tm kbcompare --retry`, off by default): one more request when an edit does not apply. 18 of 39 retries gave a usable patch, no further issue was solved.
-- Tests: 109, two of which need Docker (kbcompare, lessons, test scoring; monitoring system: diff parser, architecture incl. cycles and incremental re-parse, detectors open/resolve, wiki never cites the future, self-check catches and repairs; coverage adds up; Writer test on a seeded bug in Docker. Earlier: notes: versioning, time filter, evidence guard, resume == continuous run, future notebook refused; incremental KB == rebuilt KB; sandbox store == TimeView at every T; incremental replay == rebuild replay for all baselines; leak probe; snapshot has no future objects; LLM gateway caching/budget/request shape with a fake client; GitHub ingest full + incremental with canned pages).
+- Tests: 150, two of which need Docker (kbcompare, lessons, test scoring; monitoring system: diff parser, architecture incl. cycles and incremental re-parse, detectors open/resolve, wiki never cites the future, self-check catches and repairs; coverage adds up; Writer test on a seeded bug in Docker. Earlier: notes: versioning, time filter, evidence guard, resume == continuous run, future notebook refused; incremental KB == rebuilt KB; sandbox store == TimeView at every T; incremental replay == rebuild replay for all baselines; leak probe; snapshot has no future objects; LLM gateway caching/budget/request shape with a fake client; GitHub ingest full + incremental with canned pages).
 
 ## Not done
 - **A knowledge base that improves fixes.** Next idea: let Claude ask once for missing code before it writes the patch, with and without what the KB knows about it. In 29 of the 37 judged issues it did not solve alone, it saw only part of a right file.

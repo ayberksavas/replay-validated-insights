@@ -29,7 +29,8 @@ Data lives in `data/<owner>__<repo>/{repo,tm.db,llm_cache.jsonl,demo_report.html
 - `sandbox/host.py`: starts and feeds a sandbox, serves its `diff`/`file_at` (refuses unreleased commits) and LLM requests, runs the leak probe.
 - `sandbox/worker.py`: runs inside the sandbox; `SandboxView` has the same read API as `TimeView`.
 - `sandbox/jail.py`: audit hooks (no files outside the sandbox dir, no network, no subprocesses, no ctypes).
-- `predictor.py`, `heuristics.py`: interface + baselines (random, most-changed-files, KB heuristic).
+- `predictor.py`, `heuristics.py`: interface + baselines (random, size-only, most-changed-files, KB heuristic).
+- `metrics.py` (host): pooled scores, and the same-size ranking that takes commit size out of Output 1.
 - `insight.py`: `ClaudeInsight`, the token-optimized Claude predictor (runs in the sandbox, no network).
 - `llm.py`: host-side gateway to the Claude API (prompt caching, structured output, response cache, budget, usage/cost).
 - `groundtruth.py`: `Oracle`, full-history labeler. Host only; never copied into a sandbox.
@@ -41,6 +42,27 @@ Data lives in `data/<owner>__<repo>/{repo,tm.db,llm_cache.jsonl,demo_report.html
 - `watch.py` (host): replays the monitor, mirrors its wiki, scores findings against later fixes. `verify.py` (host): runs
   the Writer's tests in a locked-down container. `coverage.py` (host): caught / missed bugs by type, reach, budget curve.
 - `report.py`, `cli.py`: `tm ingest | replay | demo | snapshot | nextchange | watch | coverage`.
+
+## Deep knowledge base and learned scorer (sandbox side)
+```
+released commits <= T ──► FuncDiffs (kb/evidence.py)   what each commit changed, function by function (host: python diff driver)
+released fixes  <= T ──► BugKB (kb/bugs.py)            one record per fix: where (functions), what (buggy / fixed lines),
+                          host SZZ (basic | meta)        who (bug-introducing commits), issue, bug type; similar-bug search (BM25)
+                         Evidence (kb/evidence.py)      per-commit facts: function history, known and similar past bugs, bugs
+                                                         already traced, left-out partner files, PR / review / issue text
+                         Claude (insight.py)            packets with that evidence; structured answers (defect, kind, areas,
+                                                         incomplete, resembles) with --structured
+                         LearnedRisk (kb/learn.py)      logistic regression refitted every step on commits whose outcome window
+                                                         closed before T: KB facts (kb_learned) or KB facts + Claude's answers
+                                                         (claude_insight --scorer learned); --deep turns all of it on
+```
+- **Labels inside the sandbox** are the oracle's rule seen at T: a commit first reviewed at t is positive when a fix
+  released in (t, t + window] traces back to it. Only rows with t + window <= T are used, and SZZ is answered by the
+  host for released fixes only, with the same rule as the oracle (`--szz basic|meta`).
+- **Fair comparison**: `kb_learned` is the same model without Claude. What claude_insight --scorer learned adds over
+  kb_learned is what Claude adds over the knowledge base; `largest_change` and `kb_heuristic` stay as the simple baselines.
+- **Tests**: tests/test_bugs.py (records, similar-bug search, only released fixes; the learned ranking and the full
+  Claude prompt are identical when the store holds no row after T), tests/test_szz_meta.py, tests/test_evidence.py.
 
 ## Leakage guarantee (spec: "enforced in code")
 1. **Data**: a sandbox store only ever receives events with visibility time <= T (the worker also rejects any later event). Tested: sandbox store == TimeView(T) at every T.

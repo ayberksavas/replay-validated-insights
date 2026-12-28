@@ -1,0 +1,489 @@
+audit: 0 HIGH, 0 warnings, 77 host requests, 0 prompts (0 refused by LeakGuard) -> C:\Users\furka\AppData\Local\Temp\claude\s\674579761881\scratchpad\audit_live_base\tm_sandbox_random_enka3s2k
+audit: 0 HIGH, 0 warnings, 77 host requests, 0 prompts (0 refused by LeakGuard) -> C:\Users\furka\AppData\Local\Temp\claude\s\674579761881\scratchpad\audit_live_base\tm_sandbox_size_only_ew1e5asb
+audit: 0 HIGH, 0 warnings, 77 host requests, 0 prompts (0 refused by LeakGuard) -> C:\Users\furka\AppData\Local\Temp\claude\s\674579761881\scratchpad\audit_live_base\tm_sandbox_most_changed_files_qa5z_rdi
+audit: 0 HIGH, 0 warnings, 77 host requests, 0 prompts (0 refused by LeakGuard) -> C:\Users\furka\AppData\Local\Temp\claude\s\674579761881\scratchpad\audit_live_base\tm_sandbox_kb_heuristic_8t8dn6bx
+audit: 0 HIGH, 0 warnings, 575 host requests, 47 prompts (0 refused by LeakGuard) -> C:\Users\furka\AppData\Local\Temp\claude\s\674579761881\scratchpad\audit_live_base\tm_sandbox_claude_insight_4apr1rxx
+[
+  {
+    "predictor": "random",
+    "output1_risky_change": {
+      "precision": 0.067,
+      "recall": 0.033,
+      "f1": 0.044,
+      "pooled": {
+        "precision": 0.011,
+        "recall": 0.042,
+        "f1": 0.017,
+        "hits": 1,
+        "flagged": 93,
+        "positives": 24,
+        "candidates": 498,
+        "steps": 47,
+        "steps_with_positives": 15,
+        "base_rate": 0.048,
+        "random_precision": 0.047,
+        "random_recall": 0.184,
+        "lift": 0.23
+      },
+      "same_size": {
+        "score": 0.473,
+        "ci95": [
+          0.244,
+          0.701
+        ],
+        "bugs": 16,
+        "pairs": 55,
+        "any_size": 0.373,
+        "ratio": 2.0
+      },
+      "positives": 24,
+      "replay_points": 15,
+      "median_lead_days": 5.6
+    },
+    "output2_missing_tests": {
+      "precision": 0.564,
+      "recall": 0.391,
+      "f1": 0.44,
+      "pooled": {
+        "precision": 0.582,
+        "recall": 0.363,
+        "f1": 0.447,
+        "hits": 53,
+        "flagged": 91,
+        "positives": 146,
+        "candidates": 255,
+        "steps": 47,
+        "steps_with_positives": 40,
+        "base_rate": 0.573,
+        "random_precision": 0.587,
+        "random_recall": 0.366,
+        "lift": 0.99
+      },
+      "positives": 146,
+      "replay_points": 40
+    },
+    "output3_similar_issue_hit@k": {
+      "hit_rate": null,
+      "n_dup_issues": 0,
+      "replay_points": 0,
+      "hit_rate_pooled": null
+    },
+    "sandbox": {
+      "pid": 43288,
+      "dir": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_sandbox_random_enka3s2k",
+      "runtime": "process",
+      "container": null,
+      "events_received": 5463,
+      "steps": 49,
+      "host_requests": {
+        "git_introducers": 77
+      },
+      "kb": {
+        "as_of": 1733875200,
+        "events": 5463,
+        "commits": 739,
+        "files": 377,
+        "issues": 196,
+        "prs": 454,
+        "fixes": 97,
+        "bug_issues": 14
+      },
+      "predictor_stats": {}
+    }
+  },
+  {
+    "predictor": "size_only",
+    "output1_risky_change": {
+      "precision": 0.584,
+      "recall": 0.678,
+      "f1": 0.573,
+      "pooled": {
+        "precision": 0.161,
+        "recall": 0.625,
+        "f1": 0.256,
+        "hits": 15,
+        "flagged": 93,
+        "positives": 24,
+        "candidates": 498,
+        "steps": 47,
+        "steps_with_positives": 15,
+        "base_rate": 0.048,
+        "random_precision": 0.047,
+        "random_recall": 0.184,
+        "lift": 3.4
+      },
+      "same_size": {
+        "score": 0.555,
+        "ci95": [
+          0.364,
+          0.812
+        ],
+        "bugs": 16,
+        "pairs": 55,
+        "any_size": 0.747,
+        "ratio": 2.0
+      },
+      "positives": 24,
+      "replay_points": 15,
+      "median_lead_days": 31.8
+    },
+    "output2_missing_tests": {
+      "precision": 0.806,
+      "recall": 0.6,
+      "f1": 0.655,
+      "pooled": {
+        "precision": 0.769,
+        "recall": 0.479,
+        "f1": 0.591,
+        "hits": 70,
+        "flagged": 91,
+        "positives": 146,
+        "candidates": 214,
+        "steps": 47,
+        "steps_with_positives": 40,
+        "base_rate": 0.579,
+        "random_precision": 0.612,
+        "random_recall": 0.381,
+        "lift": 1.26
+      },
+      "positives": 146,
+      "replay_points": 40
+    },
+    "output3_similar_issue_hit@k": {
+      "hit_rate": null,
+      "n_dup_issues": 0,
+      "replay_points": 0,
+      "hit_rate_pooled": null
+    },
+    "sandbox": {
+      "pid": 12876,
+      "dir": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_sandbox_size_only_ew1e5asb",
+      "runtime": "process",
+      "container": null,
+      "events_received": 5463,
+      "steps": 49,
+      "host_requests": {
+        "git_introducers": 77
+      },
+      "kb": {
+        "as_of": 1733875200,
+        "events": 5463,
+        "commits": 739,
+        "files": 377,
+        "issues": 196,
+        "prs": 454,
+        "fixes": 97,
+        "bug_issues": 14
+      },
+      "predictor_stats": {}
+    }
+  },
+  {
+    "predictor": "most_changed_files",
+    "output1_risky_change": {
+      "precision": 0.355,
+      "recall": 0.422,
+      "f1": 0.36,
+      "pooled": {
+        "precision": 0.097,
+        "recall": 0.375,
+        "f1": 0.154,
+        "hits": 9,
+        "flagged": 93,
+        "positives": 24,
+        "candidates": 498,
+        "steps": 47,
+        "steps_with_positives": 15,
+        "base_rate": 0.048,
+        "random_precision": 0.047,
+        "random_recall": 0.184,
+        "lift": 2.04
+      },
+      "same_size": {
+        "score": 0.545,
+        "ci95": [
+          0.308,
+          0.8
+        ],
+        "bugs": 16,
+        "pairs": 55,
+        "any_size": 0.605,
+        "ratio": 2.0
+      },
+      "positives": 24,
+      "replay_points": 15,
+      "median_lead_days": 31.8
+    },
+    "output2_missing_tests": {
+      "precision": 0.681,
+      "recall": 0.477,
+      "f1": 0.534,
+      "pooled": {
+        "precision": 0.626,
+        "recall": 0.39,
+        "f1": 0.481,
+        "hits": 57,
+        "flagged": 91,
+        "positives": 146,
+        "candidates": 255,
+        "steps": 47,
+        "steps_with_positives": 40,
+        "base_rate": 0.573,
+        "random_precision": 0.587,
+        "random_recall": 0.366,
+        "lift": 1.07
+      },
+      "positives": 146,
+      "replay_points": 40
+    },
+    "output3_similar_issue_hit@k": {
+      "hit_rate": null,
+      "n_dup_issues": 0,
+      "replay_points": 0,
+      "hit_rate_pooled": null
+    },
+    "sandbox": {
+      "pid": 26768,
+      "dir": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_sandbox_most_changed_files_qa5z_rdi",
+      "runtime": "process",
+      "container": null,
+      "events_received": 5463,
+      "steps": 49,
+      "host_requests": {
+        "git_introducers": 77
+      },
+      "kb": {
+        "as_of": 1733875200,
+        "events": 5463,
+        "commits": 739,
+        "files": 377,
+        "issues": 196,
+        "prs": 454,
+        "fixes": 97,
+        "bug_issues": 14
+      },
+      "predictor_stats": {}
+    }
+  },
+  {
+    "predictor": "kb_heuristic",
+    "output1_risky_change": {
+      "precision": 0.51,
+      "recall": 0.544,
+      "f1": 0.493,
+      "pooled": {
+        "precision": 0.129,
+        "recall": 0.5,
+        "f1": 0.205,
+        "hits": 12,
+        "flagged": 93,
+        "positives": 24,
+        "candidates": 498,
+        "steps": 47,
+        "steps_with_positives": 15,
+        "base_rate": 0.048,
+        "random_precision": 0.047,
+        "random_recall": 0.184,
+        "lift": 2.72
+      },
+      "same_size": {
+        "score": 0.436,
+        "ci95": [
+          0.259,
+          0.646
+        ],
+        "bugs": 16,
+        "pairs": 55,
+        "any_size": 0.674,
+        "ratio": 2.0
+      },
+      "positives": 24,
+      "replay_points": 15,
+      "median_lead_days": 29.7
+    },
+    "output2_missing_tests": {
+      "precision": 0.775,
+      "recall": 0.571,
+      "f1": 0.624,
+      "pooled": {
+        "precision": 0.758,
+        "recall": 0.473,
+        "f1": 0.582,
+        "hits": 69,
+        "flagged": 91,
+        "positives": 146,
+        "candidates": 214,
+        "steps": 47,
+        "steps_with_positives": 40,
+        "base_rate": 0.579,
+        "random_precision": 0.612,
+        "random_recall": 0.381,
+        "lift": 1.24
+      },
+      "positives": 146,
+      "replay_points": 40
+    },
+    "output3_similar_issue_hit@k": {
+      "hit_rate": null,
+      "n_dup_issues": 0,
+      "replay_points": 0,
+      "hit_rate_pooled": null
+    },
+    "sandbox": {
+      "pid": 48908,
+      "dir": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_sandbox_kb_heuristic_8t8dn6bx",
+      "runtime": "process",
+      "container": null,
+      "events_received": 5463,
+      "steps": 49,
+      "host_requests": {
+        "git_introducers": 77
+      },
+      "kb": {
+        "as_of": 1733875200,
+        "events": 5463,
+        "commits": 739,
+        "files": 377,
+        "issues": 196,
+        "prs": 454,
+        "fixes": 97,
+        "bug_issues": 14
+      },
+      "predictor_stats": {}
+    }
+  },
+  {
+    "predictor": "claude_insight",
+    "output1_risky_change": {
+      "precision": 0.313,
+      "recall": 0.428,
+      "f1": 0.321,
+      "pooled": {
+        "precision": 0.097,
+        "recall": 0.375,
+        "f1": 0.154,
+        "hits": 9,
+        "flagged": 93,
+        "positives": 24,
+        "candidates": 498,
+        "steps": 47,
+        "steps_with_positives": 15,
+        "base_rate": 0.048,
+        "random_precision": 0.047,
+        "random_recall": 0.184,
+        "lift": 2.04
+      },
+      "same_size": {
+        "score": 0.545,
+        "ci95": [
+          0.364,
+          0.733
+        ],
+        "bugs": 16,
+        "pairs": 55,
+        "any_size": 0.66,
+        "ratio": 2.0
+      },
+      "positives": 24,
+      "replay_points": 15,
+      "median_lead_days": 16.8
+    },
+    "output2_missing_tests": {
+      "precision": 0.751,
+      "recall": 0.574,
+      "f1": 0.616,
+      "pooled": {
+        "precision": 0.769,
+        "recall": 0.479,
+        "f1": 0.591,
+        "hits": 70,
+        "flagged": 91,
+        "positives": 146,
+        "candidates": 214,
+        "steps": 47,
+        "steps_with_positives": 40,
+        "base_rate": 0.579,
+        "random_precision": 0.612,
+        "random_recall": 0.381,
+        "lift": 1.26
+      },
+      "positives": 146,
+      "replay_points": 40
+    },
+    "output3_similar_issue_hit@k": {
+      "hit_rate": null,
+      "n_dup_issues": 0,
+      "replay_points": 0,
+      "hit_rate_pooled": null
+    },
+    "sandbox": {
+      "pid": 36232,
+      "dir": "C:\\Users\\furka\\AppData\\Local\\Temp\\tm_sandbox_claude_insight_4apr1rxx",
+      "runtime": "process",
+      "container": null,
+      "events_received": 5463,
+      "steps": 49,
+      "host_requests": {
+        "git_diff": 498,
+        "llm_requests": 47,
+        "git_introducers": 77
+      },
+      "kb": {
+        "as_of": 1733875200,
+        "events": 5463,
+        "commits": 739,
+        "files": 377,
+        "issues": 196,
+        "prs": 454,
+        "fixes": 97,
+        "bug_issues": 14
+      },
+      "predictor_stats": {
+        "commits_seen": 498,
+        "commits_sent": 431,
+        "diff_chars_raw": 5534156,
+        "diff_chars_naive": 3008134,
+        "naive_chars": 4220270,
+        "naive_requests": 498,
+        "diff_chars_sent": 200279,
+        "requests": 47,
+        "prompt_chars": 398427,
+        "system_chars": 104857,
+        "llm_scored": 431
+      }
+    }
+  }
+]
+{
+  "checkpoints": 49,
+  "replay_points": 49,
+  "issue_queries": 0,
+  "events_total": 6086,
+  "events_fed_once": 5463,
+  "rows_a_rebuild_would_copy": 159595,
+  "wall_seconds": 180.1,
+  "llm": {
+    "model": "claude-haiku-5-5",
+    "mode": "live",
+    "calls": {
+      "requests": 47,
+      "requests_commits": 47,
+      "api_calls": 30,
+      "response_cache_hits": 17
+    },
+    "usage": {
+      "input_tokens": 109381,
+      "output_tokens": 15922,
+      "cache_creation_input_tokens": 1071,
+      "cache_read_input_tokens": 31059
+    },
+    "tokens_spent": 157433,
+    "cost_usd": 0.019343565,
+    "budget": 5000000,
+    "max_cost_usd": 0.5,
+    "errors": []
+  },
+  "probe": null,
+  "runtime": "process",
+  "container_check": null
+}

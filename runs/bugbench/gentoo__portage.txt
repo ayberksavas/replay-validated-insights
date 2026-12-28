@@ -1,0 +1,6 @@
+data/gentoo__portage: 8050 code commits, 352 bugs (named labels)
+  size          caught in top 20%: 168/352  AUC 0.728  same size 0.533
+  kb_heuristic  caught in top 20%: 131/352  AUC 0.685  same size 0.558
+  kb_change     caught in top 20%: 161/352  AUC 0.721  same size 0.506
+  kb_change vs kb_heuristic: caught +0.085 [+0.031, +0.140]; any_size +0.036 [-0.000, +0.073]; same_size -0.052 [-0.133, +0.050]
+  kb_change vs size: caught -0.020 [-0.059, +0.020]; any_size -0.007 [-0.026, +0.012]; same_size -0.027 [-0.083, +0.049]
