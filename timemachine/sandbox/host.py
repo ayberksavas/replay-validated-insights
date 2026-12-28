@@ -129,7 +129,9 @@ class SandboxHost:
         code_snapshot = code_snapshot or system is not None
         require_repo(repo)
         self._repo, self._db_path = os.path.abspath(repo), os.path.abspath(db_path)
-        self.root = os.path.abspath(root or tempfile.mkdtemp(prefix=f"tm_sandbox_{predictor}_"))
+        # realpath: on macOS the temp folder is a link (/var -> /private/var), and the jail would block the sandbox's own
+        # modules when they are imported after it starts
+        self.root = os.path.realpath(root or tempfile.mkdtemp(prefix=f"tm_sandbox_{predictor}_"))
         for secret in (self._repo, self._db_path):
             if _inside(secret, self.root):
                 raise ValueError(f"sandbox dir {self.root} would contain {secret}; pick a dir outside the data")
