@@ -19,7 +19,7 @@ import sys
 import tempfile
 from collections import Counter
 
-from ..audit import AuditLog, audit_dir_for, scan, render
+from ..audit import AuditLog, audit_dir_for, scan
 from ..gitutil import run_git, require_repo, szz_introducers
 from ..predictor import Flag
 from ..snapshot import IncrementalSnapshot

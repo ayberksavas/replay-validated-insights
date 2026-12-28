@@ -1,7 +1,6 @@
 """Oracle: sees the FULL history and labels what *actually* happened in (T, T+window].
 Never imported by predictors."""
 import re
-from functools import lru_cache
 from .store import connect
 from .gitutil import run_git, require_repo, szz_introducers
 

@@ -19,7 +19,7 @@ from ..kb import KnowledgeBase
 from ..kb.code import CodeIndex
 from ..kb.events import COMMIT, ISSUE, ISSUE_EVENT, COMMENT
 from ..kb.memory import InsightMemory, NoteError, PredictionLog, derive_notes, outcome_notes
-from ..predictor import Flag, RandomBaseline, MostChangedFiles
+from ..predictor import RandomBaseline, MostChangedFiles
 from ..heuristics import KBBugs, KBChange, KBHeuristic, KBHistory, KBLearned, LargestChange
 from ..insight import ClaudeInsight
 from ..system.monitor import SystemMonitor

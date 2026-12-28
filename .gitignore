@@ -6,3 +6,5 @@ __pycache__/
 # regenerable: tm ingest <owner/repo>
 data/
 .venv/
+# Word lock files
+~$*

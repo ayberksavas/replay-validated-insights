@@ -8,7 +8,7 @@ replay_incremental()  incremental time machine: every predictor runs in its own 
 """
 import statistics
 import time
-from collections import Counter, defaultdict
+from collections import defaultdict
 
 from .groundtruth import Oracle, DAY, DUP_RE
 from .metrics import code_sizes, pool_step, pooled, same_size
