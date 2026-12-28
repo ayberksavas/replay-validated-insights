@@ -24,6 +24,10 @@ tm watch <owner/repo> ... --verify-top 2 --model claude-haiku-5-5             # 
 tm coverage <owner/repo> --from ... --to ... --watch data/<slug>/watch.json  # caught / missed by type, reach, budget curve
 ```
 
+`tm kbtests` scores saved patches by running the real fixes' tests in a container (`docs/KB_COMPARE.md`).
+The wiki also reaches Claude: `tm kbcompare` puts the sections that match an issue in the prompt and compares the result with no
+knowledge, index facts and a shuffled wiki. See `KB_COMPARE.md`.
+
 ## Requirements and where they are met
 
 | Requirement | Where | How it is checked |
