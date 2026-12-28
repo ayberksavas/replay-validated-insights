@@ -27,7 +27,7 @@ from ..timeline import Timeline
 
 # The only modules that exist inside the sandbox.
 SANDBOX_MODULES = ("__init__.py", "store.py", "predictor.py", "heuristics.py", "insight.py",
-                   "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py", "kb/evidence.py", "kb/bugs.py", "kb/learn.py", "kb/change_facts.py", "kb/bug_weights.py", "kb/facts.py", "kb/suggest.py",
+                   "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py", "kb/evidence.py", "kb/bugs.py", "kb/learn.py", "kb/change_facts.py", "kb/bug_weights.py", "kb/facts.py", "kb/suggest.py", "kb/precedents.py", "kb/lookup.py",
                    "sandbox/__init__.py", "sandbox/jail.py", "sandbox/worker.py",
                    "system/__init__.py", "system/watcher.py", "system/arch.py", "system/systemic.py",
                    "system/writer.py", "system/monitor.py", "system/testwriter.py", "system/lessons.py", "system/wikisearch.py")

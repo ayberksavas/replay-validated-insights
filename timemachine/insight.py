@@ -26,7 +26,10 @@ import zlib
 from collections import Counter
 
 from .heuristics import KBHeuristic, KBHistory
+from .kb.code import DEF_RE
 from .kb.facts import index_facts, own_numbers
+from .kb.lookup import find
+from .kb.precedents import Precedents, related_code
 from .kb.suggest import FileSuggester
 from .predictor import Flag, task_text
 
@@ -163,7 +166,12 @@ KNOWLEDGE_ARMS = {
     "wiki+files": ("wiki", "kb"),
     "lessons": ("lessons", None),        # what past bug fixes taught, written by an LLM (system/lessons.py)
     "lessons-shuffled": ("lessons-shuffled", None),      # placebo: lessons of unrelated fixes
+    "ask": ("none", None),               # no KB, but Claude may ask once for code it was not shown
+    "kb2": ("kb2", None),                # KB v2 (kb/precedents.py): the code of similar past changes; may ask as well
+    "kb2-shuffled": ("kb2-shuffled", None),              # placebo: unrelated past changes, same form; may ask as well
 }
+ASK_ARMS = ("ask", "kb2", "kb2-shuffled")
+ASK_ITEMS, ASK_CHARS = 4, 12_000         # most things one request may name, and most characters of the answer
 KNOWLEDGE = tuple(KNOWLEDGE_ARMS)
 LESSON_CHARS = 2000      # a lesson is one argument (cause, rule, fix, when): never cut one of its parts away
 
@@ -173,6 +181,24 @@ The request also carries PROJECT KNOWLEDGE: excerpts from a knowledge base about
 automatically from its history up to now (earlier changes, bug fixes, issues, structure). The excerpts were \
 picked by a search, so some or all of them may have nothing to do with the task. Use what bears on the task \
 and ignore the rest; when an excerpt disagrees with the task or the code, the task and the code win."""
+
+KNOWLEDGE_V2_SYSTEM = """
+
+The request also carries PROJECT KNOWLEDGE, collected automatically from this repository's history up to now: past \
+changes that resemble the task (when it was, what it was for, and part of its real diff) and who uses the code in \
+question. Use a past change as an example of how this project solves such things: which function it changes, which \
+helpers it uses, which conventions it follows. The code may have moved on since, so copy "find" text only from the \
+files shown, never from a past change. A past change that has nothing to do with the task is to be ignored; when it \
+disagrees with the task or the code, the task and the code win."""
+
+ASK_SYSTEM = """
+
+You may ask ONCE for code you were not shown, before you write the edits. Do so when the place to change, or \
+something the change depends on, is not in the files shown: files are often shown only in part, and the names left \
+out are listed after them. To ask, return `need` with one to four entries and leave `edits` empty; you then get the \
+code and are asked again for the edits. Each entry has a `name` (a function, class, method as Class.method, or \
+constant; "" for a whole file) and a `file` ("" when you do not know it). When everything you need is shown, leave \
+`need` empty and return the edits."""
 
 COMMIT_SCHEMA = {
     "type": "object",
@@ -266,6 +292,11 @@ def cut(text, n):
         return text
     head = text[:n].rsplit("\n", 1)[0]
     return f"{head}\n… cut: {text[len(head):].count(chr(10))} more diff lines"
+
+
+def cut_code(text, n):
+    """At most n characters, whole lines ('' when not even a few lines fit)."""
+    return text if len(text) <= n else "" if n < 200 else text[:n].rsplit("\n", 1)[0] + "\n..."
 
 
 def diff_of(diff: str, paths) -> str:
@@ -397,6 +428,14 @@ PATCH_SCHEMA = {
     "required": ["edits", "summary"], "additionalProperties": False,
 }
 
+ASK_SCHEMA = {
+    "type": "object",
+    "properties": {"need": {"type": "array", "items": {
+        "type": "object", "properties": {"name": {"type": "string"}, "file": {"type": "string"}},
+        "required": ["name", "file"], "additionalProperties": False}}, **PATCH_SCHEMA["properties"]},
+    "required": ["need", *PATCH_SCHEMA["required"]], "additionalProperties": False,
+}
+
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
 
 
@@ -500,7 +539,7 @@ class ClaudeInsight(KBHeuristic):
         # change_kb: one of KNOWLEDGE, or None = the original prompts and heuristic shortlist (tm nextchange)
         self.change_kb, self.knowledge_chars = change_kb, knowledge_chars
         # extra_files: how many candidates the arms "more", "files" and "wiki+files" add to the change_pool
-        self.extra_files, self._suggester = extra_files, None
+        self.extra_files, self._suggester, self._precedents = extra_files, None, None
         self.diff_lines, self.per_file = diff_lines, per_file
         self.issue_pool, self.gate_ratio, self.effort = issue_pool, gate_ratio, effort
         self.measure_naive = measure_naive
@@ -879,7 +918,7 @@ class ClaudeInsight(KBHeuristic):
         shortlist, seeing only paths, sizes and defined names (cheap). 3. Claude writes search/replace
         edits for its top picks, seeing only those files (or the parts around the names it chose).
         No LLM answer (dry run, budget, error) = the heuristic's ranking and no patch."""
-        mode = task.get("knowledge", self.change_kb)
+        mode = arm = task.get("knowledge", self.change_kb)
         if mode is not None and mode not in KNOWLEDGE:
             raise ValueError(f"knowledge must be one of {', '.join(KNOWLEDGE)}; got {mode!r}")
         mode, extra = KNOWLEDGE_ARMS.get(mode, (None, None))
@@ -908,7 +947,7 @@ class ClaudeInsight(KBHeuristic):
         if self.measure_naive:   # naive: the task plus every shortlisted file in full, one big request
             self.stats["change_naive_chars"] += len(PATCH_SYSTEM) + len(text) + sum(len(view.code.read(p)) for p in ids.values())
         self.stats["requests"] += 1
-        system = self._sys(LOCALIZE_SYSTEM) + (KNOWLEDGE_SYSTEM if known else "")
+        system = self._sys(LOCALIZE_SYSTEM) + self._knowledge_system(mode, known)
         self.stats["change_prompt_chars"] += len(system) + len(user)
         self.stats["system_chars"] += len(system)
         rows = _parse(view.llm(system=system, user=user, schema=LOCALIZE_SCHEMA, effort=self.effort,
@@ -918,6 +957,9 @@ class ClaudeInsight(KBHeuristic):
             if self.write_patches:   # what the patch request would have cost, had Claude picked the heuristic's top files
                 self.stats["patch_est_chars"] += len(PATCH_SYSTEM) + len(known) + len(text) + sum(
                     len(excerpt(view.code.read(p), "", self.patch_lines)) + 12 for p in base[:self.patch_files])
+                if arm in ASK_ARMS:
+                    self._estimate_ask(len(PATCH_SYSTEM) + len(known) + len(text) + sum(
+                        len(excerpt(view.code.read(p), "", self.patch_lines)) for p in base[:self.patch_files]))
             return {"files": base[:k], "preview": user[:1800], "info": info}   # the request Claude would have received
         picks = sorted((r for r in rows if str(r.get("id")) in ids), key=lambda r: -int(r.get("confidence", 0)))
         chosen = [ids[str(r["id"])] for r in picks]
@@ -928,14 +970,19 @@ class ClaudeInsight(KBHeuristic):
             info["answered"] = True
             return {"files": ranked, "why": "; ".join(f"{p}: {where[p]}" for p in to_edit), "info": info}
         blocks = [f"=== {p} ===\n{excerpt(view.code.read(p), where.get(p, ''), self.patch_lines)}" for p in to_edit]
-        known = self._knowledge(view, task, text, to_edit, mode, info)
-        system2 = PATCH_SYSTEM + (KNOWLEDGE_SYSTEM if known else "")
+        known = self._knowledge(view, task, text, to_edit, mode, info, where=" ".join(where[p] for p in to_edit), pool=pool)
+        system2 = PATCH_SYSTEM + self._knowledge_system(mode, known)
         user2 = known + f"TASK ({task['kind']} #{task['number']}):\n{text}\n\nFILES:\n" + "\n\n".join(blocks)
+        if arm in ASK_ARMS:
+            user2, to_edit = self._ask(view, task, system2, user2, to_edit, blocks, mode, info)
+            if user2 is None:           # no answer to the first request
+                self.stats["fallback_requests"] += 1
+                return {"files": ranked, "info": info}
         self.stats["requests"] += 1
         self.stats["change_prompt_chars"] += len(system2) + len(user2)
         self.stats["system_chars"] += len(system2)
-        data = _parse(view.llm(system=system2, user=user2, schema=PATCH_SCHEMA, effort=self.patch_effort,
-                               max_tokens=8000, tag="patch"))
+        data = info.pop("first_answer", None) or _parse(view.llm(system=system2, user=user2, schema=PATCH_SCHEMA,
+                                                                effort=self.patch_effort, max_tokens=8000, tag="patch"))
         if not data:
             self.stats["fallback_requests"] += 1
             return {"files": ranked, "info": info}
@@ -971,6 +1018,77 @@ class ClaudeInsight(KBHeuristic):
                 return again, patch, ok, bad
         return (data, *first)
 
+    # ---- asking once for more code (ASK_ARMS) ----
+    def _estimate_ask(self, chars):
+        """A dry run cannot know whether Claude asks; the estimate assumes that it always does and gets the most."""
+        self.stats["ask_est_chars"] += chars + ASK_CHARS
+        self.stats["ask_est_calls"] += 1
+
+    def _ask(self, view, task, system, user, to_edit, blocks, mode, info):
+        """-> (the patch request to send, the files it may edit). Claude either answers at once (kept in
+        info["first_answer"], no second request) or names what it is missing, and the request is repeated with that
+        code. It learns only what the repository holds at T; with the KB, also the past changes to what it named."""
+        hidden = []
+        for p, block in zip(to_edit, blocks):
+            shown = set(DEF_RE.findall(block))
+            left = [n for n in dict.fromkeys(DEF_RE.findall(view.code.read(p))) if n not in shown]
+            if left or block.endswith("\n..."):
+                hidden.append(f"{p}: {', '.join(left[:80]) or 'more code without names of its own'}" + (f" and {len(left) - 80} more" if len(left) > 80 else ""))
+        first = user + ("\n\nNOT SHOWN IN THESE FILES (you may ask for them):\n" + "\n".join(hidden) if hidden else "")
+        ask_system = system + ASK_SYSTEM
+        self.stats["requests"] += 1
+        self.stats["change_prompt_chars"] += len(ask_system) + len(first)
+        self.stats["system_chars"] += len(ask_system)
+        info["asked"], info["partly_shown"] = [], bool(hidden)
+        resp = view.llm(system=ask_system, user=first, schema=ASK_SCHEMA, effort=self.patch_effort, max_tokens=8000, tag="ask")
+        data = _parse(resp)
+        if not data:
+            if (resp or {}).get("dry_run"):
+                self._estimate_ask(len(system) + len(user))
+            return None, to_edit
+        need = [n for n in data.get("need") or [] if n.get("name") or n.get("file")][:ASK_ITEMS]
+        if not need:
+            info["first_answer"] = data
+            return user, to_edit
+        self.stats["asks"] += 1
+        parts, used, files, given = [], 0, list(to_edit), set()
+        for n in need:
+            name, path = str(n.get("name") or "").strip(), str(n.get("file") or "").strip()
+            got = find(view.code, name, path, prefer=to_edit)
+            info["asked"].append({"name": name, "file": path, "found": got["file"] if got else None})
+            if got is None:
+                parts.append(f"=== {name or path} ===\n(not found in the repository)")
+                continue
+            if (got["file"], got["name"]) in given:
+                continue
+            given.add((got["file"], got["name"]))
+            head = f"=== {got['file']} ===\n" + (f"... {got['name']}:\n" if got["name"] else "")
+            body = cut_code(got["text"], ASK_CHARS - used - len(head))
+            if not body:
+                parts.append(f"=== {name or path} ===\n(left out: the answer is already long)")
+                continue
+            if mode in ("kb2", "kb2-shuffled"):
+                past = self.precedents(view).history(view, got["file"], got["name"], own_numbers(self.kb(view), task["number"]),
+                                                     shuffled=mode != "kb2", seed=f"{view.as_of}:{task['number']}")
+                room = ASK_CHARS - used - len(head) - len(body) - 80
+                if past and len(past) <= room:
+                    body += f"\n\nPROJECT KNOWLEDGE, earlier changes to {got['name'] or got['file']} (not the code as it is now):\n{past}"
+            parts.append(head + body)
+            used += len(head) + len(body)
+            if got["file"] not in files:
+                files.append(got["file"])
+        return user + "\n\nCODE YOU ASKED FOR (you cannot ask again; write the edits now):\n" + "\n\n".join(parts), files
+
+    def precedents(self, view):
+        kb = self.kb(view)
+        if self._precedents is None or self._precedents.kb is not kb:
+            self._precedents = Precedents(kb)
+        return self._precedents
+
+    @staticmethod
+    def _knowledge_system(mode, known) -> str:
+        return "" if not known else KNOWLEDGE_V2_SYSTEM if mode in ("kb2", "kb2-shuffled") else KNOWLEDGE_SYSTEM
+
     def _extra_candidates(self, view, task, text, pool, extra, info) -> list[str]:
         """extra_files more candidates, listed after the first ones and not marked in the prompt."""
         if extra == "code":
@@ -982,7 +1100,7 @@ class ClaudeInsight(KBHeuristic):
             text, pool, view.code, getattr(view, "arch", None), own_numbers(kb, task["number"]), self.extra_files)
         return files
 
-    def _knowledge(self, view, task, text, paths, mode, info) -> str:
+    def _knowledge(self, view, task, text, paths, mode, info, where="", pool=()) -> str:
         """The PROJECT KNOWLEDGE block for these files ('' for none). What it holds about the task's own issue
         or pull request is left out in every arm: a commit that already names the issue is close to the answer."""
         if mode in (None, "none"):
@@ -991,6 +1109,14 @@ class ClaudeInsight(KBHeuristic):
         hide = own_numbers(kb, task["number"])
         if mode == "index":
             body = index_facts(kb, text, paths, hide=hide, budget=self.knowledge_chars)
+        elif mode in ("kb2", "kb2-shuffled"):
+            # picking files (no `where` yet): which past changes, and what they touched. Writing: their code as well.
+            writing, seed = bool(pool), f"{view.as_of}:{task['number']}"
+            use = related_code(view.code, re.findall(r"\w+", where), paths, self.knowledge_chars // 4, mode != "kb2", seed) if writing else ""
+            shas, past = self.precedents(view).changes(
+                view, task["title"], text, pool or paths, paths, hide, self.knowledge_chars - len(use) - 100, writing, mode != "kb2", seed)
+            info["sections"].append(["commit#" + s for s in shas] + (["related code"] if use else []))
+            body = "\n\n".join(([f"PAST CHANGES THAT RESEMBLE THE TASK:\n{past}"] if past else []) + ([f"WHO USES THE CODE:\n{use}"] if use else []))
         else:
             wiki = getattr(view, "lessons" if mode.startswith("lessons") else "wiki", None)
             if wiki is None:      # never fall back silently: the run would report a wiki arm that had no wiki

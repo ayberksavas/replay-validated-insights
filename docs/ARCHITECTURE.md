@@ -48,7 +48,8 @@ Data lives in `data/<owner>__<repo>/{repo,tm.db,llm_cache.jsonl,demo_report.html
   the Writer's tests in a locked-down container. `coverage.py` (host): caught / missed bugs by type, reach, budget curve.
 - `nextchange.py` (host): Output 8, tasks mined from history and the score of the predicted files and patch.
 - `kbcompare.py` (host): the same issues with and without the knowledge base, plus controls (`docs/KB_COMPARE.md`).
-  `kb/facts.py` and `kb/suggest.py` (sandbox) give the index facts and the KB's candidate files.
+  `kb/facts.py` and `kb/suggest.py` (sandbox) give the index facts and the KB's candidate files; `kb/precedents.py` (KB v2) the code
+  of similar past changes, `kb/lookup.py` the code Claude asks for.
 - `fixtests.py` (host): judges a patch by running the real fix's tests in a locked-down container.
 - `learnbugs.py`, `bugbench.py`, `funcrisk.py` (host): fit and test the learned bug finders. `rescore.py`, `compare.py`: rescore
   and compare saved runs.

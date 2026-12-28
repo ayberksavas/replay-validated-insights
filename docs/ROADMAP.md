@@ -3,9 +3,9 @@
 **Goal:** show that Claude with our knowledge base (KB) does better than the same Claude without it. Results so far: `docs/STATE.md`.
 
 ## Next
-1. **Let Claude ask once for missing code** before it writes a patch (a file or a function), in every arm of `tm kbcompare`. In 29
-   of the 37 judged issues it did not solve alone, it saw only a part of a right file (`docs/KB_COMPARE.md`). One arm gets the
-   code only; another also gets what the KB knows about that code (past fixes, related files, lessons). Free dry run first.
+1. **Make the KB add something on top of asking for code.** Letting Claude ask once for missing code works (18 of 51 judged issues solved
+   instead of 13), KB v2 adds nothing measurable to it (`docs/KB_COMPARE.md`). Ideas, to be tuned on jwst only: leave the KB out of the
+   file-picking request, and show past changes only for the function Claude is about to change. Use `ask` as the new baseline.
 2. **More issues that tests can judge.** 51 of 110 today, so only a large effect is visible. Add repositories whose tests run
    without a network or a Docker engine.
 3. **Bug finding with Claude on top of `kb_bugs`.** The earlier gain from the KB rests on 24 bugs, and Claude was only

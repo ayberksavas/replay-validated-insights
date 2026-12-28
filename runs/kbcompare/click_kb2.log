@@ -1,0 +1,141 @@
+
+== KNOWLEDGE COMPARISON ==  pallets/click  2014-01-01 -> 2026-12-01 | arms: none,wiki,ask,kb2,kb2-shuffled | Claude: claude-haiku-5-5, live
+[1] 2014-04-27  issue #38: optparse optimizations break gettext
+     none: HIT f1 0.40  wiki: HIT f1 0.67  ask: HIT f1 1.00  kb2: HIT f1 1.00  kb2-shuffled: HIT f1 1.00
+[2] 2014-05-02  issue #53: Help doesn't show up if help is a longer string?
+     none: HIT f1 0.07  wiki: HIT f1 0.07  ask: HIT f1 0.07  kb2: HIT f1 0.07  kb2-shuffled: HIT f1 0.00
+[3] 2014-05-06  issue #42: Feature: override defaults from a config file
+     none: HIT f1 0.22  wiki: HIT f1 0.20  ask: HIT f1 0.20  kb2: HIT f1 0.40  kb2-shuffled: HIT f1 0.36
+[4] 2014-05-11  issue #77: File arguments documentation is confusing
+     none: miss f1 0.00  wiki: miss f1 0.00  ask: miss f1 0.29  kb2: miss f1 0.29  kb2-shuffled: miss f1 0.29
+[5] 2014-05-21  issue #87: Multiple options passed via environment variables are split by charact
+     none: HIT f1 0.14  wiki: HIT f1 0.20  ask: HIT f1 0.20  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.00
+[6] 2014-05-29  issue #103: Write argument errors to stderr
+     none: miss f1 0.00  wiki: miss f1 0.00  ask: miss f1 0.00  kb2: miss f1 0.44  kb2-shuffled: miss f1 0.44
+[7] 2014-05-30  issue #107: _tempfilepager typo
+     none: HIT f1 1.00  wiki: HIT f1 1.00  ask: HIT f1 1.00  kb2: miss f1 1.00  kb2-shuffled: HIT f1 1.00
+[8] 2014-06-04  issue #120: add option for displaying full help when missing required args
+     none: miss f1 0.00  wiki: miss f1 0.00  ask: miss f1 0.00  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.00
+[9] 2014-06-26  issue #165: Issues with dots '.' in the method documentation
+     none: HIT f1 0.75  wiki: HIT f1 0.75  ask: HIT f1 0.75  kb2: miss f1 0.75  kb2-shuffled: HIT f1 0.75
+[10] 2014-08-11  issue #186: Can't pad progress bars labels from the left
+     none: HIT f1 0.67  wiki: HIT f1 0.67  ask: HIT f1 0.67  kb2: HIT f1 0.67  kb2-shuffled: HIT f1 0.67
+[11] 2014-09-09  issue #216: HelpFormatter width unnecessarily(?) constrained to 78 characters
+     none: HIT f1 0.28  wiki: HIT f1 0.00  ask: HIT f1 0.14  kb2: HIT f1 0.45  kb2-shuffled: HIT f1 0.27
+[12] 2015-03-31  issue #222: unexpected behaviour with options and argument with nargs=-1
+     none: miss f1 0.00  wiki: miss f1 0.00  ask: miss f1 0.00  kb2: miss f1 0.00  kb2-shuffled: miss f1 0.00
+[13] 2015-03-31  issue #239: Different types for multi value options
+     none: HIT f1 0.28  wiki: HIT f1 0.00  ask: HIT f1 0.25  kb2: HIT f1 0.17  kb2-shuffled: HIT f1 0.20
+[14] 2015-06-10  issue #357: Opening a File for reading with atomic=True truncates file
+     none: miss f1 0.00  wiki: miss f1 0.00  ask: miss f1 0.00  kb2: miss f1 0.00  kb2-shuffled: miss f1 0.00
+[15] 2015-08-08  issue #403: Crash when PAGER=""
+     none: HIT f1 0.00  wiki: HIT f1 0.18  ask: HIT f1 0.00  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.18
+[16] 2015-09-15  issue #418: ProgressBar should flush only when necessary
+     none: HIT f1 0.03  wiki: HIT f1 0.03  ask: HIT f1 0.00  kb2: HIT f1 0.06  kb2-shuffled: HIT f1 0.03
+[17] 2015-09-15  issue #415: Chain doesn't work with nested groups
+     none: HIT f1 0.07  wiki: HIT f1 0.00  ask: HIT f1 0.00  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.06
+[18] 2015-09-15  issue #412: Context is closed *after* it is poped
+     none: HIT f1 0.80  wiki: HIT f1 0.80  ask: HIT f1 0.80  kb2: HIT f1 0.80  kb2-shuffled: HIT f1 0.80
+[19] 2015-09-16  issue #420: Make it easier to only specify off flag
+     none: HIT f1 0.00  wiki: miss f1 0.00  ask: HIT f1 0.00  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.00
+[20] 2015-11-06  issue #444: Mapping of '-' to stdout fails when resolve_path=True
+     none: HIT f1 0.04  wiki: HIT f1 0.04  ask: HIT f1 0.04  kb2: HIT f1 0.04  kb2-shuffled: HIT f1 0.04
+[21] 2015-11-24  issue #463: defaults for arguments with nargs>1 not picked up
+     none: miss f1 0.00  wiki: miss f1 0.00  ask: miss f1 0.00  kb2: miss f1 0.00  kb2-shuffled: miss f1 0.00
+[22] 2015-11-25  issue #464: UnboundLocalError: local variable 'clear_width' referenced before assi
+     none: HIT f1 0.00  wiki: HIT f1 0.00  ask: HIT f1 0.00  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.00
+[23] 2016-03-23  issue #471: Bash completion for MultiCommands returns subcommands twice until it s
+     none: HIT f1 0.16  wiki: HIT f1 0.16  ask: HIT f1 0.16  kb2: miss f1 0.20  kb2-shuffled: miss f1 0.16
+[24] 2016-05-07  issue #577: CHANGES missing version 6.6
+     none: miss f1 0.00  wiki: miss f1 0.00  ask: miss f1 0.00  kb2: miss f1 0.00  kb2-shuffled: miss f1 0.00
+[25] 2018-03-31  issue #776: File('x') should default to stdout not stdin
+     none: miss f1 0.00  wiki: miss f1 0.33  ask: miss f1 0.50  kb2: miss f1 0.50  kb2-shuffled: miss f1 0.50
+[26] 2020-11-01  issue #676: Avoid rendering on highly frequent updates in progressbar
+     none: HIT f1 0.00  wiki: HIT f1 0.09  ask: HIT f1 0.00  kb2: HIT f1 0.48  kb2-shuffled: HIT f1 0.27
+[27] 2021-01-14  issue #1752: Use of deprecated & insecure tempfile.mktemp()
+     none: miss f1 0.33  wiki: HIT f1 0.40  ask: miss f1 0.33  kb2: miss f1 0.33  kb2-shuffled: miss f1 0.40
+[28] 2021-03-05  issue #1749: Traceback when CLI option has bad default could be more helpful
+     none: HIT f1 0.11  wiki: HIT f1 0.12  ask: HIT f1 0.11  kb2: HIT f1 0.15  kb2-shuffled: HIT f1 0.17
+[29] 2024-11-02  issue #2356: `show_choices=False` seems to have no effect
+     none: HIT f1 0.00  wiki: HIT f1 0.00  ask: HIT f1 0.00  kb2: miss f1 0.00  kb2-shuffled: HIT f1 0.00
+[30] 2024-11-02  issue #2516: Split extra help item computing with help record rendering
+     none: HIT f1 0.03  wiki: HIT f1 0.13  ask: HIT f1 0.62  kb2: HIT f1 0.62  kb2-shuffled: HIT f1 0.02
+[31] 2024-11-03  issue #2522: `CliRunner`: restrict `mix_stderr` influence to `<output>`; keep `<std
+     none: HIT f1 0.11  wiki: HIT f1 0.11  ask: HIT f1 0.29  kb2: HIT f1 0.36  kb2-shuffled: HIT f1 0.34
+[32] 2024-11-03  issue #2695: show envvar in error hint
+     none: HIT f1 0.13  wiki: HIT f1 0.00  ask: HIT f1 0.00  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.00
+[33] 2024-11-03  issue #2609: `progressbar(hide=True)` option for hiding the progress bar
+     none: HIT f1 0.06  wiki: HIT f1 0.06  ask: HIT f1 0.10  kb2: HIT f1 0.06  kb2-shuffled: HIT f1 0.10
+[34] 2024-11-03  issue #2396: Issue UserWarning when overriding Parameter name
+     none: HIT f1 0.00  wiki: HIT f1 0.00  ask: HIT f1 0.00  kb2: HIT f1 0.12  kb2-shuffled: HIT f1 0.00
+[35] 2024-11-03  issue #2746: `flag_value` is not taken into account with `envvar`
+     none: HIT f1 0.00  wiki: HIT f1 0.00  ask: HIT f1 0.00  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.00
+[36] 2024-11-03  issue #2621: Allow customizing fail message for invalid choice in `click.types.Choi
+     none: HIT f1 0.76  wiki: HIT f1 0.67  ask: HIT f1 0.61  kb2: HIT f1 0.74  kb2-shuffled: HIT f1 0.74
+[37] 2024-11-03  issue #1394: Command w/o args displaying usage should return non-zero
+     none: HIT f1 0.14  wiki: HIT f1 0.14  ask: HIT f1 0.14  kb2: HIT f1 0.14  kb2-shuffled: HIT f1 0.14
+[38] 2024-11-03  issue #2644: Click doesn't close file options during shell completion
+     none: HIT f1 0.00  wiki: HIT f1 0.00  ask: HIT f1 0.00  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.00
+[39] 2024-11-09  issue #2674: echo_via_pager with generators leaves terminal in broken state
+     none: HIT f1 0.00  wiki: HIT f1 0.15  ask: HIT f1 0.76  kb2: HIT f1 0.12  kb2-shuffled: HIT f1 0.09
+[40] 2024-11-29  issue #2263: Mark parameter as deprecated
+     none: HIT f1 0.06  wiki: HIT f1 0.06  ask: HIT f1 0.06  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.03
+[41] 2024-12-19  issue #2817: Set the `catch_exceptions` value for the whole runner
+     none: HIT f1 0.63  wiki: HIT f1 0.63  ask: HIT f1 0.63  kb2: HIT f1 0.57  kb2-shuffled: HIT f1 0.63
+[42] 2025-01-12  issue #605: Python Enum support for click.Choice
+     none: HIT f1 0.02  wiki: HIT f1 0.02  ask: HIT f1 0.03  kb2: HIT f1 0.02  kb2-shuffled: HIT f1 0.02
+[43] 2025-07-21  issue #2703: zsh completion still misbehaving in the presence of `:`
+     none: HIT f1 0.09  wiki: HIT f1 0.09  ask: HIT f1 0.09  kb2: HIT f1 0.09  kb2-shuffled: HIT f1 0.09
+[44] 2025-08-09  issue #2995: Incorrect handling of quoted & escaped parameters for Fish completions
+     none: HIT f1 0.00  wiki: HIT f1 0.00  ask: HIT f1 0.00  kb2: HIT f1 0.00  kb2-shuffled: HIT f1 0.00audit: 0 HIGH, 0 warnings, 3902 host requests, 555 prompts (0 refused by LeakGuard) -> /private/var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_claude_insight_obghbogg.audit
+
+[45] 2026-04-29  issue #2968: backspace and line-wrapping acting strange on Linux
+     none: HIT f1 0.50  wiki: HIT f1 0.25  ask: HIT f1 0.26  kb2: HIT f1 0.37  kb2-shuffled: HIT f1 0.00
+[46] 2026-04-29  issue #3043: Multi-line help text is not handled correctly in fish
+     none: HIT f1 0.00  wiki: HIT f1 0.07  ask: HIT f1 0.07  kb2: HIT f1 0.07  kb2-shuffled: HIT f1 0.07
+[47] 2026-04-29  issue #3107: Suggest `Did you mean` for misspelled commands
+     none: HIT f1 0.03  wiki: HIT f1 0.03  ask: HIT f1 0.03  kb2: HIT f1 0.03  kb2-shuffled: HIT f1 0.03
+[48] 2026-05-08  issue #3105: `FuncParamType` should use `ValueError` for `self.fail(message)`
+     none: HIT f1 0.55  wiki: HIT f1 0.55  ask: HIT f1 0.55  kb2: HIT f1 0.55  kb2-shuffled: HIT f1 0.55
+[49] 2026-05-23  issue #3043: Multi-line help text is not handled correctly in fish
+     none: HIT f1 0.00  wiki: HIT f1 0.07  ask: HIT f1 0.07  kb2: HIT f1 0.42  kb2-shuffled: HIT f1 0.00
+
+== KNOWLEDGE COMPARISON ==  49 tasks run, 49 answered in every arm (49 mined, skipped 0), 1586.4 s
+the 8 candidate files hold a right one in 96% of the tasks (no arm can do better on hit@1)
+
+                         search only              none              wiki               ask               kb2      kb2-shuffled
+  hit@1                        0.571             0.816             0.816             0.816             0.755             0.816
+  hit@3                        0.776             0.939             0.918             0.939             0.918             0.939
+  recall@5                     0.683             0.756             0.729             0.756             0.739             0.749
+  mrr                          0.709             0.875             0.871             0.875             0.841             0.875
+  patch_f1                         -             0.173             0.179             0.221             0.247             0.213
+  patched                          -             0.898             0.959             0.980             0.939             0.898
+
+  per-task difference (95% interval; tasks better / worse / same)
+  wiki vs none                 hit@1     +0.000  [-0.061, +0.061]  1 / 1 / 47
+  wiki vs none                 patch_f1  +0.006  [-0.022, +0.034]  12 / 10 / 27
+  kb2 vs none                  hit@1     -0.061  [-0.143, +0.020]  1 / 4 / 44
+  kb2 vs none                  patch_f1  +0.074  [+0.027, +0.125]  16 / 11 / 22
+  kb2 vs ask                   hit@1     -0.061  [-0.143, +0.020]  1 / 4 / 44
+  kb2 vs ask                   patch_f1  +0.026  [-0.017, +0.069]  12 / 8 / 29
+  kb2 vs kb2-shuffled          hit@1     -0.061  [-0.143, +0.000]  0 / 3 / 46
+  kb2 vs kb2-shuffled          patch_f1  +0.034  [+0.003, +0.071]  13 / 11 / 25
+  kb2 vs wiki                  hit@1     -0.061  [-0.163, +0.041]  2 / 5 / 42
+  kb2 vs wiki                  patch_f1  +0.068  [+0.028, +0.113]  18 / 8 / 23
+  ask vs none                  hit@1     +0.000  [+0.000, +0.000]  0 / 0 / 49
+  ask vs none                  patch_f1  +0.049  [+0.002, +0.107]  12 / 11 / 26
+  kb2-shuffled vs ask          hit@1     +0.000  [-0.061, +0.061]  1 / 1 / 47
+  kb2-shuffled vs ask          patch_f1  -0.008  [-0.057, +0.035]  12 / 11 / 26
+
+  none              knowledge ~0 tokens per task, 0 API calls, $0.000
+  wiki              knowledge ~2,507 tokens per task, 98 API calls, $0.088
+  ask               knowledge ~0 tokens per task, 68 API calls, $0.075
+  kb2               knowledge ~1,288 tokens per task, 115 API calls, $0.107
+  kb2-shuffled      knowledge ~1,260 tokens per task, 113 API calls, $0.102
+  ask asked for code in 19 of 49 tasks: 29 things, 28 found
+  kb2 asked for code in 24 of 49 tasks: 40 things, 38 found
+  kb2-shuffled asked for code in 22 of 49 tasks: 35 things, 33 found
+  leak audit: 0 HIGH, 0 warnings over 555 prompts
+
+  KB v2: no effect shown on patches, the 95% interval of kb2 minus ask includes 0.
+json: runs/kbcompare/click_kb2.json

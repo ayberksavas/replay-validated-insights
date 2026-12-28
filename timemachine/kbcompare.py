@@ -12,6 +12,10 @@ Those four get the same 8 candidate files from a search of the code. Three more 
 And two get lessons that Claude itself wrote from each past bug fix, step by step (system/lessons.py):
 - lessons           the lessons that match the task
 - lessons-shuffled  + lessons of unrelated fixes (placebo)
+The last three may ask once for code they were not shown, before they write the patch:
+- ask           no knowledge: is the missing code the problem?
+- kb2           KB v2: the real code of similar past changes, who uses the code, and past changes to what Claude asks for
+- kb2-shuffled  the same with unrelated past changes (placebo)
 Claude picks the files to change and writes the patch; both are scored against the real commit.
 
 All arms run in ONE sandbox, one after the other at the same T, so they share the wiki, the code and the
@@ -36,7 +40,8 @@ from .store import connect
 METRICS = ("hit@1", "hit@3", "recall@5", "mrr", "patch_f1")
 PAIRS = (("wiki", "none"), ("wiki", "shuffled"), ("wiki", "index"), ("index", "none"), ("shuffled", "none"),
          ("files", "none"), ("files", "more"), ("wiki+files", "none"), ("wiki+files", "more"), ("wiki+files", "files"), ("more", "none"),
-         ("lessons", "none"), ("lessons", "lessons-shuffled"), ("lessons", "wiki"), ("lessons-shuffled", "none"))
+         ("lessons", "none"), ("lessons", "lessons-shuffled"), ("lessons", "wiki"), ("lessons-shuffled", "none"),
+         ("kb2", "none"), ("kb2", "ask"), ("kb2", "kb2-shuffled"), ("kb2", "wiki"), ("ask", "none"), ("kb2-shuffled", "ask"))
 MAIN_METRIC = "patch_f1"
 SEARCH = "search only"      # the shared candidate list in its own order, no LLM
 _PR_SUFFIX = re.compile(r"\s*\(#\d+\)\s*$")
@@ -107,22 +112,41 @@ def lessons_verdict(pairs) -> str:
     return "Lessons: no effect shown on patches, the 95% interval of lessons minus none includes 0."
 
 
+def kb2_verdict(pairs) -> str:
+    """KB v2 may also ask for code, so beating `none` proves nothing about the KB: it has to beat `ask`, which may ask
+    too, and the placebo."""
+    if "kb2 vs ask" not in pairs or "kb2 vs kb2-shuffled" not in pairs:
+        return ""
+    a, b = pairs["kb2 vs ask"][MAIN_METRIC], pairs["kb2 vs kb2-shuffled"][MAIN_METRIC]
+    if a["ci95"][0] > 0 and b["ci95"][0] > 0:
+        return "KB v2 helps: better patches than with asking for code alone AND than with unrelated past changes."
+    if a["ci95"][1] < 0:
+        return "KB v2 hurts: patches are worse than with asking for code alone."
+    if a["ci95"][0] > 0:
+        return "KB v2 beats asking for code alone, but is not shown to beat unrelated past changes."
+    return "KB v2: no effect shown on patches, the 95% interval of kb2 minus ask includes 0."
+
+
 # Measured on the live runs of 2026-12-25 and 27 (793 Haiku calls): what a dry run cannot know.
 TOKENS_PER_EST = 1.28     # real input tokens per token of the gateway's 4-characters estimate
 OUTPUT_PER_CALL = 510     # output tokens per request, thinking included
 
 
-def estimate_cost(llm, patch_est_chars) -> dict | None:
+def estimate_cost(llm, patch_est_chars, ask_est=(0, 0)) -> dict | None:
     """What the requests of a dry run would cost live. Every file-picking request without an answer is followed by one
-    patch request, whose size the predictor estimates. Lessons are assumed to answer as long as the other requests."""
+    patch request, whose size the predictor estimates. Lessons are assumed to answer as long as the other requests.
+    ask_est: (calls, characters) of the second requests if Claude asked for more code on every task that allows it."""
     from .llm import PRICES, est_tokens
     price = PRICES.get(llm.model)
     if llm.mode != "dry-run" or not price:
         return None
     calls = {"lesson": llm.calls["dry_run_lesson"], "localize": llm.calls["dry_run_localize"]}
-    calls["patch"] = calls["localize"]
+    calls["ask"] = llm.calls["dry_run_ask"]             # saved file picks, so the first patch request is known
+    calls["patch"] = calls["localize"] + llm.calls["dry_run_patch"]
+    calls["code asked for"] = ask_est[0]
     calls["patch_retry"] = llm.calls["dry_run_patch_retry"]     # only for saved first answers: how a new one will fail is unknown
-    est = {"patch_retry": llm.usage["est_input_patch_retry"], "lesson": llm.usage["est_input_lesson"], "localize": llm.usage["est_input_localize"], "patch": est_tokens(patch_est_chars)}
+    est = {"patch_retry": llm.usage["est_input_patch_retry"], "lesson": llm.usage["est_input_lesson"], "localize": llm.usage["est_input_localize"], "ask": llm.usage["est_input_ask"],
+           "patch": est_tokens(patch_est_chars) + llm.usage["est_input_patch"], "code asked for": est_tokens(ask_est[1])}
     usd = {k: (est[k] * TOKENS_PER_EST * price[0] + calls[k] * OUTPUT_PER_CALL * price[1]) / 1e6 for k in calls}
     return {"calls": calls, "usd": {k: round(v, 4) for k, v in usd.items()}, "total_usd": round(sum(usd.values()), 4)}
 
@@ -152,7 +176,8 @@ def summarize(rows, arms):
             "candidates_hold_a_right_file": round(statistics.mean(r["in_shortlist"] for r in rows), 3) if rows else None,
             "right_file_offered": {a: round(statistics.mean(r["offered"][a] for r in rows), 3) for a in arms} if rows else {},
             "retries": {a: dict(c) for a in arms if (c := Counter(p["retry"] for r in rows if (p := r.get("preds", {}).get(a)) and p.get("retry")))},
-            "files_verdict": files_verdict(pairs), "lessons_verdict": lessons_verdict(pairs), "verdict": verdict(pairs, len(full))}
+            "files_verdict": files_verdict(pairs), "lessons_verdict": lessons_verdict(pairs), "kb2_verdict": kb2_verdict(pairs),
+            "verdict": verdict(pairs, len(full))}
 
 
 def compare_knowledge(db_path, repo, start, end, arms=KNOWLEDGE, kinds=("issue",), k=10, limit=None, llm=None, options=None,
@@ -213,18 +238,18 @@ def compare_knowledge(db_path, repo, start, end, arms=KNOWLEDGE, kinds=("issue",
                                 for a, p in preds.items()},
                    "scores": {SEARCH: arm_score({"files": shortlist}, t, real), **{a: arm_score(p, t, real) for a, p in preds.items()}},
                    "preds": {a: {"files": p["files"][:5], "why": p.get("why", ""), "patch": p.get("patch"),
-                                 "retry": p["info"].get("retry"), "sections": p["info"]["sections"], "knowledge_chars": p["info"]["knowledge_chars"]}
+                                 "retry": p["info"].get("retry"), "asked": p["info"].get("asked"), "sections": p["info"]["sections"], "knowledge_chars": p["info"]["knowledge_chars"]}
                              for a, p in preds.items()}}
             rows.append(row)
             if on_task:
                 on_task(row)
         system = host.system_stats()
-        patch_est = host.worker_stats()["predictor"].get("patch_est_chars", 0)
+        st = host.worker_stats()["predictor"]
     finally:
         host.close()
     return {"summary": summarize(rows, arms), "tasks": rows,
             "run": {"arms": list(arms), "tasks_mined": len(mined), "skipped": dict(skipped), "usage_by_arm": {a: dict(u) for a, u in usage.items()},
-                    "llm": llm.report() if llm else None, "estimate": estimate_cost(llm, patch_est) if llm else None, "audit": host.audit_summary, "system": system,
+                    "llm": llm.report() if llm else None, "estimate": estimate_cost(llm, st.get("patch_est_chars", 0), (st.get("ask_est_calls", 0), st.get("ask_est_chars", 0))) if llm else None, "audit": host.audit_summary, "system": system,
                     "wall_seconds": round(time.perf_counter() - t0, 1)}}
 
 
@@ -266,6 +291,11 @@ def render(res) -> str:
                    f"{u.get('api_calls', 0)} API calls, ${u.get('cost_usd', 0):.3f}")
     if s.get("retries"):
         out.append("  retried patches: " + "; ".join(f"{a} " + ", ".join(f"{n} {k}" for k, n in sorted(c.items())) for a, c in s["retries"].items()))
+    for a in names:
+        got = [p["asked"] for r in res["tasks"] if (p := r["preds"].get(a)) and p.get("asked") is not None]
+        if any(got):
+            things = [x for g in got for x in g]
+            out.append(f"  {a} asked for code in {sum(map(bool, got))} of {len(got)} tasks: {len(things)} things, {sum(bool(x['found']) for x in things)} found")
     w, les = run["usage_by_arm"].get("writer"), (run.get("system") or {}).get("lessons")
     if les:
         out.append(f"  lesson agent: {les.get('requests', 0)} fixes read, {les.get('lessons', 0)} lessons kept, {les.get('nothing_to_learn', 0)} taught nothing, "
@@ -285,5 +315,5 @@ def render(res) -> str:
                        + ", ".join(f"{k} {e['calls'][k]} for ${e['usd'][k]:.2f}" for k in e["calls"] if e["calls"][k]) + "); saved answers are free")
     if llm.get("mode") == "dry-run" and not llm.get("errors") and s["tasks_answered_by_all"] < s["tasks"]:   # the missing tasks are not a random sample
         return "\n".join(out + ["", "  No verdict: a dry run leaves out every task that still needs an answer from Claude."])
-    first = [f"  {s['verdict']}"] if {"wiki", "shuffled"} <= set(run["arms"]) or not s["lessons_verdict"] else []
-    return "\n".join(out + [""] + first + [f"  {s[v]}" for v in ("files_verdict", "lessons_verdict") if s[v]])
+    first = [f"  {s['verdict']}"] if {"wiki", "shuffled"} <= set(run["arms"]) or not (s["lessons_verdict"] or s["kb2_verdict"]) else []
+    return "\n".join(out + [""] + first + [f"  {s[v]}" for v in ("files_verdict", "lessons_verdict", "kb2_verdict") if s[v]])

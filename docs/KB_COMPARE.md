@@ -19,6 +19,9 @@ tm kbcompare gabrieldemarmiesse/python-on-whales --from 2020-08-01 --to 2026-12-
 | `lessons` | lessons Claude wrote from each past bug fix (`system/lessons.py`), the ones that match the task |
 | `lessons-shuffled` | placebo: lessons of unrelated fixes |
 | `more` | control: 4 more candidate files from the code search itself, no KB |
+| `ask` | no KB, but Claude may ask once for code it was not shown |
+| `kb2` | KB v2: the real code of similar past changes, and who uses the code; may ask as well, and then also gets past changes to what it asked for |
+| `kb2-shuffled` | placebo: unrelated past changes in the same form and about as long; may ask as well |
 
 ## How it works
 - A task is an issue that a real commit closed (`docs/NEXT_CHANGE.md`), replayed one second before that commit.
@@ -178,6 +181,89 @@ In 14 of the 21 failed retries Claude wrote no edits, usually saying that the fi
 Among the judged issues that Claude alone did not solve (37), it opened a right file but saw only a part of it (files over 300
 lines) in 29, did not open a right file in 5, and saw the whole file in 3. Large files may simply be harder, so this does not prove
 that the missing code is the cause, but it is the first thing to test.
+
+## KB v2 (`kb2`, 2026-12-28)
+```
+tm kbcompare pallets/click --from 2014-01-01 --to 2026-12-01 --arms none,wiki,ask,kb2,kb2-shuffled --llm dry-run
+python runs/kbcompare/kb2_relevance.py data/spacetelescope__jwst 2025-10-01 2026-12-01 --limit 20     # free, a stand-in answers
+```
+Reading what the wiki sends showed three problems: typo and version commits, no real code, and no way to ask for more.
+- **Noise out, and nothing when nothing fits** (`kb/precedents.py`): commits about typos, style and versions, build-server files and
+  commits with more than 15 source files are never shown. Commits are scored 0 to 5; below 2.5 a commit is left out.
+- **Real code**: up to three past changes with the hunks closest to the task, and who calls or tests the functions Claude chose.
+- **Asking once** (`kb/lookup.py`): with the patch request Claude may name up to four functions or files instead of answering. It
+  gets them as they are at T and is asked again. This is the only way to more code; there is no third request.
+
+`kb2` against `none` would mix two effects, so "KB v2 helps" is printed only when it beats `ask` AND `kb2-shuffled`.
+
+**How past changes are chosen.** 184 jwst issues whose real fix changes a named function; share of the three commits shown that changed
+the same function. Rules were tried on every other issue and checked on the rest:
+
+| ranked by | tried on | checked on |
+|---|---|---|
+| words of title and text in the message and its issues | 34% | 21% |
+| words in the changed lines | 30% | 25% |
+| latest commits on the files the code search found | 26% | 21% |
+| all five signals, equal weight (used) | 44% | 42% |
+| five signals, best weights of the first half | 48% | 39% |
+
+Three random commits out of the same pool: 7%.
+
+**What reaches the prompt**, 77 jwst issues (partly the same as above), when the right files were picked. "New words": of the words in the lines
+the real fix added that are neither in the task nor in the files shown, the share found in the knowledge:
+
+| | characters | new words |
+|---|---|---|
+| index | 483 | 1.4% |
+| wiki | 4,412 | 8.1% |
+| shuffled (wiki placebo) | 4,186 | 9.1% |
+| kb2 | 5,414 | 15.1% |
+| kb2-shuffled | 5,415 | 11.0% |
+
+kb2 minus wiki: +7.1 points [+2.3, +12.2], with a text about a fifth longer. kb2 minus its placebo: +4.2 [-0.9, +10.2], so this is **not proven**.
+The wiki holds no more of these words than unrelated wiki text.
+
+The same on the two test projects (all their issues with one answer per version; looked at once, nothing was changed after it):
+
+| new words / names a function the fix changed | wiki | shuffled | kb2 | kb2-shuffled |
+|---|---|---|---|---|
+| click (43) | 11.4% / 93% | 11.0% / 49% | 18.3% / 77% | 16.0% / 33% |
+| python-on-whales (51) | 8.7% / 94% | 12.0% / 39% | 15.6% / 71% | **23.1%** / 27% |
+
+On python-on-whales the unrelated changes hold MORE new words. The measure favours unrelated text: similar changes share their words with
+the files shown, and those words do not count as new. So it cannot decide whether KB v2 is better than its placebo. The wiki names the
+right function so often because it lists the functions of a file. Whether Claude's patches get better is measured below.
+
+**Dry run**, all 110 issues, 0 leaks, also in the patch requests (checked with the stand-in). Estimated live cost if Claude always asks: click $0.45, python-on-whales $0.43.
+
+### Live result: 110 issues, five versions, Haiku 5.5
+$0.66 (748 calls), 0 errors, 0 leaks, every issue answered in every version. Files: `runs/kbcompare/pow_kb2.*`, `click_kb2.*`, `*_kb2_tested.json`.
+
+| | none | wiki | ask | kb2 | kb2-shuffled |
+|---|---|---|---|---|---|
+| patch_f1 (110 issues) | 0.251 | 0.236 | 0.314 | **0.333** | 0.320 |
+| wrote a patch | 0.855 | 0.855 | 0.964 | 0.936 | 0.936 |
+| right file first (hit@1) | 0.782 | 0.782 | 0.782 | 0.755 | 0.773 |
+| solved by the real tests, python-on-whales (17) | 8 | 6 | 9 | 10 | 9 |
+| solved by the real tests, click (34) | 5 | 5 | 9 | 8 | 6 |
+| solved, together (51) | 13 | 11 | **18** | **18** | 15 |
+
+| patch_f1, both projects | difference | 95% interval |
+|---|---|---|
+| ask minus none | +0.063 | [+0.028, +0.105] |
+| kb2 minus none | +0.082 | [+0.040, +0.133] |
+| kb2 minus wiki | +0.097 | [+0.054, +0.147] |
+| kb2 minus ask | +0.019 | [-0.015, +0.056] |
+| kb2 minus kb2-shuffled | +0.013 | [-0.022, +0.047] |
+
+- **Asking for missing code helps.** `ask` solves 5 issues that `none` does not and loses none (sign test p = 0.06; patch_f1 is the clearer
+  evidence). The gain is where Claude asked: 48 issues, patch_f1 0.116 -> 0.258. On the 62 where it did not ask: 0.356 -> 0.358.
+- **No benefit of the KB shown on top of that.** `kb2` beats `none` and the wiki, but not `ask` or its placebo. Against `ask`: 2 issues
+  gained, 2 lost. On click alone it beat the placebo in patch_f1 (+0.034 [+0.003, +0.071]), on python-on-whales it did not (-0.003).
+- **Unrelated past changes may do harm**: `kb2-shuffled` solves 1 issue that `ask` does not and loses 4. Too few to be sure.
+- On click the KB made Claude pick the wrong file first more often (4 issues worse, 1 better, against `ask`): the past changes in the
+  file-picking request do not help.
+- Many pairs are compared here, so an interval that barely excludes 0 is weak evidence.
 
 ## Limits
 - Line overlap punishes a correct fix that is written differently; the test score does not, but only 51 of the 110 issues have it.
