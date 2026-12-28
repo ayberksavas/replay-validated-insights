@@ -27,10 +27,10 @@ from ..timeline import Timeline
 
 # The only modules that exist inside the sandbox.
 SANDBOX_MODULES = ("__init__.py", "store.py", "predictor.py", "heuristics.py", "insight.py",
-                   "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py",
+                   "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py", "kb/facts.py", "kb/suggest.py",
                    "sandbox/__init__.py", "sandbox/jail.py", "sandbox/worker.py",
                    "system/__init__.py", "system/watcher.py", "system/arch.py", "system/systemic.py",
-                   "system/writer.py", "system/monitor.py", "system/testwriter.py")
+                   "system/writer.py", "system/monitor.py", "system/testwriter.py", "system/lessons.py", "system/wikisearch.py")
 PKG_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -287,9 +287,11 @@ class SandboxHost:
         q = {"number": issue["number"], "title": issue["title"], "body": issue.get("body") or ""}
         return [Flag(*f) for f in self._call({"op": "similar", "issue": q, "k": k})]
 
-    def predict_change(self, task: dict, k: int) -> dict:
-        """task = {"kind": "issue"|"pr", "number": N}: only a reference; the sandbox reads the words itself."""
-        return self._call({"op": "change", "task": {"kind": task["kind"], "number": task["number"]}, "k": k})
+    def predict_change(self, task: dict, k: int, knowledge: str | None = None) -> dict:
+        """task = {"kind": "issue"|"pr", "number": N}: only a reference; the sandbox reads the words itself.
+        knowledge: claude_insight only, which knowledge goes in the prompts (insight.KNOWLEDGE); None = its default."""
+        return self._call({"op": "change", "task": {"kind": task["kind"], "number": task["number"]}, "k": k,
+                           "knowledge": knowledge})
 
     def worker_stats(self) -> dict:
         return self._call({"op": "stats"})

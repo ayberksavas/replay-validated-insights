@@ -8,18 +8,20 @@ import os
 import time
 
 from .arch import Architecture
+from .lessons import LessonWriter
 from .systemic import SystemicDetector
 from .watcher import Watcher
 from .writer import Writer
 
 
 class SystemMonitor:
-    def __init__(self, root, code, title="repository", detail_days=365, write_disk=True, detector=None):
+    def __init__(self, root, code, title="repository", detail_days=365, write_disk=True, detector=None, lessons=False):
         self.watcher = Watcher(detail_days=detail_days)
         self.code = code
         self.arch = None
         self.detector = SystemicDetector(**(detector or {}))
         self.writer = Writer(root if write_disk else None, title=title)
+        self.lessons = LessonWriter() if lessons else None      # the Writer's LLM agent: costs tokens, so only on request
         self.timings = {"watcher": 0.0, "arch": 0.0, "detector": 0.0, "writer": 0.0}
 
     def step(self, view, events, kb, memory, as_of) -> dict:
@@ -36,7 +38,10 @@ class SystemMonitor:
         t2 = time.perf_counter()
         delta = self.detector.run(kb, self.watcher, self.arch, as_of)
         t3 = time.perf_counter()
-        wr = self.writer.update(kb, self.watcher, self.arch, self.detector, memory, as_of, new, delta)
+        if self.lessons is not None:
+            self.lessons.step(view, kb)
+        wr = self.writer.update(kb, self.watcher, self.arch, self.detector, memory, as_of, new, delta,
+                                lessons=self.lessons.lessons if self.lessons is not None else None)
         t4 = time.perf_counter()
         for k, a, b in (("watcher", t, t1), ("arch", t1, t2), ("detector", t2, t3), ("writer", t3, t4)):
             self.timings[k] += b - a
@@ -54,4 +59,5 @@ class SystemMonitor:
         return {"watcher": self.watcher.summary(), "arch": self.arch.summary() if self.arch else None,
                 "findings": self.detector.summary(), "writer": {"pages": len(self.writer.pages), "steps": self.writer.steps,
                                                                 **dict(self.writer.stats)},
+                "lessons": self.lessons.summary() if self.lessons is not None else None,
                 "seconds": {k: round(v, 2) for k, v in self.timings.items()}}

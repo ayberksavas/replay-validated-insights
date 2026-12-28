@@ -60,16 +60,27 @@ class KBHeuristic(Predictor):
             hits[n] = top + 1.0 + hits.get(n, 0.0)
         return [Flag(n, s) for n, s in sorted(hits.items(), key=lambda x: -x[1])[:k]]
 
-    def predict_change(self, view, task, k):
-        """Where will the change land? BM25 from the task's words to the code as of T (paths weigh 3x),
-        a file named in the task first, earlier bug fixes on a file as a tie-breaker."""
-        kb, text = self.kb(view), task_text(task)
+    @staticmethod
+    def _code_scores(view, task, k):
+        """BM25 from the task's words to the code as of T, plus a boost for a file the task names. No history."""
+        text = task_text(task)
         hits = dict(view.code.search(text, k=max(k, 20)))
         low = text.lower()
         for p in view.code.files():
             stem = p.rsplit("/", 1)[-1].rsplit(".", 1)[0].lower()
             if len(stem) >= 5 and stem != "__init__" and re.search(r"\b" + re.escape(stem) + r"\b", low):
                 hits[p] = hits.get(p, 0.0) + 3.0
+        return hits
+
+    def code_shortlist(self, view, task, k) -> list[str]:
+        """The files a plain search of the code finds: what the arms of `tm kbcompare` all start from."""
+        hits = self._code_scores(view, task, k)
+        return sorted(hits, key=lambda p: (-hits[p], p))[:k]
+
+    def predict_change(self, view, task, k):
+        """Where will the change land? BM25 from the task's words to the code as of T (paths weigh 3x),
+        a file named in the task first, earlier bug fixes on a file as a tie-breaker."""
+        kb, hits = self.kb(view), self._code_scores(view, task, k)
         score = {p: s + 0.3 * L(kb.file_stats(p)["fixes"]) for p, s in hits.items()}
         return {"files": sorted(score, key=lambda p: (-score[p], p))[:k]}
 

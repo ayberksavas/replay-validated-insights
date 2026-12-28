@@ -79,6 +79,8 @@ class LLMGateway:
         if self.mode == "dry-run":
             self.calls["dry_run"] += 1
             self.usage["est_input_tokens"] += est
+            self.calls[f"dry_run_{tag}"] += 1
+            self.usage[f"est_input_{tag}"] += est
             return {"text": None, "dry_run": True, "est_input_tokens": est}
         if self.budget is not None and self.spent() >= self.budget:
             self.calls["budget_skipped"] += 1
@@ -91,7 +93,7 @@ class LLMGateway:
         except Exception as e:  # noqa: BLE001 - the replay continues on the heuristic
             self.calls["errors"] += 1
             self.errors.append(f"{type(e).__name__}: {str(e)[:200]}")
-            if type(e).__name__ in ("AuthenticationError", "PermissionDeniedError"):
+            if type(e).__name__ in ("AuthenticationError", "PermissionDeniedError", "WorkloadIdentityError"):   # the last: expired login
                 self.mode = "dry-run"     # no point retrying every step
             return {"text": None, "error": type(e).__name__}
         u = resp.usage

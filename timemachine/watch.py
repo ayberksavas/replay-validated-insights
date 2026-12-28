@@ -138,17 +138,17 @@ def watch(db_path, repo, replay_times, window_days=180, title="repository", wiki
         sandbox = {"pid": h.pid, "runtime": h.runtime, "container": h.container, "dir": h.root,
                    "host_requests": dict(h.stats)}
     scores = score_findings(oracle, repo, steps, window_days)
-    checks = [s["writer"]["check"] for s in steps]
+    writer_checks = [s["writer"]["check"] for s in steps]
     verification = None
     if runner is not None:
         from .verify import summarize as vsum
         verification = {**vsum(checks), "container_runs": runner.runs, "tests": checks,
                         "llm": llm.report() if llm else None}
     return {"steps": steps, "scores": scores, "system": stats, "sandbox": sandbox, "verification": verification,
-            "writer_checks": {"steps": len(checks), "passed": sum(c["ok"] for c in checks),
-                              "broken_links": sum(len(c["broken_links"]) for c in checks),
-                              "not_visible": sum(len(c["not_visible"]) for c in checks),
-                              "edge_failures": sum(len(c["edge_failures"]) for c in checks)},
+            "writer_checks": {"steps": len(writer_checks), "passed": sum(c["ok"] for c in writer_checks),
+                              "broken_links": sum(len(c["broken_links"]) for c in writer_checks),
+                              "not_visible": sum(len(c["not_visible"]) for c in writer_checks),
+                              "edge_failures": sum(len(c["edge_failures"]) for c in writer_checks)},
             "wall_seconds": round(time.perf_counter() - t0, 1)}
 
 

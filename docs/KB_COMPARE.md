@@ -1,0 +1,186 @@
+# Does the knowledge base help the LLM? (`tm kbcompare`)
+
+The project's main question: does Claude solve issues better WITH the knowledge base than without it? The same
+model gets the same issues; only the knowledge in the prompt, or the candidate files the KB adds, differs.
+
+```
+tm kbcompare gabrieldemarmiesse/python-on-whales --from 2020-08-01 --to 2026-12-01 --llm dry-run   # free: prompts, sizes, leak audit
+tm kbcompare gabrieldemarmiesse/python-on-whales --from 2020-08-01 --to 2026-12-01 --llm live      # Haiku 5.5, stops at --max-cost (default $1)
+```
+
+| arm | knowledge in the prompt |
+|---|---|
+| `none` | nothing: the task and the code only |
+| `index` | facts from the index (`kb/facts.py`): commits, fixes and authors per candidate file, similar past issues and the files changed for them |
+| `wiki` | the sections of the Writer's wiki that match the task (`system/wikisearch.py`) |
+| `shuffled` | placebo: unrelated wiki sections of the same kinds and about the same length |
+| `files` | no text; 4 more candidate files suggested by the KB (`kb/suggest.py`): changed for earlier commits and issues with similar words |
+| `wiki+files` | the same 4 files, and the wiki sections |
+| `lessons` | lessons Claude wrote from each past bug fix (`system/lessons.py`), the ones that match the task |
+| `lessons-shuffled` | placebo: lessons of unrelated fixes |
+| `more` | control: 4 more candidate files from the code search itself, no KB |
+
+## How it works
+- A task is an issue that a real commit closed (`docs/NEXT_CHANGE.md`), replayed one second before that commit.
+  Claude first picks the files to change, then writes the patch. The knowledge block goes in both requests.
+- One sandbox runs the Watcher and the Writer up to T, then answers the task once per arm. The first 8 candidate files
+  come from a search of the code alone. The KB's 4 extra files are listed after them, unmarked. The run stops if the lists differ.
+- Wiki search: pages are cut into sections (one commit, issue, finding or component part) and ranked with BM25. Sections
+  naming a candidate file count 1.5x, each kind has a cap, and a request gets at most `--knowledge-chars` (6,000).
+- A task counts only if Claude answered in every arm. A task without a patch scores 0.
+
+## Reading the result
+The main metric is `patch_f1`: overlap of the patch's changed lines with the real commit. Every pair of arms gets the mean
+per-task difference with a 95% bootstrap interval. "The wiki helps" is printed only when the wiki beats `none` AND
+`shuffled`: beating `none` alone could just be the effect of a longer prompt.
+
+## Keeping the answer out
+- Commits, issues and pull requests that name the task's own issue are hidden from the KB in every arm.
+- Tasks whose change was already committed under the same subject before T (backports) are skipped.
+- The leak audit scans every prompt for commits, issues and dates after T.
+
+## Dry-run check (2026-12-25, no API calls)
+| repo | tasks | a right file is among the 8 candidates | wiki text names a right file | placebo names one |
+|---|---|---|---|---|
+| python-on-whales | 61 | 85% | 55 | 8 |
+| click | 38 | 97% | 38 | 13 |
+| jwst (latest 25 since 2024) | 25 | 80% | not measured | not measured |
+
+0 leaks found in all three. This shows that the wiki search finds relevant text, not that it helps Claude.
+
+## Live result: python-on-whales, 61 issues, Haiku 5.5 (2026-12-25)
+All 61 answered in every arm, 488 calls, $0.35, 0 leaks. Files: `runs/kbcompare/pow_haiku.json`, `.log`.
+
+| | none | index | wiki | shuffled |
+|---|---|---|---|---|
+| hit@1 | 0.754 | 0.770 | 0.754 | 0.754 |
+| patch_f1 | 0.314 | 0.292 | 0.283 | 0.303 |
+| wrote a patch | 0.820 | 0.820 | 0.770 | 0.820 |
+
+patch_f1, wiki minus none: -0.032 [-0.078, +0.009]; wiki minus shuffled: -0.020 [-0.067, +0.019]. **No benefit shown** from
+the current wiki or from the index facts. With this spread, a true gain of about 0.06 or more would probably have been seen.
+
+## Letting the KB add candidate files (2026-12-27)
+How the files are chosen was decided on 200 jwst issues, never on python-on-whales. Share of issues with a right file offered:
+
+| 8 files | +4 code search | +4 past commits and issues (used) | +4 past commits only | +4 co-change | +4 imports | +4 all KB sources |
+|---|---|---|---|---|---|---|
+| 81.5% | 86% | 89.5% | 90% | 86% | 84% | 87% |
+
+Live, the same 61 python-on-whales issues (`runs/kbcompare/pow_haiku_files.json`): $0.18 for 305 new calls, 0 leaks.
+
+| | none | wiki | more | files | wiki+files |
+|---|---|---|---|---|---|
+| right file offered | 85% | 85% | 88% | 90% | 90% |
+| hit@1 | 0.754 | 0.754 | 0.803 | 0.770 | 0.787 |
+| patch_f1 | 0.314 | 0.283 | 0.360 | 0.321 | 0.329 |
+| wrote a patch | 0.820 | 0.770 | 0.902 | 0.869 | 0.836 |
+
+patch_f1: files minus none +0.006 [-0.031, +0.056]; files minus more -0.040 [-0.083, -0.008]; more minus none +0.046
+[+0.002, +0.103]. **The KB's files show no benefit, and plain code search did better.** The gain of `more` rests mostly on three
+issues (#472, #555, #259), and with 12 pairs compared an interval that barely excludes 0 is weak evidence.
+The four older arms reuse their saved answers; 5 issues in `shuffled` were partly asked again, because the wiki listed tied
+dependencies in random order (now sorted by name).
+
+## The Writer as an LLM agent: lessons (2026-12-27)
+```
+tm kbcompare gabrieldemarmiesse/python-on-whales --from 2020-08-01 --to 2026-12-01 --arms none,lessons,lessons-shuffled --llm dry-run
+```
+At each step the agent reads every bug fix that became visible (issue, comments written before the fix, commit message, diff)
+and writes the root cause, the rule that was broken, how the project fixed it, and when to remember it. One request per fix.
+- A lesson naming code that is neither in its material nor in the fixed files is rejected; Claude may also answer that a fix teaches nothing.
+- Lessons about the task's own issue are hidden, as in the other arms. They are pages of the wiki (`lessons/<month>.md`) with
+  a search index of their own, so the `wiki` arm's prompts do not change.
+- If a fix got no answer (cost cap, API error), the lesson arms of that task do not count.
+- A dry run uses stand-in lessons, so it says nothing about how good the lessons are.
+
+Estimated cost with Haiku 5.5 before the first live call, for `none` (free where saved), `lessons` and `lessons-shuffled`:
+
+| repo | issues | fixes to read | writing lessons | answering | total |
+|---|---|---|---|---|---|
+| python-on-whales | 61 | 116 | $0.04 | $0.20 | $0.24 |
+| click (since 2014) | 49 | 324 | $0.12 | $0.20 | $0.32 |
+| jwst (latest 100 since 2024) | 100 | 1,961 | $0.80 | $0.45 | $1.25 |
+
+0 leaks in all three. The estimate uses token counts measured in the earlier live runs; how long the agent's answers will be is
+an assumption (the same as the other requests).
+
+### Live result: python-on-whales and click, 110 issues, Haiku 5.5
+$0.50 in all (with $0.02 for a first batch read by hand), 0 errors, 0 leaks. 109 issues count: on click #2522 one arm gave no
+usable answer. The agent read 440 fixes and kept 321 lessons (94 taught nothing, 25 named code that could not be found).
+Files: `runs/kbcompare/pow_lessons.*`, `click_lessons.*`, `early_lessons.md`. The main score (patch_f1, both repos pooled) was fixed before the run.
+
+| pooled, 109 issues | none | lessons | lessons-shuffled |
+|---|---|---|---|
+| hit@1 | 0.780 | 0.789 | 0.771 |
+| patch_f1 | 0.252 | 0.224 | 0.238 |
+| wrote a patch | 0.853 | 0.835 | 0.835 |
+
+patch_f1: lessons minus none -0.028 [-0.062, +0.004] (15 better, 25 worse, 69 same); lessons minus shuffled -0.014 [-0.035,
++0.008]. **No benefit shown.** With this spread a true gain of about 0.045 would probably have been seen.
+
+The nine largest losses read by hand show two limits of the measurement (only losses were read, so gains may be affected as well):
+- click #107: the `lessons` answer describes exactly the real fix, but no patch resulted, so it scores 0.
+- python-on-whales #196 and #220, click #412: a reasonable fix written in another way loses more than half of the score.
+
+83 of the 110 real commits also changed tests, so those tests can score fixes by behaviour (next section).
+
+## Scoring by the real fix's tests (2026-12-28)
+```
+tm kbtests pallets/click --result runs/kbcompare/click_lessons.json     # a saved run: needs Docker, no Claude calls
+tm kbcompare ... --run-tests                                            # or directly after a run
+```
+`timemachine/fixtests.py` puts the real fix's test files on top of the patched code and runs the test suite in a container without
+network, capabilities or a Docker engine (three images: Python 3.12, 3.9 and 3.7 with libraries of that time).
+- `must_fix`: tests that failed in 3 of 3 runs before the real fix and passed in 5 of 5 after it. `must_keep`: tests that always passed.
+- A patch solves the issue when all of them pass. A failure is run a second time, because some tests of click fail at random.
+- An issue without a `must_fix` test cannot be judged and is left out for every arm.
+- Check of the judge: the real fixes, passed in as if a model had written them, are judged solved in 51 of 51 cases.
+
+| | issues | real fix changed tests | can be judged |
+|---|---|---|---|
+| python-on-whales | 61 | 47 | 17 (most of its other tests need a running Docker engine) |
+| click | 49 | 36 | 34 |
+| together | 110 | 83 | 51 |
+
+What was decided once per issue is remembered in `data/<slug>/fixtests.json` (delete it after changing the images or the rules).
+
+The saved patches of the lessons run (50 issues: click #2522 has no usable `lessons-shuffled` answer):
+
+| solved | none | lessons | lessons-shuffled |
+|---|---|---|---|
+| python-on-whales (17) | 8 | 7 | 6 |
+| click (33) | 5 | 6 | 6 |
+| together (50) | 13 (26%) | 13 (26%) | 12 (24%) |
+
+Lessons against none: 1 better, 1 worse, 48 the same. The older python-on-whales runs, same 17 issues: index 5, wiki 6, shuffled 6,
+more 9, files 9, wiki+files 9. **No benefit of the knowledge base with this score either.** So few issues differ between arms that
+the printed intervals are too narrow to lean on, and only a large effect could be seen.
+A test can require a name or a message that only the real fix has, so a good fix can still fail; this is the same for every arm.
+
+## One retry for a patch that does not apply (`--retry`)
+An edit is dropped when its search text does not match the file exactly once. With `--retry`, Claude sees its own answer and what
+did not match, and answers once more, in every arm. It learns nothing about the real change. The second answer is kept only if it
+gives a patch and no more edits fail than before. No answer to the retry (error, cost cap) = the task does not count.
+Off by default, so saved answers stay comparable.
+
+Live on the lessons run (2026-12-28, `runs/kbcompare/pow_retry.*`, `click_retry.*`): 39 retries, $0.05, 0 errors, 0 leaks.
+18 retries gave a patch that was kept (17 applied completely), 21 did not.
+
+| | none | lessons | lessons-shuffled |
+|---|---|---|---|
+| wrote a patch (109 issues), before -> after | 0.853 -> 0.872 | 0.835 -> 0.853 | 0.835 -> 0.862 |
+| patch_f1 (109 issues), before -> after | 0.252 -> 0.255 | 0.224 -> 0.226 | 0.238 -> 0.239 |
+| solved by the real tests (50 issues), before -> after | 13 -> 13 | 13 -> 13 | 12 -> 12 |
+
+patch_f1, lessons minus none: -0.028 [-0.059, +0.001]. **The retry solves no further issue and the comparison does not change.**
+In 14 of the 21 failed retries Claude wrote no edits, usually saying that the file or code it needed was not among what it was shown.
+Among the judged issues that Claude alone did not solve (37), it opened a right file but saw only a part of it (files over 300
+lines) in 29, did not open a right file in 5, and saw the whole file in 3. Large files may simply be harder, so this does not prove
+that the missing code is the cause, but it is the first thing to test.
+
+## Limits
+- Line overlap punishes a correct fix that is written differently; the test score does not, but only 51 of the 110 issues have it.
+- Small samples: with 61 tasks only a large effect will be visible.
+- The placebo is about 10% shorter than the wiki block, and it can name a right file by chance (last column).
+- `--kinds pr` works, but pull-request comments can name the changed files (`docs/summary_report.html`).

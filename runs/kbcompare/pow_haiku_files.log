@@ -1,0 +1,175 @@
+
+== KNOWLEDGE COMPARISON ==  gabrieldemarmiesse/python-on-whales  2020-08-01 -> 2026-12-01 | arms: none,index,wiki,shuffled,more,files,wiki+files | Claude: claude-haiku-5-5, dry-run
+[1] 2020-12-22  issue #54: setup.py Needs to Limit Python Support to >=3.7
+     none: HIT f1 0.00  index: HIT f1 0.00  wiki: HIT f1 0.00  shuffled: HIT f1 0.00  more: HIT f1 0.00  files: HIT f1 0.00  wiki+files: HIT f1 0.00
+[2] 2021-01-04  issue #78: Pydantic Validation Failures
+     none: HIT f1 1.00  index: HIT f1 1.00  wiki: HIT f1 0.00  shuffled: HIT f1 1.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[3] 2021-01-28  issue #112: Error when running container with detach=False
+     none: HIT f1 0.33  index: HIT f1 0.33  wiki: HIT f1 0.33  shuffled: HIT f1 0.00  more: HIT f1 0.33  files: HIT f1 0.33  wiki+files: HIT f1 0.33
+[4] 2021-02-18  issue #131: ParsingError: There was an error parsing the json response from the Do
+     none: HIT f1 0.00  index: HIT f1 0.32  wiki: HIT f1 0.12  shuffled: HIT f1 0.32  more: HIT f1 0.00  files: HIT f1 0.12  wiki+files: HIT f1 0.00
+[5] 2021-02-19  issue #134: docker.stack.ps: ValidationError
+     none: HIT f1 0.67  index: HIT f1 0.67  wiki: HIT f1 0.67  shuffled: HIT f1 0.67  more: HIT f1 0.67  files: HIT f1 0.67  wiki+files: HIT f1 0.67
+[6] 2021-03-17  issue #147: Bump buildx to v0.5.1
+     none: HIT f1 1.00  index: HIT f1 1.00  wiki: HIT f1 1.00  shuffled: HIT f1 1.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[7] 2021-04-19  issue #157: ssh argument not working as expected
+     none: HIT f1 0.23  index: HIT f1 0.18  wiki: HIT f1 0.24  shuffled: HIT f1 0.32  more: HIT f1 0.23  files: HIT f1 0.18  wiki+files: HIT f1 0.32
+[8] 2021-05-03  issue #162: ParsingError: missing ImageRootFS.layers field
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.00  files: miss f1 0.00  wiki+files: miss f1 0.00
+[9] 2021-05-27  issue #171: docker buildx command always fails in install check on Windows
+     none: HIT f1 0.03  index: HIT f1 0.03  wiki: HIT f1 0.03  shuffled: HIT f1 0.03  more: HIT f1 0.03  files: HIT f1 0.03  wiki+files: HIT f1 0.03
+[10] 2021-05-28  issue #175: Error parsing extra_hosts
+     none: HIT f1 1.00  index: HIT f1 0.00  wiki: HIT f1 1.00  shuffled: HIT f1 1.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[11] 2021-07-07  issue #196: Missing docker compose --env-file option
+     none: miss f1 0.44  index: miss f1 0.44  wiki: miss f1 0.00  shuffled: miss f1 0.20  more: miss f1 0.44  files: miss f1 0.44  wiki+files: miss f1 0.00
+[12] 2021-07-08  issue #190: There was an error parsing the json response from the Docker daemon.
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.00  files: miss f1 0.00  wiki+files: miss f1 0.00
+[13] 2021-07-12  issue #205: Make all fields optional when parsing the docker engine json responses
+     none: miss f1 0.00  index: miss f1 0.01  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.01  files: miss f1 0.00  wiki+files: miss f1 0.00
+[14] 2021-07-16  issue #216: ComposeConfigService should include entrypoint
+     none: HIT f1 1.00  index: HIT f1 1.00  wiki: HIT f1 1.00  shuffled: HIT f1 1.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[15] 2021-07-19  issue #220: docker.buildx.is_installed
+     none: HIT f1 0.47  index: HIT f1 0.10  wiki: HIT f1 0.10  shuffled: HIT f1 0.10  more: HIT f1 0.10  files: HIT f1 0.10  wiki+files: HIT f1 0.10
+[16] 2021-07-19  issue #219: Missing lines from logs output
+     none: HIT f1 0.05  index: HIT f1 0.05  wiki: HIT f1 0.05  shuffled: HIT f1 0.05  more: HIT f1 0.05  files: miss f1 0.05  wiki+files: HIT f1 0.05
+[17] 2021-08-05  issue #225: it forces me to download docker client binary file on windows
+     none: HIT f1 0.25  index: HIT f1 0.24  wiki: HIT f1 0.28  shuffled: HIT f1 0.20  more: HIT f1 0.25  files: HIT f1 0.25  wiki+files: HIT f1 0.25
+[18] 2021-08-05  issue #227: Docker service logs
+     none: HIT f1 0.35  index: HIT f1 0.13  wiki: HIT f1 0.20  shuffled: HIT f1 0.23  more: HIT f1 0.35  files: HIT f1 0.13  wiki+files: HIT f1 0.22
+[19] 2021-08-08  issue #230: Incorrect stack env file parsing
+     none: HIT f1 1.00  index: HIT f1 1.00  wiki: HIT f1 1.00  shuffled: HIT f1 1.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[20] 2021-09-02  issue #242: Docker compose scale will never exist
+     none: HIT f1 0.59  index: HIT f1 0.35  wiki: HIT f1 0.35  shuffled: HIT f1 0.33  more: HIT f1 0.59  files: HIT f1 0.35  wiki+files: HIT f1 0.12
+[21] 2021-09-23  issue #247: compose down --volumes
+     none: HIT f1 0.44  index: HIT f1 0.44  wiki: HIT f1 0.44  shuffled: HIT f1 0.00  more: HIT f1 0.44  files: HIT f1 0.44  wiki+files: HIT f1 0.44
+[22] 2021-09-23  issue #194: Docker container exec --interactive
+     none: HIT f1 0.44  index: HIT f1 0.50  wiki: HIT f1 0.44  shuffled: HIT f1 0.46  more: HIT f1 0.47  files: HIT f1 0.44  wiki+files: HIT f1 0.44
+[23] 2021-10-14  issue #254: Docker Secrets Missing from Object Docs
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.00  files: miss f1 0.00  wiki+files: miss f1 0.00
+[24] 2021-10-16  issue #259: adress is misspelled in several places
+     none: HIT f1 0.00  index: HIT f1 0.57  wiki: HIT f1 0.00  shuffled: HIT f1 0.57  more: HIT f1 0.57  files: HIT f1 0.57  wiki+files: HIT f1 0.57
+[25] 2021-11-05  issue #277: docker compose restart
+     none: HIT f1 0.67  index: HIT f1 0.67  wiki: HIT f1 0.67  shuffled: HIT f1 0.67  more: HIT f1 0.67  files: HIT f1 0.67  wiki+files: HIT f1 0.67
+[26] 2021-11-06  issue #248: compose run
+     none: HIT f1 0.00  index: HIT f1 0.08  wiki: HIT f1 0.10  shuffled: HIT f1 0.08  more: HIT f1 0.00  files: HIT f1 0.00  wiki+files: HIT f1 0.20
+[27] 2021-12-09  issue #287: Can't allocate random free port as in `docker run -p 5000 ubuntu`
+     none: HIT f1 0.00  index: HIT f1 0.00  wiki: HIT f1 0.00  shuffled: HIT f1 0.00  more: HIT f1 0.00  files: HIT f1 0.00  wiki+files: HIT f1 0.00
+[28] 2021-12-09  issue #285: Wrong return type in docker.compose.run?
+     none: HIT f1 0.77  index: HIT f1 0.77  wiki: HIT f1 0.83  shuffled: HIT f1 0.77  more: HIT f1 0.77  files: HIT f1 0.77  wiki+files: HIT f1 0.77
+[29] 2021-12-11  issue #290: Typo: 'lenght' 
+     none: HIT f1 1.00  index: HIT f1 1.00  wiki: HIT f1 1.00  shuffled: HIT f1 1.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[30] 2022-03-13  issue #310: Docker compose exec
+     none: HIT f1 0.43  index: HIT f1 0.41  wiki: HIT f1 0.43  shuffled: HIT f1 0.43  more: HIT f1 0.43  files: HIT f1 0.43  wiki+files: HIT f1 0.43
+[31] 2022-04-23  issue #321: docker compose build --no-cache option missing
+     none: HIT f1 0.36  index: HIT f1 0.06  wiki: HIT f1 0.06  shuffled: HIT f1 0.06  more: HIT f1 0.36  files: HIT f1 0.06  wiki+files: HIT f1 0.06
+[32] 2022-04-24  issue #324: Display better representation of docker objects
+     none: miss f1 0.09  index: HIT f1 0.09  wiki: miss f1 0.09  shuffled: miss f1 0.09  more: HIT f1 0.17  files: miss f1 0.10  wiki+files: miss f1 0.00
+[33] 2022-05-19  issue #330: 'Network Disconnect' calls cli command 'network disconnet'; fails on c
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.00  files: miss f1 0.00  wiki+files: miss f1 0.00
+[34] 2022-05-27  issue #334: Support podman parsing
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.00  files: miss f1 0.00  wiki+files: miss f1 0.00
+[35] 2022-05-27  issue #335: Support sudo or list for client_binary
+     none: HIT f1 0.20  index: HIT f1 0.19  wiki: HIT f1 0.19  shuffled: HIT f1 0.17  more: HIT f1 0.20  files: HIT f1 0.20  wiki+files: HIT f1 0.19
+[36] 2022-07-11  issue #344: Allow interactive container to be detached
+     none: HIT f1 0.00  index: HIT f1 0.00  wiki: HIT f1 0.00  shuffled: HIT f1 0.00  more: HIT f1 0.00  files: HIT f1 0.00  wiki+files: HIT f1 0.00
+[37] 2022-07-11  issue #345: Use main docker build command by default rather than buildx
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.00  files: miss f1 0.00  wiki+files: miss f1 0.00audit: 0 HIGH, 0 warnings, 781 host requests, 854 prompts -> /var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_claude_insight_wbkp4u3j.audit
+
+[38] 2022-08-04  issue #360: image list command won't take image name as argument
+     none: HIT f1 0.06  index: HIT f1 0.18  wiki: HIT f1 0.18  shuffled: HIT f1 0.18  more: HIT f1 0.06  files: HIT f1 0.06  wiki+files: HIT f1 0.18
+[39] 2022-08-18  issue #292: Is there a way to prevent any output from docker-compose up, build etc
+     none: HIT f1 0.00  index: HIT f1 0.00  wiki: HIT f1 0.00  shuffled: HIT f1 0.00  more: HIT f1 0.18  files: HIT f1 0.18  wiki+files: HIT f1 0.00
+[40] 2022-10-18  issue #375: ParseError on `docker.node.inspect()` due to missing required field.
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.00  files: miss f1 0.00  wiki+files: miss f1 0.00
+[41] 2022-11-19  issue #384: Wrong option used for removing node labels
+     none: HIT f1 1.00  index: HIT f1 1.00  wiki: HIT f1 1.00  shuffled: HIT f1 1.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[42] 2023-02-12  issue #407: Default image output from buildx v0.10 cannot run on Google Cloud Run 
+     none: HIT f1 0.00  index: HIT f1 0.07  wiki: HIT f1 0.00  shuffled: HIT f1 0.00  more: HIT f1 0.06  files: HIT f1 0.00  wiki+files: HIT f1 0.00
+[43] 2023-07-20  issue #439: No support for buildx build --build-context ...
+     none: HIT f1 0.15  index: HIT f1 0.17  wiki: HIT f1 0.18  shuffled: HIT f1 0.18  more: HIT f1 0.17  files: HIT f1 0.14  wiki+files: HIT f1 0.17
+[44] 2023-07-27  issue #452: Migrate to pydantic v2
+     none: HIT f1 0.00  index: HIT f1 0.00  wiki: HIT f1 0.00  shuffled: HIT f1 0.00  more: HIT f1 0.00  files: HIT f1 0.00  wiki+files: HIT f1 0.00
+[45] 2023-08-11  issue #408: Support podman's "systemd" option when creating a container
+     none: HIT f1 0.00  index: HIT f1 0.00  wiki: HIT f1 0.00  shuffled: HIT f1 0.00  more: HIT f1 0.33  files: HIT f1 0.00  wiki+files: HIT f1 0.33
+[46] 2023-09-04  issue #472: Container inspection fails with podman
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[47] 2023-09-29  issue #474: Replace setup.py by a pyproject.toml
+     none: HIT f1 0.19  index: HIT f1 0.00  wiki: HIT f1 0.66  shuffled: HIT f1 0.66  more: HIT f1 0.19  files: HIT f1 0.19  wiki+files: HIT f1 0.66
+[48] 2024-02-06  issue #547: pydantic_core._pydantic_core.ValidationError: 1 validation error for S
+     none: HIT f1 0.33  index: HIT f1 0.33  wiki: HIT f1 0.33  shuffled: HIT f1 0.33  more: HIT f1 0.33  files: HIT f1 0.33  wiki+files: HIT f1 0.33
+[49] 2024-03-11  issue #555: Bug ?
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: HIT f1 1.00  files: miss f1 0.00  wiki+files: miss f1 0.00
+[50] 2024-03-22  issue #396: `docker.system.prune` doesn't output anything
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.00  files: miss f1 0.00  wiki+files: miss f1 0.00
+[51] 2024-08-06  issue #601: Incorrect type of `ValidPortMapping`
+     none: HIT f1 1.00  index: HIT f1 1.00  wiki: HIT f1 1.00  shuffled: HIT f1 1.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[52] 2024-09-05  issue #594: Drop support for pydantic v1
+     none: miss f1 0.31  index: miss f1 0.31  wiki: miss f1 0.31  shuffled: HIT f1 0.31  more: miss f1 0.31  files: miss f1 0.00  wiki+files: miss f1 0.00
+[53] 2024-09-05  issue #618: Missing support for 'podman network exists'
+     none: miss f1 0.00  index: miss f1 0.00  wiki: miss f1 0.00  shuffled: miss f1 0.00  more: miss f1 0.00  files: HIT f1 0.19  wiki+files: HIT f1 0.20
+[54] 2024-10-13  issue #575: Cache-installed docker doesn't include the compose plugin
+     none: HIT f1 0.00  index: HIT f1 0.00  wiki: HIT f1 0.00  shuffled: HIT f1 0.00  more: HIT f1 0.00  files: HIT f1 0.01  wiki+files: HIT f1 0.00
+[55] 2025-03-21  issue #671: Docker secrets cannot be inspected by name
+     none: HIT f1 0.00  index: HIT f1 0.05  wiki: HIT f1 0.00  shuffled: HIT f1 0.00  more: HIT f1 0.00  files: HIT f1 0.00  wiki+files: HIT f1 0.00
+[56] 2025-06-30  issue #677: Stream log lines when doing `pull`/`push`
+     none: HIT f1 0.25  index: HIT f1 0.21  wiki: HIT f1 0.17  shuffled: HIT f1 0.23  more: HIT f1 0.22  files: HIT f1 0.23  wiki+files: HIT f1 0.20
+[57] 2025-09-20  issue #682: Support Docker-compose service network
+     none: HIT f1 0.75  index: HIT f1 0.67  wiki: HIT f1 0.55  shuffled: HIT f1 0.67  more: HIT f1 0.67  files: HIT f1 0.67  wiki+files: HIT f1 0.73
+[58] 2025-10-24  issue #688: No equivalent to metadata file flag
+     none: HIT f1 0.57  index: HIT f1 0.44  wiki: HIT f1 0.57  shuffled: HIT f1 0.44  more: HIT f1 0.57  files: HIT f1 0.57  wiki+files: HIT f1 0.75
+[59] 2026-01-10  issue #699: [BUG] Missing ipam_config in NetworkInspectResult
+     none: HIT f1 1.00  index: HIT f1 1.00  wiki: HIT f1 1.00  shuffled: miss f1 1.00  more: HIT f1 1.00  files: HIT f1 1.00  wiki+files: HIT f1 1.00
+[60] 2026-04-21  issue #706: [FEAT] manifest inspect --insecure flag
+     none: HIT f1 0.67  index: HIT f1 0.67  wiki: HIT f1 0.67  shuffled: HIT f1 0.67  more: HIT f1 0.67  files: HIT f1 0.67  wiki+files: HIT f1 0.67
+[61] 2026-06-27  issue #626: Inconsistent representation of cpusets
+     none: HIT f1 0.08  index: HIT f1 0.08  wiki: HIT f1 0.00  shuffled: HIT f1 0.08  more: HIT f1 0.08  files: HIT f1 0.00  wiki+files: HIT f1 0.00
+
+== KNOWLEDGE COMPARISON ==  61 tasks run, 61 answered in every arm (61 mined, skipped 0), 24.4 s
+the 8 candidate files hold a right one in 85% of the tasks (no arm can do better on hit@1)
+with the extra candidates: more 88%, files 90%, wiki+files 90%
+
+                    search only         none        index         wiki     shuffled         more        files   wiki+files
+  hit@1                   0.459        0.754        0.770        0.754        0.754        0.803        0.770        0.787
+  hit@3                   0.738        0.836        0.836        0.820        0.836        0.869        0.885        0.869
+  recall@5                0.661        0.740        0.734        0.732        0.748        0.784        0.768        0.761
+  mrr                     0.607        0.797        0.808        0.794        0.797        0.839        0.823        0.824
+  patch_f1                    -        0.314        0.292        0.283        0.303        0.360        0.321        0.329
+  patched                     -        0.820        0.820        0.770        0.820        0.902        0.869        0.836
+
+  per-task difference (95% interval; tasks better / worse / same)
+  wiki vs none        hit@1     +0.000  [+0.000, +0.000]  0 / 0 / 61
+  wiki vs none        patch_f1  -0.032  [-0.078, +0.009]  10 / 11 / 40
+  wiki vs shuffled    hit@1     +0.000  [-0.049, +0.049]  1 / 1 / 59
+  wiki vs shuffled    patch_f1  -0.020  [-0.067, +0.019]  11 / 10 / 40
+  wiki vs index       hit@1     -0.016  [-0.049, +0.000]  0 / 1 / 60
+  wiki vs index       patch_f1  -0.009  [-0.065, +0.045]  12 / 12 / 37
+  index vs none       hit@1     +0.016  [+0.000, +0.049]  1 / 0 / 60
+  index vs none       patch_f1  -0.022  [-0.067, +0.020]  9 / 14 / 38
+  shuffled vs none    hit@1     +0.000  [-0.049, +0.049]  1 / 1 / 59
+  shuffled vs none    patch_f1  -0.011  [-0.047, +0.029]  9 / 13 / 39
+  files vs none       hit@1     +0.016  [-0.033, +0.066]  2 / 1 / 58
+  files vs none       patch_f1  +0.006  [-0.031, +0.056]  7 / 11 / 43
+  files vs more       hit@1     -0.033  [-0.098, +0.033]  1 / 3 / 57
+  files vs more       patch_f1  -0.040  [-0.083, -0.008]  4 / 14 / 43
+  wiki+files vs none  hit@1     +0.033  [+0.000, +0.082]  2 / 0 / 59
+  wiki+files vs none  patch_f1  +0.015  [-0.032, +0.068]  12 / 12 / 37
+  wiki+files vs more  hit@1     -0.016  [-0.082, +0.033]  1 / 2 / 58
+  wiki+files vs more  patch_f1  -0.031  [-0.082, +0.011]  8 / 15 / 38
+  wiki+files vs files hit@1     +0.016  [+0.000, +0.049]  1 / 0 / 60
+  wiki+files vs files patch_f1  +0.009  [-0.019, +0.038]  12 / 8 / 41
+  more vs none        hit@1     +0.049  [+0.000, +0.115]  3 / 0 / 58
+  more vs none        patch_f1  +0.046  [+0.002, +0.103]  10 / 3 / 48
+
+  none        knowledge ~0 tokens per task, 0 API calls, $0.000
+  index       knowledge ~520 tokens per task, 0 API calls, $0.000
+  wiki        knowledge ~2,775 tokens per task, 0 API calls, $0.000
+  shuffled    knowledge ~2,592 tokens per task, 0 API calls, $0.000
+  more        knowledge ~0 tokens per task, 0 API calls, $0.000
+  files       knowledge ~0 tokens per task, 0 API calls, $0.000
+  wiki+files  knowledge ~2,810 tokens per task, 0 API calls, $0.000
+  leak audit: 0 HIGH, 0 warnings over 854 prompts
+  dry run: Claude was not called
+
+  No effect shown on patches: the 95% interval of wiki minus none includes 0 (run more tasks, or the wiki does not help yet).
+  The KB's files are worse than as many extra files from the code search.
+json: runs/kbcompare/pow_haiku_files.json
