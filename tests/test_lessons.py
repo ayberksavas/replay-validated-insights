@@ -134,7 +134,7 @@ def test_dry_run_estimates_the_cost_and_calls_nobody(app):
     llm = LLMGateway(model="claude-haiku-5-5", mode="dry-run")
     res = compare_knowledge(db, repo, START, END, arms=LESSON_ARMS, kinds=("issue", "pr"), llm=llm)
     e = res["run"]["estimate"]
-    assert e["calls"] == {"lesson": 1, "localize": 6, "patch": 6, "patch_retry": 0} and 0 < e["total_usd"] < 0.05
+    assert e["calls"] == {"lesson": 1, "localize": 6, "ask": 0, "patch": 6, "code asked for": 0, "patch_retry": 0} and 0 < e["total_usd"] < 0.05
     assert "estimated live cost" in render(res) and llm.calls["api_calls"] == 0
     assert estimate_cost(LLMGateway(client=Claude()), 0) is None
 
