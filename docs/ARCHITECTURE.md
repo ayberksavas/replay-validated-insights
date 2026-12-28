@@ -29,19 +29,30 @@ Data lives in `data/<owner>__<repo>/{repo,tm.db,llm_cache.jsonl,demo_report.html
 - `sandbox/host.py`: starts and feeds a sandbox, serves its `diff`/`file_at` (refuses unreleased commits) and LLM requests, runs the leak probe.
 - `sandbox/worker.py`: runs inside the sandbox; `SandboxView` has the same read API as `TimeView`.
 - `sandbox/jail.py`: audit hooks (no files outside the sandbox dir, no network, no subprocesses, no ctypes).
-- `predictor.py`, `heuristics.py`: interface + baselines (random, size-only, most-changed-files, KB heuristic).
+- `predictor.py`, `heuristics.py`: interface + predictors without an LLM: random, size-only, most-changed-files, `kb_heuristic`,
+  `kb_change` and `kb_bugs` (weights learned on past bugs, `docs/BUG_FINDING.md`), `kb_history` (Output 8, `docs/NEXT_CHANGE.md`).
 - `metrics.py` (host): pooled scores, and the same-size ranking that takes commit size out of Output 1.
 - `insight.py`: `ClaudeInsight`, the token-optimized Claude predictor (runs in the sandbox, no network).
 - `llm.py`: host-side gateway to the Claude API (prompt caching, structured output, response cache, budget, usage/cost).
+- `leakguard.py` (host): checks every prompt against the full history and refuses it when it holds anything from after T.
+- `audit.py` (host): the trail of every request and prompt of a sandbox, scanned for leaks when it closes.
 - `groundtruth.py`: `Oracle`, full-history labeler. Host only; never copied into a sandbox.
 - `evaluate.py`: `replay` (rebuild, in-process) and `replay_incremental` (sandboxed, default).
 - `snapshot.py`: `export_snapshot` (one-off) and `IncrementalSnapshot` (code at T inside a sandbox).
 - `system/` (sandbox side, see `docs/SYSTEM.md`): `watcher.py` (change record per commit), `arch.py` (modules, imports,
   cycles from the code at T), `systemic.py` (system-level findings), `writer.py` (Markdown wiki + self-check and repair),
-  `testwriter.py` (a pytest file for a suspected bug), `monitor.py` (runs them once per step). On with `SandboxHost(system=...)`.
+  `testwriter.py` (a pytest file for a suspected bug), `lessons.py` (what each past bug fix taught, written by an LLM; off by
+  default), `wikisearch.py` (finds the wiki sections and lessons for a task), `monitor.py` (runs them once per step). On with
+  `SandboxHost(system=...)`.
 - `watch.py` (host): replays the monitor, mirrors its wiki, scores findings against later fixes. `verify.py` (host): runs
   the Writer's tests in a locked-down container. `coverage.py` (host): caught / missed bugs by type, reach, budget curve.
-- `report.py`, `cli.py`: `tm ingest | replay | demo | snapshot | nextchange | watch | coverage`.
+- `nextchange.py` (host): Output 8, tasks mined from history and the score of the predicted files and patch.
+- `kbcompare.py` (host): the same issues with and without the knowledge base, plus controls (`docs/KB_COMPARE.md`).
+  `kb/facts.py` and `kb/suggest.py` (sandbox) give the index facts and the KB's candidate files.
+- `fixtests.py` (host): judges a patch by running the real fix's tests in a locked-down container.
+- `learnbugs.py`, `bugbench.py`, `funcrisk.py` (host): fit and test the learned bug finders. `rescore.py`, `compare.py`: rescore
+  and compare saved runs.
+- `report.py`, `cli.py`: `tm ingest | replay | demo | snapshot | nextchange | watch | coverage | kbcompare | kbtests`.
 
 ## Deep knowledge base and learned scorer (sandbox side)
 ```
@@ -69,7 +80,7 @@ released fixes  <= T ──► BugKB (kb/bugs.py)            one record per fix:
 2. **Code**: only predictor-side modules exist in the sandbox; the oracle, evaluator, TimeView and ingest code are not there.
 3. **Git**: the sandbox cannot run git; the host serves diffs only for released commits. The optional code snapshot holds no objects after T.
 4. **Process**: `python -I` (no env, no user site), env stripped of tokens/keys, cwd = sandbox dir, audit-hook jail, read-only SQL (SELECT only).
-5. **LLM**: the API key stays on the host; the sandbox asks the gateway.
+5. **LLM**: the API key stays on the host; the sandbox asks the gateway, and `leakguard.py` refuses a prompt that names a commit or quotes an issue or commit title from after T.
 A shell-capable agent should run the same worker in a container (no network, only the sandbox mounted). Adding a data source = add it to `kb/events.py` and `TimeView._copy` with the same visibility rule, plus a test.
 
 ## Replay semantics

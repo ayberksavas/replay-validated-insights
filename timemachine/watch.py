@@ -10,7 +10,6 @@ share of the source files that existed at T and got a fix in the window. lift = 
 expectation; lift > 1 means the detector points at bug-prone places better than chance.
 """
 import json
-import os
 import time
 from collections import defaultdict
 
