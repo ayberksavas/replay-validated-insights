@@ -6,9 +6,9 @@
 2. **Risky commits (Output 1):** `kb_bugs`, learned from bugs whose culprit the developers named, catches 449 of 879 over five
    projects (each held out), against 349 for the heuristic and 393 for size. Worse than both on python-on-whales, where labels
    come from blame (`docs/BUG_FINDING.md`). Counts of past changes and fixes add little.
-3. **Which commit caused this bug?** The knowledge base puts the right commit in the top 5 for 54% of 138 real bug reports, against
-   28% and 42% for two git searches; each project was held out (`docs/CULPRIT.md`). The first use where the knowledge base clearly helps.
-   With Claude Haiku on top it reaches 61%, but a Haiku that searches git itself reaches 60%.
+3. **Which commit caused this bug?** The knowledge base puts the right commit in the top 5 for 56% of 115 real bug reports, against
+   30% and 43% for two git searches; each project was held out (`docs/CULPRIT.md`). The first use where the knowledge base clearly helps.
+   With Claude Haiku on top it reaches 62%, but a Haiku that searches git itself reaches 59%.
 4. **Token savings, measured:** our packets read commits 6.3x cheaper than one full diff per request, without a measurable loss (`docs/BUG_FINDING.md`).
 
 ## Done

@@ -8,8 +8,8 @@
 - **Zaman makinesi:** Bir projenin geçmişini adım adım oynatıyoruz. Araç o anda yalnızca o güne kadar olanı görüyor. Tahminini sonra gerçekte
   olanla karşılaştırıyoruz.
 - **Bilgi tabanı düzeltme yazmaya yardım etmedi.** Bir düzeltmede geçen isimlerin %92'si zaten güncel kodda, yalnızca geçmişte olan %1,5.
-- **"Bu hatayı hangi commit çıkardı?" sorusunda işe yarıyor.** LLM kullanmadan, 138 gerçek hata raporunun %54'ünde doğru commit ilk 5'te.
-  En iyi basit git araması %42.
+- **"Bu hatayı hangi commit çıkardı?" sorusunda işe yarıyor.** LLM kullanmadan, 115 gerçek hata raporunun %56'sında doğru commit ilk 5'te.
+  En iyi basit git araması %43.
 - **Geçmiş hatalardan öğrenmek riskli commit bulmayı iyileştirdi:** 879 hatanın 449'u. Elle yazılmış formül 349, yalnızca commit boyutu 393.
 - **Token tasarrufumuz gerçek:** Aynı commit'leri düz LLM'e göre 6 kat ucuza okuyoruz ve kalitede ölçülebilir bir kayıp görmedik.
 
@@ -48,30 +48,32 @@
 
 ### Hatayı çıkaran commit'i bulma (LLM yok)
 
-| 138 gerçek rapor, her birinde ortanca 1.304 aday commit | İlk tahmin | İlk 5 |
+| 115 gerçek rapor, her birinde yaklaşık 1.300 aday commit | İlk tahmin | İlk 5 |
 |---|---|---|
-| Git araması (yalnız başlık) | %16 | %42 |
-| Git bilgileri, aynı öğrenme yöntemiyle | %21 | %36 |
-| **Bilgi tabanı** | **%38** | **%54** |
+| Git araması (yalnız başlık) | %17 | %43 |
+| Git bilgileri, aynı öğrenme yöntemiyle (*) | %21 | %36 |
+| **Bilgi tabanı** | **%41** | **%56** |
 
-Başarı ölçütü testten önce yazılmıştı ve geçildi. meson projesinde kazanç yok (%33'e karşı %36).
+(*) Tekrarlanan raporlar birden çok kez sayılmış. Bu satır yeniden hesaplanamadı (`docs/CULPRIT.md`).
+
+Başarı ölçütü testten önce yazılmıştı ve geçildi. meson projesinde kazanç yok (%36'ya karşı %36).
 
 ## 2. Yeni API testleri (Haiku 5.5, toplam 3,27 $)
 
 ### Test 1: Bilgi tabanı, Claude'un suçlu commit'i bulmasına yardım ediyor mu?
 
-| 138 gerçek rapor | İlk tahmin | İlk 5 | 1.000 rapor |
+| 115 gerçek rapor | İlk tahmin | İlk 5 | 1.000 rapor |
 |---|---|---|---|
-| Düz LLM: yılın bütün commit başlıkları tek istekte | %34 | %55 | 4,00 $ |
-| Claude git'te kendi arıyor | %46 | %60 | **0,59 $** |
-| Git aramasının ilk 20'si + Claude | %38 | %55 | 1,22 $ |
-| **Bilgi tabanının ilk 20'si + Claude** | **%49** | **%61** | 1,56 $ |
-| Bilgi tabanı + Claude git'te de arıyor | %43 | %62 | 0,60 $ |
-| Bilgi tabanı, LLM yok | %38 | %54 | **0 $** |
+| Düz LLM: yılın bütün commit başlıkları tek istekte | %34 | %53 | 4,00 $ |
+| Claude git'te kendi arıyor | %45 | %59 | **0,59 $** |
+| Git aramasının ilk 20'si + Claude | %39 | %56 | 1,22 $ |
+| **Bilgi tabanının ilk 20'si + Claude** | **%48** | **%62** | 1,56 $ |
+| Bilgi tabanı + Claude git'te de arıyor | %43 | %61 | 0,60 $ |
+| Bilgi tabanı, LLM yok | %41 | %56 | **0 $** |
 
-- **Asıl karşılaştırma kesin değil:** Bilgi tabanının listesi, git aramasının listesinden ilk 5'te 5,8 puan iyi (%95 aralık -2,2 ile +14,5, p = 0,23).
-  İlk tahminde fark daha büyük: %49'a karşı %38 (p = 0,01), ama bu baştan seçtiğimiz ölçüt değildi.
-- **Git'te kendi arayan Claude'u geçemedik.** İlk 5'te %61'e karşı %60, yani berabere. Üstelik o yöntem daha ucuz.
+- **Asıl karşılaştırma kesin değil:** Bilgi tabanının listesi, git aramasının listesinden ilk 5'te 6,1 puan iyi (%95 aralık -3,0 ile +15,2).
+  İlk tahminde fark daha büyük: %48'e karşı %39 (+1,3 ile +18,3), ama bu baştan seçtiğimiz ölçüt değildi.
+- **Git'te kendi arayan Claude'u geçemedik.** İlk 5'te %62'ye karşı %59, yani berabere. Üstelik o yöntem daha ucuz.
 - **Bilgi tabanının güçlü yanı:** Hiç LLM kullanmadan, bedava ve birkaç saniyede bu sonuca yaklaşıyor.
 - **Daha çok düşünmek yardım etmedi.** Orta düşünme seviyesinde sonuçlar aynı kaldı ya da düştü (0,66 $).
 
@@ -147,7 +149,7 @@ Bulamadığı bir örnek (dürüst olmak için iyi):
 ```powershell
 .venv\Scripts\python -m timemachine.culprit find data/qutebrowser__qutebrowser "AttributeError when right-clicking download bar" --at 2021-01-29
 ```
-Bu komutun modeli bu raporlardan da öğrendi. Kanıt bu örnek değil, 138 raporluk tablodur.
+Bu komutun modeli bu raporlardan da öğrendi. Kanıt bu örnek değil, 115 raporluk tablodur.
 
 **3. Hata bulucu (37 sn).** 449 / 393 / 349 tablosunu baştan üretir.
 ```powershell
@@ -158,7 +160,7 @@ Bu komutun modeli bu raporlardan da öğrendi. Kanıt bu örnek değil, 138 rapo
 ```powershell
 .venv\Scripts\python -m timemachine.culprit_llm data/qutebrowser__qutebrowser --weights runs/culprit/result.json --arms list,git20,kb20
 ```
-Bu yalnızca 19 raporluk qutebrowser, bilgi tabanının en iyi göründüğü proje. Sonuç olarak 138 raporun tablosunu gösterin (`runs/api_2026_12/culprit_low.txt`).
+Bu yalnızca 14 raporluk qutebrowser, bilgi tabanının en iyi göründüğü proje. Sonuç olarak 115 raporun tablosunu gösterin (`runs/culprit/recount.txt`).
 
 **5. Hazır rapor (anında).** Claude'un yazdığı yamalar, gerçek düzeltmelerin yanında:
 ```powershell
@@ -169,7 +171,7 @@ start data\gabrieldemarmiesse__python-on-whales\nextchange_report_haiku.html
 1. Sorun: geçmişten öğrenen bir araç, geleceği görmeden nasıl test edilir? (1 dk)
 2. Zaman makinesi, canlı (2 dk)
 3. "Bilgi tabanı düzeltmeye yardım etmedi, nedenini bulduk": %92 tablosu (2 dk)
-4. Suçlu commit'i bulma, canlı, sonra 138 raporluk tablo (2 dk)
+4. Suçlu commit'i bulma, canlı, sonra 115 raporluk tablo (2 dk)
 5. Token tasarrufu: 6 kat (2 dk)
 6. Sınırlar ve sıradaki adım (1 dk)
 

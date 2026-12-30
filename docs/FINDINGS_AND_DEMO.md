@@ -8,8 +8,8 @@
 - **Time machine:** we replay a project's history step by step. At each step a tool sees only what existed at that moment. We then compare
   its prediction with what really happened.
 - **The knowledge base did not help Claude write fixes.** 92% of the names a fix uses are already in the current code; only 1.5% exist only in the history.
-- **It does help with "which commit caused this bug?"** Without an LLM, the right commit is in the top 5 for 54% of 138 real bug reports. The best
-  plain git search we tried reaches 42%.
+- **It does help with "which commit caused this bug?"** Without an LLM, the right commit is in the top 5 for 56% of 115 real bug reports. The best
+  plain git search we tried reaches 43%.
 - **Learning from past bugs made risky-commit detection better:** 449 of 879 bugs, against 349 for a hand-written formula and 393 for commit size alone.
 - **Our token savings are real:** we read the same commits 6 times cheaper than a plain LLM, with no measurable loss in quality.
 
@@ -48,30 +48,32 @@ Mostly Ayberk's work. Measure: the patch passes the tests of the real fix.
 
 ### Finding the commit that caused a bug (no LLM)
 
-| 138 real reports, each with a median of 1,304 candidate commits | First guess | Top 5 |
+| 115 real reports, each with about 1,300 candidate commits | First guess | Top 5 |
 |---|---|---|
-| Git search (title only) | 16% | 42% |
-| Git facts with the same learning | 21% | 36% |
-| **Knowledge base** | **38%** | **54%** |
+| Git search (title only) | 17% | 43% |
+| Git facts with the same learning (*) | 21% | 36% |
+| **Knowledge base** | **41%** | **56%** |
 
-The success rule was written down before the test, and it passed. There is no gain on meson (33% against 36%).
+(*) Repeated reports counted more than once; this row could not be recounted (`docs/CULPRIT.md`).
+
+The success rule was written down before the test, and it passed. There is no gain on meson (36% against 36%).
 
 ## 2. New API runs (Haiku 5.5, $3.27 in total)
 
 ### Run 1: does the knowledge base help Claude find the commit at fault?
 
-| 138 real reports | First guess | Top 5 | 1,000 reports |
+| 115 real reports | First guess | Top 5 | 1,000 reports |
 |---|---|---|---|
-| Plain LLM: every commit subject of the year in one request | 34% | 55% | $4.00 |
-| Claude searches git itself | 46% | 60% | **$0.59** |
-| Top 20 of the git search + Claude | 38% | 55% | $1.22 |
-| **Top 20 of the knowledge base + Claude** | **49%** | **61%** | $1.56 |
-| Knowledge base + Claude also searches git | 43% | 62% | $0.60 |
-| Knowledge base, no LLM | 38% | 54% | **$0** |
+| Plain LLM: every commit subject of the year in one request | 34% | 53% | $4.00 |
+| Claude searches git itself | 45% | 59% | **$0.59** |
+| Top 20 of the git search + Claude | 39% | 56% | $1.22 |
+| **Top 20 of the knowledge base + Claude** | **48%** | **62%** | $1.56 |
+| Knowledge base + Claude also searches git | 43% | 61% | $0.60 |
+| Knowledge base, no LLM | 41% | 56% | **$0** |
 
-- **The main comparison is not settled:** the knowledge base list is 5.8 points better in the top 5 than the git list (95% interval -2.2 to +14.5,
-  p = 0.23). The gap is larger on the first guess, 49% against 38% (p = 0.01), but that was not the measure we chose beforehand.
-- **We did not beat a Claude that searches git itself.** 61% against 60% in the top 5 is a tie, and that method is cheaper.
+- **The main comparison is not settled:** the knowledge base list is 6.1 points better in the top 5 than the git list (95% interval -3.0 to
+  +15.2). The gap is larger on the first guess, 48% against 39% (+1.3 to +18.3), but that was not the measure we chose beforehand.
+- **We did not beat a Claude that searches git itself.** 62% against 59% in the top 5 is a tie, and that method is cheaper.
 - **The strength of the knowledge base:** it comes close to this without any LLM, for free, in seconds.
 - **More thinking did not help.** With medium effort the results stayed the same or dropped ($0.66).
 
@@ -164,10 +166,10 @@ Then one that it misses, to be honest about the limits:
 .venv\Scripts\python -m timemachine.culprit find data/qutebrowser__qutebrowser "AttributeError when right-clicking download bar" --at 2021-01-29
 ```
 The real culprit, `68b81511e`, is not among the five.
-> "It is right in about half of the cases. On 138 real reports the right commit is in the top 5 for 54%, against 42% for the best git search we tried.
+> "It is right in about half of the cases. On 115 real reports the right commit is in the top 5 for 56%, against 43% for the best git search we tried.
 > No LLM, no cost, three seconds."
 
-The model behind this command has also learned from these reports. The evidence is the table of 138 reports, not this example.
+The model behind this command has also learned from these reports. The evidence is the table of 115 reports, not this example.
 
 ### Step 4. Finding risky commits (1 min, runs 37 s: start it before you talk)
 ```powershell
@@ -183,7 +185,7 @@ Optional, 29 s, shows that saved answers cost nothing (`total $0.000`):
 ```powershell
 .venv\Scripts\python -m timemachine.culprit_llm data/qutebrowser__qutebrowser --weights runs/culprit/result.json --arms list,git20,kb20
 ```
-This is only qutebrowser, 19 reports, where the knowledge base looks best. For the real result show `runs/api_2026_12/culprit_low.txt`.
+This is only qutebrowser, 14 reports, where the knowledge base looks best. For the real result show `runs/culprit/recount.txt`.
 
 ### Step 6. Limits and next steps (1 min)
 > "Almost half of the bugs are still missed, and a Claude that searches git itself is as good as ours. Next we will give Claude the knowledge base as a

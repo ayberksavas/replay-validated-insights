@@ -13,7 +13,7 @@
 | # | Deney | Neden | Maliyet | Ne zaman bırakırız? |
 |---|---|---|---|---|
 | 1 | Bilgi tabanını Claude'a **araç** olarak vermek | Git'te arayan Claude en güçlü rakibimiz | ~0,3 $ | İlk 5'te git'te arayan Claude'u 5 puan geçemezse |
-| 2 | Daha çok gerçek hata raporu | 138 rapor, 5-6 puanlık farkı kanıtlamaya yetmiyor | 0 $ | Bırakma ölçütü yok, diğer deneylerin şartı |
+| 2 | Daha çok gerçek hata raporu | 115 rapor, 5-6 puanlık farkı kanıtlamaya yetmiyor | 0 $ | Bırakma ölçütü yok, diğer deneylerin şartı |
 | 3 | Claude'un kendi yamasını test etmesi | 23 başarısız yamanın 3'ü yalnızca başka bir testi bozuyordu | ~1 $ | Aynı issue'larda en az 3 fazla çözüm gelmezse |
 | 4 | `kb_bugs`'ı yeni projelerde kör test | Şu ana kadarki test tam kör değildi | 0 $ | Boyutu geçemezse |
 | 5 | Claude'a puan yerine **kanıtlanabilir hata** sormak | Haiku sıralamayı iyileştirdi ama fazladan hata bulmadı | ~1 $ | Bulduğu hataların yarısından azı doğrulanırsa |

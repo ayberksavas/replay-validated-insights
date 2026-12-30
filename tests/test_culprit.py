@@ -1,6 +1,7 @@
 """Finding the commit that caused a reported bug: facts, no future, learning, scoring."""
 import json
 import os
+import shutil
 import subprocess
 from array import array
 
@@ -77,6 +78,18 @@ def test_questions_and_answers(project, tmp_path):
         pickle.dump(p, f)
     got = _answer((file, qs))
     assert len(got) == 2 and all(rank(q, {"title_path": 1.0, "recent": 0.01}) <= 2 for q in got)
+
+
+def test_a_report_closed_by_two_fixes_is_one_question(project, tmp_path):
+    path, bad, late, _ = project
+    with open(os.path.join(path, "culprit_reports.json"), encoding="utf-8") as f:
+        first = json.load(f)[0]
+    rows = [first, {**first, "fix": late, "culprits": [late], "seen": True}, {**first, "title": "Another report of the same second"}]
+    shutil.copy(os.path.join(path, "tm.db"), tmp_path)
+    with open(tmp_path / "culprit_reports.json", "w", encoding="utf-8") as f:
+        json.dump(rows, f)
+    qs = [q for q in questions(str(tmp_path), load(path)) if q["kind"] == "report"]
+    assert [(q["culprits"], q["seen"]) for q in qs] == [(sorted([bad, late]), True), ([bad], False)]
 
 
 def test_index_window():

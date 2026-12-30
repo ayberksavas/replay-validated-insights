@@ -209,9 +209,14 @@ def questions(path, project, limit=150, seed=1):
     out = random.Random(seed).sample(titles, min(limit, len(titles)))
     reports = os.path.join(path, "culprit_reports.json")
     if os.path.exists(reports):
+        once = {}                           # a report closed by several fixes is in the file once per fix, but is one question
         with open(reports, encoding="utf-8") as f:
-            out += [{"kind": "report", "title": r["title"], "body": r["body"], "now": r["issue_ts"], "rev": None,
-                     "culprits": r["culprits"], "seen": r["seen"]} for r in json.load(f)]
+            for r in json.load(f):
+                q = once.setdefault((r["issue_ts"], r["title"]), {"kind": "report", "title": r["title"], "body": r["body"],
+                                    "now": r["issue_ts"], "rev": None, "culprits": [], "seen": False})
+                q["culprits"] = sorted({*q["culprits"], *r["culprits"]})
+                q["seen"] = q["seen"] or r["seen"]
+        out += once.values()
     return [{**q, "repo": project.name} for q in out]
 
 

@@ -14,7 +14,7 @@
 | # | Experiment | Why | Cost | When do we stop? |
 |---|---|---|---|---|
 | 1 | Give Claude the knowledge base as a **tool** | A Claude that searches git is our strongest rival | ~$0.3 | If it does not beat that Claude by 5 points in the top 5 |
-| 2 | More real bug reports | 138 reports cannot prove a difference of 5-6 points | $0 | No stop rule: the other experiments need it |
+| 2 | More real bug reports | 115 reports cannot prove a difference of 5-6 points | $0 | No stop rule: the other experiments need it |
 | 3 | Claude tests its own patch | 3 of 23 failed patches only broke another test | ~$1 | If it does not solve at least 3 more of the same issues |
 | 4 | Blind test of `kb_bugs` on new projects | The test so far was not fully blind | $0 | If it does not beat size |
 | 5 | Ask Claude for a **provable bug** instead of a score | Haiku improved the order but found no more bugs | ~$1 | If fewer than half of its findings are confirmed |
