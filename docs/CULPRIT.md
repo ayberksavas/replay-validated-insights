@@ -72,4 +72,4 @@ Reports are in `data/<slug>/culprit_reports.json` (not in git: they are other pe
 - More thinking (medium effort) did not help. Haiku may remember some of these public bugs.
 
 ## Next
-Give Claude the knowledge base as a search tool, and collect more reports: 138 cannot settle a difference of 5 points. `docs/GELECEK_PLANI.md` (Turkish).
+Give Claude the knowledge base as a search tool, and collect more reports: 138 cannot settle a difference of 5 points. `docs/FUTURE_PLAN.md`.
