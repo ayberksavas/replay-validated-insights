@@ -6,6 +6,8 @@
 2. **Risky commits (Output 1):** `kb_bugs`, learned from bugs whose culprit the developers named, catches 449 of 879 over five
    projects (each held out), against 349 for the heuristic and 393 for size. Worse than both on python-on-whales, where labels
    come from blame (`docs/BUG_FINDING.md`). Counts of past changes and fixes add little.
+3. **Which commit caused this bug?** The knowledge base puts the right commit in the top 5 for 54% of 138 real bug reports, against
+   28% and 42% for two git searches; each project was held out (`docs/CULPRIT.md`). The first use where the knowledge base clearly helps.
 
 ## Done
 - Timestamped SQLite store (commits, per-file changes, issues/PRs, issue events, comments).

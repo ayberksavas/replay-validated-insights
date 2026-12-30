@@ -7,6 +7,8 @@ Two systems, one repo:
 
 **Where it works today:** predicting the next code change. Given an issue, Claude Haiku's first guess at the file is right 74% of the time, against 46% for text search (python-on-whales, 61 issues; `docs/NEXT_CHANGE.md`). For bugs, `kb_bugs` (learned from other projects' past bugs, no LLM) catches 449 of 879 in the riskiest 20% of commits, against 349 for the hand-set heuristic and 393 for plain commit size, over five projects each scored by a model that never saw it. On one small project outside that set it does worse than both (`docs/BUG_FINDING.md`).
 
+**Where the knowledge base helps most:** finding the commit that caused a reported bug. The right one is in the top 5 for 54% of 138 real reports, against 42% for the best plain git search we tried (`docs/CULPRIT.md`).
+
 Spec of inputs, outputs and ground-truth rules: `PROJECT.pdf`. Original notes: `initial_info.md`.
 
 ## Docs (read in this order)
@@ -17,6 +19,7 @@ Spec of inputs, outputs and ground-truth rules: `PROJECT.pdf`. Original notes: `
 - `docs/ROADMAP.md`: prioritized next steps.
 - `docs/INSIGHT_PLAN.md`: design and task list for the insight system.
 - `docs/DEMO.md`: demo script.
+- `docs/CULPRIT.md`: finding the commit that caused a reported bug, the use where the knowledge base clearly helps.
 - `docs/BUG_FINDING.md`: the learned bug predictor `kb_bugs`, its benchmark and results.
 - `docs/FUNCTION_RISK.md`: why ranking commits measures size, and the function-level bug test.
 - `docs/NEXT_CHANGE.md`: Output 8, predicting the next code change (files + patch) for an issue or PR.

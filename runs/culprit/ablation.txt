@@ -1,0 +1,25 @@
+all real reports 138
+   git facts, learned               top1  21% top5  36% top10  46% | KB ahead in top5 by +0.181 [+0.094, +0.261]
+   KB without release version       top1  38% top5  54% top10  62% | KB ahead in top5 by +0.007 [+0.000, +0.022]
+   KB without changed code/names    top1  28% top5  46% top10  55% | KB ahead in top5 by +0.087 [+0.036, +0.145]
+   KB without size and shape        top1  31% top5  51% top10  64% | KB ahead in top5 by +0.029 [-0.029, +0.087]
+   KB everything                    top1  38% top5  54% top10  62% | KB ahead in top5 by +0.000 [+0.000, +0.000]
+   git: same, title only            top1  16% top5  42% top10  51% | KB ahead in top5 by +0.123 [+0.043, +0.210]
+   git: code search + log           top1  16% top5  28% top10  40% | KB ahead in top5 by +0.261 [+0.181, +0.348]
+without reports that name the commit 118
+   git facts, learned               top1  18% top5  35% top10  45% | KB ahead in top5 by +0.186 [+0.110, +0.271]
+   KB without release version       top1  36% top5  53% top10  63% | KB ahead in top5 by +0.008 [+0.000, +0.025]
+   KB without changed code/names    top1  25% top5  42% top10  52% | KB ahead in top5 by +0.110 [+0.051, +0.169]
+   KB without size and shape        top1  30% top5  49% top10  61% | KB ahead in top5 by +0.042 [-0.025, +0.102]
+   KB everything                    top1  36% top5  53% top10  62% | KB ahead in top5 by +0.000 [+0.000, +0.000]
+   git: same, title only            top1  14% top5  42% top10  53% | KB ahead in top5 by +0.119 [+0.025, +0.212]
+   git: code search + log           top1  14% top5  26% top10  39% | KB ahead in top5 by +0.271 [+0.186, +0.356]
+new reports 90
+   git facts, learned               top1  22% top5  39% top10  52% | KB ahead in top5 by +0.200 [+0.100, +0.300]
+   KB without release version       top1  41% top5  58% top10  66% | KB ahead in top5 by +0.011 [+0.000, +0.033]
+   KB without changed code/names    top1  32% top5  48% top10  59% | KB ahead in top5 by +0.111 [+0.033, +0.189]
+   KB without size and shape        top1  33% top5  54% top10  70% | KB ahead in top5 by +0.044 [-0.022, +0.111]
+   KB everything                    top1  41% top5  59% top10  66% | KB ahead in top5 by +0.000 [+0.000, +0.000]
+   git: same, title only            top1  20% top5  48% top10  57% | KB ahead in top5 by +0.111 [+0.000, +0.222]
+   git: code search + log           top1  17% top5  30% top10  43% | KB ahead in top5 by +0.289 [+0.200, +0.389]
+

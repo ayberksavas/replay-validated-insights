@@ -1,0 +1,35 @@
+{
+ "learned_on": [
+  "django__django",
+  "gentoo__portage",
+  "mesonbuild__meson",
+  "qutebrowser__qutebrowser",
+  "yt-dlp__yt-dlp"
+ ],
+ "facts": "everything",
+ "l2": 5.0,
+ "weights": {
+  "title_msg": 1.853,
+  "title_code": 2.008,
+  "title_path": 0.512,
+  "title_search": 1.069,
+  "all_msg": 1.859,
+  "all_code": 1.712,
+  "all_path": 0.739,
+  "all_search": 1.142,
+  "agree": -0.494,
+  "agree_all": -0.477,
+  "recent": 1.599,
+  "fresh": 1.804,
+  "lines": 0.99,
+  "names_function": 1.033,
+  "names_file": 0.639,
+  "in_release": 0.027,
+  "after_release": -0.432,
+  "message_length": 0.501,
+  "hunks": 0.626,
+  "branches": 1.047,
+  "test_lines": 0.585,
+  "rewritten": -0.127
+ }
+}
