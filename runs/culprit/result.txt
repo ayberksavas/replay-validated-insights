@@ -1,0 +1,76 @@
+django__django: chosen without it: everything, strength 5.0
+gentoo__portage: chosen without it: everything, strength 1.0
+mesonbuild__meson: chosen without it: everything, strength 5.0
+qutebrowser__qutebrowser: chosen without it: everything, strength 5.0
+yt-dlp__yt-dlp: chosen without it: everything, strength 1.0
+
+fix titles: 627 questions
+  newest first            top1   5%  top5  18%  top10  27%  top20  36%
+  git: messages           top1  21%  top5  46%  top10  56%  top20  64%
+  git: code search + log  top1  27%  top5  54%  top10  63%  top20  71%
+  git: same, title only   top1  27%  top5  54%  top10  63%  top20  71%
+  KB by hand              top1  27%  top5  57%  top10  67%  top20  78%
+  KB learned              top1  40%  top5  67%  top10  76%  top20  84%
+  top5, KB learned against 'git: code search + log': +102 / -22, sign test p = 0.000
+  top5, KB learned against 'git: same, title only': +102 / -22, sign test p = 0.000
+
+REAL REPORTS, all: 138 questions
+  newest first            top1   4%  top5  13%  top10  25%  top20  37%
+  git: messages           top1   9%  top5  25%  top10  32%  top20  41%
+  git: code search + log  top1  16%  top5  28%  top10  40%  top20  53%
+  git: same, title only   top1  16%  top5  42%  top10  51%  top20  59%
+  KB by hand              top1  24%  top5  40%  top10  50%  top20  59%
+  KB learned              top1  38%  top5  54%  top10  62%  top20  71%
+  top5, KB learned against 'git: code search + log': +38 / -3, sign test p = 0.000
+  top5, KB learned against 'git: same, title only': +27 / -11, sign test p = 0.014
+
+real reports, new: 90 questions
+  newest first            top1   4%  top5  16%  top10  30%  top20  40%
+  git: messages           top1   9%  top5  28%  top10  36%  top20  46%
+  git: code search + log  top1  17%  top5  30%  top10  43%  top20  57%
+  git: same, title only   top1  20%  top5  48%  top10  57%  top20  64%
+  KB by hand              top1  26%  top5  42%  top10  54%  top20  62%
+  KB learned              top1  42%  top5  58%  top10  67%  top20  73%
+  top5, KB learned against 'git: code search + log': +26 / -1, sign test p = 0.000
+  top5, KB learned against 'git: same, title only': +17 / -8, sign test p = 0.108
+
+real reports, seen before: 48 questions
+  newest first            top1   2%  top5   8%  top10  15%  top20  31%
+  git: messages           top1  10%  top5  21%  top10  25%  top20  33%
+  git: code search + log  top1  15%  top5  25%  top10  33%  top20  46%
+  git: same, title only   top1   8%  top5  31%  top10  42%  top20  48%
+  KB by hand              top1  21%  top5  35%  top10  42%  top20  52%
+  KB learned              top1  31%  top5  46%  top10  54%  top20  67%
+  top5, KB learned against 'git: code search + log': +12 / -2, sign test p = 0.013
+  top5, KB learned against 'git: same, title only': +10 / -3, sign test p = 0.092
+
+real reports, mesonbuild__meson: 42 questions
+  newest first            top1   0%  top5   0%  top10   0%  top20   0%
+  git: messages           top1   5%  top5  29%  top10  29%  top20  33%
+  git: code search + log  top1  12%  top5  12%  top10  21%  top20  43%
+  git: same, title only   top1   7%  top5  36%  top10  45%  top20  50%
+  KB by hand              top1  14%  top5  31%  top10  48%  top20  52%
+  KB learned              top1  17%  top5  33%  top10  48%  top20  60%
+  top5, KB learned against 'git: code search + log': +12 / -3, sign test p = 0.035
+  top5, KB learned against 'git: same, title only': +6 / -7, sign test p = 1.000
+
+real reports, qutebrowser__qutebrowser: 19 questions
+  newest first            top1   0%  top5  11%  top10  11%  top20  21%
+  git: messages           top1  16%  top5  37%  top10  37%  top20  47%
+  git: code search + log  top1  32%  top5  37%  top10  42%  top20  42%
+  git: same, title only   top1  16%  top5  32%  top10  42%  top20  47%
+  KB by hand              top1  37%  top5  53%  top10  53%  top20  68%
+  KB learned              top1  53%  top5  63%  top10  63%  top20  79%
+  top5, KB learned against 'git: code search + log': +5 / -0, sign test p = 0.062
+  top5, KB learned against 'git: same, title only': +6 / -0, sign test p = 0.031
+
+real reports, yt-dlp__yt-dlp: 77 questions
+  newest first            top1   6%  top5  21%  top10  42%  top20  61%
+  git: messages           top1  10%  top5  21%  top10  32%  top20  44%
+  git: code search + log  top1  14%  top5  35%  top10  49%  top20  61%
+  git: same, title only   top1  21%  top5  48%  top10  57%  top20  66%
+  KB by hand              top1  26%  top5  42%  top10  51%  top20  60%
+  KB learned              top1  47%  top5  62%  top10  70%  top20  75%
+  top5, KB learned against 'git: code search + log': +21 / -0, sign test p = 0.000
+  top5, KB learned against 'git: same, title only': +15 / -4, sign test p = 0.019
+wrote C:\Blender\replay-validated-insights\timemachine\culprit_weights.json

@@ -1,0 +1,8 @@
+Written 2026-12-30 before any paid call of these runs. Haiku 5.5, at most $5 in all.
+Run 1, culprit (138 real reports, timemachine/culprit_llm.py): does the knowledge base help Claude find the commit at fault?
+  Main comparison: kb20 minus git20, right commit in the top 5 (same prompt, only the source of the 20 commits differs).
+  Also: kb20 against list (plain LLM) and git (Claude searches itself); kb+git against git; cost per report of each.
+Run 2, risky commits: does Haiku add to kb_bugs? kb_bugs alone, Haiku alone, the average of both ranks (weight 0.5, fixed).
+Run 3, token savings: the same commits, one request per commit with the full diff (plain LLM) against our batched, cut packets.
+Addition before the full run: the same with --effort medium as a second run; the main comparison stays the one with low effort.
+Runs 2 and 3, set before their first paid call: 60 months with a bug, 4,356 commits, 193 bugs; the plain version reads all of them too. Caps $0.40 and $1.30.

@@ -1,0 +1,35 @@
+60 months, 4356 commits, 193 bugs; plain on 4356 commits
+packed: $0.202, {'input_tokens': 1722853, 'output_tokens': 60135, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0, 'n_api_calls': 248}, answered 4356
+plain:  $1.270, {'input_tokens': 10446348, 'output_tokens': 450238, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0, 'n_api_calls': 4341, 'n_cost_cap_skipped': 15}, answered 4330
+
+our packets: 60 complete months, 4356 commits, 193 bugs
+  size           caught  91  AUC 0.715  same size 0.537
+  kb_heuristic   caught  79  AUC 0.676  same size 0.555
+  kb_bugs        caught 103  AUC 0.737  same size 0.622
+  haiku          caught 104  AUC 0.766  same size 0.709
+  haiku+kb_bugs  caught 104  AUC 0.774  same size 0.698
+  haiku+kb_bugs vs kb_bugs: {'caught': (0.005, [-0.04, 0.061]), 'any_size': (0.038, [0.016, 0.052]), 'same_size': (0.076, [0.018, 0.115])}
+  haiku vs kb_bugs: {'caught': (0.005, [-0.056, 0.068]), 'any_size': (0.029, [-0.011, 0.057]), 'same_size': (0.087, [0.021, 0.132])}
+  haiku vs size: {'caught': (0.067, [-0.009, 0.136]), 'any_size': (0.051, [0.008, 0.091]), 'same_size': (0.172, [0.103, 0.253])}
+
+plain LLM: 55 complete months, 3784 commits, 163 bugs
+  size           caught  81  AUC 0.731  same size 0.543
+  kb_heuristic   caught  68  AUC 0.687  same size 0.559
+  kb_bugs        caught  88  AUC 0.748  same size 0.607
+  haiku          caught  94  AUC 0.794  same size 0.704
+  haiku+kb_bugs  caught  99  AUC 0.796  same size 0.703
+  haiku+kb_bugs vs kb_bugs: {'caught': (0.067, [0.0, 0.13]), 'any_size': (0.048, [0.018, 0.07]), 'same_size': (0.096, [0.032, 0.147])}
+  haiku vs kb_bugs: {'caught': (0.037, [-0.034, 0.11]), 'any_size': (0.046, [0.005, 0.078]), 'same_size': (0.097, [0.008, 0.165])}
+  haiku vs size: {'caught': (0.08, [0.007, 0.153]), 'any_size': (0.063, [0.03, 0.091]), 'same_size': (0.162, [0.1, 0.224])}
+
+our packets, same months as plain: 60 complete months, 4356 commits, 193 bugs
+  size           caught  91  AUC 0.715  same size 0.537
+  kb_heuristic   caught  79  AUC 0.676  same size 0.555
+  kb_bugs        caught 103  AUC 0.737  same size 0.622
+  haiku          caught 104  AUC 0.766  same size 0.709
+  haiku+kb_bugs  caught 104  AUC 0.774  same size 0.698
+  haiku+kb_bugs vs kb_bugs: {'caught': (0.005, [-0.04, 0.061]), 'any_size': (0.038, [0.016, 0.052]), 'same_size': (0.076, [0.018, 0.115])}
+  haiku vs kb_bugs: {'caught': (0.005, [-0.056, 0.068]), 'any_size': (0.029, [-0.011, 0.057]), 'same_size': (0.087, [0.021, 0.132])}
+  haiku vs size: {'caught': (0.067, [-0.009, 0.136]), 'any_size': (0.051, [0.008, 0.091]), 'same_size': (0.172, [0.103, 0.253])}
+
+cost per 1,000 commits: packed $0.046, plain $0.293

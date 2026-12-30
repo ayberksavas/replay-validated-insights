@@ -1,0 +1,1837 @@
+{
+ "cost": {
+  "packed": 0.2023528,
+  "plain": 1.2697538000000002
+ },
+ "usage": {
+  "packed": {
+   "input_tokens": 1722853,
+   "output_tokens": 60135,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "n_api_calls": 248
+  },
+  "plain": {
+   "input_tokens": 10446348,
+   "output_tokens": 450238,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "n_api_calls": 4341,
+   "n_cost_cap_skipped": 15
+  }
+ },
+ "answered": {
+  "packed": 4356,
+  "plain": 4330
+ },
+ "months": [
+  "yt-dlp__yt-dlp:22",
+  "django__django:19",
+  "gentoo__portage:144",
+  "gentoo__portage:104",
+  "yt-dlp__yt-dlp:57",
+  "gentoo__portage:53",
+  "mesonbuild__meson:54",
+  "django__django:9",
+  "gentoo__portage:157",
+  "django__django:8",
+  "django__django:6",
+  "yt-dlp__yt-dlp:12",
+  "gentoo__portage:31",
+  "gentoo__portage:150",
+  "gentoo__portage:16",
+  "gentoo__portage:17",
+  "yt-dlp__yt-dlp:13",
+  "gentoo__portage:181",
+  "qutebrowser__qutebrowser:24",
+  "gentoo__portage:9",
+  "gentoo__portage:165",
+  "django__django:21",
+  "django__django:5",
+  "yt-dlp__yt-dlp:59",
+  "django__django:49",
+  "yt-dlp__yt-dlp:49",
+  "gentoo__portage:32",
+  "mesonbuild__meson:64",
+  "mesonbuild__meson:57",
+  "gentoo__portage:175",
+  "gentoo__portage:50",
+  "django__django:61",
+  "gentoo__portage:74",
+  "gentoo__portage:154",
+  "gentoo__portage:107",
+  "gentoo__portage:30",
+  "yt-dlp__yt-dlp:5",
+  "django__django:27",
+  "django__django:55",
+  "yt-dlp__yt-dlp:11",
+  "yt-dlp__yt-dlp:15",
+  "qutebrowser__qutebrowser:12",
+  "gentoo__portage:151",
+  "gentoo__portage:110",
+  "django__django:39",
+  "mesonbuild__meson:88",
+  "yt-dlp__yt-dlp:54",
+  "mesonbuild__meson:51",
+  "django__django:42",
+  "gentoo__portage:170",
+  "gentoo__portage:18",
+  "gentoo__portage:136",
+  "gentoo__portage:148",
+  "gentoo__portage:44",
+  "qutebrowser__qutebrowser:101",
+  "yt-dlp__yt-dlp:10",
+  "gentoo__portage:178",
+  "django__django:43",
+  "gentoo__portage:159",
+  "yt-dlp__yt-dlp:17"
+ ],
+ "result": {
+  "packed": {
+   "size": {
+    "caught": 91,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.715,
+     "ci95": [
+      0.677,
+      0.757
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.537,
+     "ci95": [
+      0.501,
+      0.567
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.062,
+       "ci95": [
+        -0.005,
+        0.138
+       ]
+      },
+      "any_size": {
+       "gain": 0.039,
+       "ci95": [
+        0.017,
+        0.068
+       ]
+      },
+      "same_size": {
+       "gain": -0.017,
+       "ci95": [
+        -0.076,
+        0.044
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.062,
+       "ci95": [
+        -0.107,
+        -0.011
+       ]
+      },
+      "any_size": {
+       "gain": -0.022,
+       "ci95": [
+        -0.046,
+        -0.005
+       ]
+      },
+      "same_size": {
+       "gain": -0.085,
+       "ci95": [
+        -0.174,
+        -0.015
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": -0.067,
+       "ci95": [
+        -0.135,
+        0.01
+       ]
+      },
+      "any_size": {
+       "gain": -0.051,
+       "ci95": [
+        -0.09,
+        -0.008
+       ]
+      },
+      "same_size": {
+       "gain": -0.172,
+       "ci95": [
+        -0.252,
+        -0.103
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.067,
+       "ci95": [
+        -0.131,
+        -0.006
+       ]
+      },
+      "any_size": {
+       "gain": -0.059,
+       "ci95": [
+        -0.086,
+        -0.031
+       ]
+      },
+      "same_size": {
+       "gain": -0.16,
+       "ci95": [
+        -0.238,
+        -0.095
+       ]
+      }
+     }
+    }
+   },
+   "kb_heuristic": {
+    "caught": 79,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.676,
+     "ci95": [
+      0.637,
+      0.717
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.555,
+     "ci95": [
+      0.504,
+      0.6
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.062,
+       "ci95": [
+        -0.137,
+        0.005
+       ]
+      },
+      "any_size": {
+       "gain": -0.039,
+       "ci95": [
+        -0.068,
+        -0.017
+       ]
+      },
+      "same_size": {
+       "gain": 0.017,
+       "ci95": [
+        -0.043,
+        0.076
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.124,
+       "ci95": [
+        -0.196,
+        -0.051
+       ]
+      },
+      "any_size": {
+       "gain": -0.061,
+       "ci95": [
+        -0.089,
+        -0.038
+       ]
+      },
+      "same_size": {
+       "gain": -0.067,
+       "ci95": [
+        -0.152,
+        -0.002
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": -0.13,
+       "ci95": [
+        -0.225,
+        -0.045
+       ]
+      },
+      "any_size": {
+       "gain": -0.09,
+       "ci95": [
+        -0.131,
+        -0.042
+       ]
+      },
+      "same_size": {
+       "gain": -0.154,
+       "ci95": [
+        -0.227,
+        -0.086
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.13,
+       "ci95": [
+        -0.225,
+        -0.046
+       ]
+      },
+      "any_size": {
+       "gain": -0.099,
+       "ci95": [
+        -0.13,
+        -0.064
+       ]
+      },
+      "same_size": {
+       "gain": -0.143,
+       "ci95": [
+        -0.213,
+        -0.08
+       ]
+      }
+     }
+    }
+   },
+   "kb_bugs": {
+    "caught": 103,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.737,
+     "ci95": [
+      0.706,
+      0.774
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.622,
+     "ci95": [
+      0.574,
+      0.688
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.062,
+       "ci95": [
+        0.012,
+        0.107
+       ]
+      },
+      "any_size": {
+       "gain": 0.022,
+       "ci95": [
+        0.005,
+        0.046
+       ]
+      },
+      "same_size": {
+       "gain": 0.085,
+       "ci95": [
+        0.015,
+        0.174
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.124,
+       "ci95": [
+        0.051,
+        0.197
+       ]
+      },
+      "any_size": {
+       "gain": 0.061,
+       "ci95": [
+        0.038,
+        0.089
+       ]
+      },
+      "same_size": {
+       "gain": 0.067,
+       "ci95": [
+        0.003,
+        0.154
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": -0.005,
+       "ci95": [
+        -0.067,
+        0.057
+       ]
+      },
+      "any_size": {
+       "gain": -0.029,
+       "ci95": [
+        -0.057,
+        0.011
+       ]
+      },
+      "same_size": {
+       "gain": -0.087,
+       "ci95": [
+        -0.131,
+        -0.021
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.005,
+       "ci95": [
+        -0.061,
+        0.041
+       ]
+      },
+      "any_size": {
+       "gain": -0.038,
+       "ci95": [
+        -0.052,
+        -0.016
+       ]
+      },
+      "same_size": {
+       "gain": -0.076,
+       "ci95": [
+        -0.115,
+        -0.018
+       ]
+      }
+     }
+    }
+   },
+   "haiku": {
+    "caught": 104,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.766,
+     "ci95": [
+      0.728,
+      0.8
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.709,
+     "ci95": [
+      0.651,
+      0.768
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.067,
+       "ci95": [
+        -0.009,
+        0.136
+       ]
+      },
+      "any_size": {
+       "gain": 0.051,
+       "ci95": [
+        0.008,
+        0.091
+       ]
+      },
+      "same_size": {
+       "gain": 0.172,
+       "ci95": [
+        0.103,
+        0.253
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.13,
+       "ci95": [
+        0.045,
+        0.225
+       ]
+      },
+      "any_size": {
+       "gain": 0.09,
+       "ci95": [
+        0.043,
+        0.132
+       ]
+      },
+      "same_size": {
+       "gain": 0.154,
+       "ci95": [
+        0.086,
+        0.229
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": 0.005,
+       "ci95": [
+        -0.056,
+        0.068
+       ]
+      },
+      "any_size": {
+       "gain": 0.029,
+       "ci95": [
+        -0.011,
+        0.057
+       ]
+      },
+      "same_size": {
+       "gain": 0.087,
+       "ci95": [
+        0.021,
+        0.132
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": 0.0,
+       "ci95": [
+        -0.055,
+        0.049
+       ]
+      },
+      "any_size": {
+       "gain": -0.008,
+       "ci95": [
+        -0.028,
+        0.008
+       ]
+      },
+      "same_size": {
+       "gain": 0.012,
+       "ci95": [
+        -0.008,
+        0.026
+       ]
+      }
+     }
+    }
+   },
+   "haiku+kb_bugs": {
+    "caught": 104,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.774,
+     "ci95": [
+      0.741,
+      0.803
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.698,
+     "ci95": [
+      0.642,
+      0.758
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.067,
+       "ci95": [
+        0.006,
+        0.131
+       ]
+      },
+      "any_size": {
+       "gain": 0.059,
+       "ci95": [
+        0.031,
+        0.087
+       ]
+      },
+      "same_size": {
+       "gain": 0.16,
+       "ci95": [
+        0.095,
+        0.238
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.13,
+       "ci95": [
+        0.047,
+        0.227
+       ]
+      },
+      "any_size": {
+       "gain": 0.099,
+       "ci95": [
+        0.065,
+        0.132
+       ]
+      },
+      "same_size": {
+       "gain": 0.143,
+       "ci95": [
+        0.08,
+        0.213
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": 0.005,
+       "ci95": [
+        -0.04,
+        0.061
+       ]
+      },
+      "any_size": {
+       "gain": 0.038,
+       "ci95": [
+        0.016,
+        0.052
+       ]
+      },
+      "same_size": {
+       "gain": 0.076,
+       "ci95": [
+        0.018,
+        0.115
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": 0.0,
+       "ci95": [
+        -0.048,
+        0.056
+       ]
+      },
+      "any_size": {
+       "gain": 0.008,
+       "ci95": [
+        -0.008,
+        0.028
+       ]
+      },
+      "same_size": {
+       "gain": -0.012,
+       "ci95": [
+        -0.026,
+        0.008
+       ]
+      }
+     }
+    }
+   }
+  },
+  "plain": {
+   "size": {
+    "caught": 81,
+    "bugs": 163,
+    "any_size": {
+     "auc": 0.731,
+     "ci95": [
+      0.696,
+      0.776
+     ],
+     "pairs": 11550,
+     "steps": 55
+    },
+    "same_size": {
+     "auc": 0.543,
+     "ci95": [
+      0.504,
+      0.577
+     ],
+     "pairs": 937,
+     "steps": 52
+    },
+    "against": {
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.08,
+       "ci95": [
+        0.006,
+        0.164
+       ]
+      },
+      "any_size": {
+       "gain": 0.044,
+       "ci95": [
+        0.013,
+        0.078
+       ]
+      },
+      "same_size": {
+       "gain": -0.017,
+       "ci95": [
+        -0.089,
+        0.057
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.043,
+       "ci95": [
+        -0.097,
+        0.007
+       ]
+      },
+      "any_size": {
+       "gain": -0.017,
+       "ci95": [
+        -0.038,
+        0.001
+       ]
+      },
+      "same_size": {
+       "gain": -0.065,
+       "ci95": [
+        -0.156,
+        0.007
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": -0.08,
+       "ci95": [
+        -0.153,
+        -0.007
+       ]
+      },
+      "any_size": {
+       "gain": -0.063,
+       "ci95": [
+        -0.091,
+        -0.03
+       ]
+      },
+      "same_size": {
+       "gain": -0.162,
+       "ci95": [
+        -0.223,
+        -0.099
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.11,
+       "ci95": [
+        -0.176,
+        -0.039
+       ]
+      },
+      "any_size": {
+       "gain": -0.065,
+       "ci95": [
+        -0.085,
+        -0.041
+       ]
+      },
+      "same_size": {
+       "gain": -0.16,
+       "ci95": [
+        -0.217,
+        -0.113
+       ]
+      }
+     }
+    }
+   },
+   "kb_heuristic": {
+    "caught": 68,
+    "bugs": 163,
+    "any_size": {
+     "auc": 0.687,
+     "ci95": [
+      0.651,
+      0.727
+     ],
+     "pairs": 11550,
+     "steps": 55
+    },
+    "same_size": {
+     "auc": 0.559,
+     "ci95": [
+      0.501,
+      0.612
+     ],
+     "pairs": 937,
+     "steps": 52
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.08,
+       "ci95": [
+        -0.163,
+        -0.006
+       ]
+      },
+      "any_size": {
+       "gain": -0.044,
+       "ci95": [
+        -0.077,
+        -0.013
+       ]
+      },
+      "same_size": {
+       "gain": 0.017,
+       "ci95": [
+        -0.057,
+        0.089
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.123,
+       "ci95": [
+        -0.212,
+        -0.045
+       ]
+      },
+      "any_size": {
+       "gain": -0.061,
+       "ci95": [
+        -0.099,
+        -0.033
+       ]
+      },
+      "same_size": {
+       "gain": -0.048,
+       "ci95": [
+        -0.154,
+        0.022
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": -0.16,
+       "ci95": [
+        -0.251,
+        -0.072
+       ]
+      },
+      "any_size": {
+       "gain": -0.107,
+       "ci95": [
+        -0.154,
+        -0.052
+       ]
+      },
+      "same_size": {
+       "gain": -0.145,
+       "ci95": [
+        -0.23,
+        -0.047
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.19,
+       "ci95": [
+        -0.283,
+        -0.101
+       ]
+      },
+      "any_size": {
+       "gain": -0.109,
+       "ci95": [
+        -0.151,
+        -0.064
+       ]
+      },
+      "same_size": {
+       "gain": -0.144,
+       "ci95": [
+        -0.23,
+        -0.062
+       ]
+      }
+     }
+    }
+   },
+   "kb_bugs": {
+    "caught": 88,
+    "bugs": 163,
+    "any_size": {
+     "auc": 0.748,
+     "ci95": [
+      0.718,
+      0.79
+     ],
+     "pairs": 11550,
+     "steps": 55
+    },
+    "same_size": {
+     "auc": 0.607,
+     "ci95": [
+      0.553,
+      0.688
+     ],
+     "pairs": 937,
+     "steps": 52
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.043,
+       "ci95": [
+        -0.007,
+        0.098
+       ]
+      },
+      "any_size": {
+       "gain": 0.017,
+       "ci95": [
+        -0.0,
+        0.038
+       ]
+      },
+      "same_size": {
+       "gain": 0.065,
+       "ci95": [
+        -0.007,
+        0.157
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.123,
+       "ci95": [
+        0.045,
+        0.212
+       ]
+      },
+      "any_size": {
+       "gain": 0.061,
+       "ci95": [
+        0.033,
+        0.099
+       ]
+      },
+      "same_size": {
+       "gain": 0.048,
+       "ci95": [
+        -0.022,
+        0.154
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": -0.037,
+       "ci95": [
+        -0.11,
+        0.035
+       ]
+      },
+      "any_size": {
+       "gain": -0.046,
+       "ci95": [
+        -0.078,
+        -0.005
+       ]
+      },
+      "same_size": {
+       "gain": -0.097,
+       "ci95": [
+        -0.164,
+        -0.006
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.067,
+       "ci95": [
+        -0.129,
+        0.0
+       ]
+      },
+      "any_size": {
+       "gain": -0.048,
+       "ci95": [
+        -0.07,
+        -0.018
+       ]
+      },
+      "same_size": {
+       "gain": -0.096,
+       "ci95": [
+        -0.147,
+        -0.032
+       ]
+      }
+     }
+    }
+   },
+   "haiku": {
+    "caught": 94,
+    "bugs": 163,
+    "any_size": {
+     "auc": 0.794,
+     "ci95": [
+      0.746,
+      0.839
+     ],
+     "pairs": 11550,
+     "steps": 55
+    },
+    "same_size": {
+     "auc": 0.704,
+     "ci95": [
+      0.639,
+      0.757
+     ],
+     "pairs": 937,
+     "steps": 52
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.08,
+       "ci95": [
+        0.007,
+        0.153
+       ]
+      },
+      "any_size": {
+       "gain": 0.063,
+       "ci95": [
+        0.03,
+        0.091
+       ]
+      },
+      "same_size": {
+       "gain": 0.162,
+       "ci95": [
+        0.1,
+        0.224
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.16,
+       "ci95": [
+        0.072,
+        0.251
+       ]
+      },
+      "any_size": {
+       "gain": 0.107,
+       "ci95": [
+        0.052,
+        0.155
+       ]
+      },
+      "same_size": {
+       "gain": 0.145,
+       "ci95": [
+        0.05,
+        0.232
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": 0.037,
+       "ci95": [
+        -0.034,
+        0.11
+       ]
+      },
+      "any_size": {
+       "gain": 0.046,
+       "ci95": [
+        0.005,
+        0.078
+       ]
+      },
+      "same_size": {
+       "gain": 0.097,
+       "ci95": [
+        0.008,
+        0.165
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.031,
+       "ci95": [
+        -0.083,
+        0.028
+       ]
+      },
+      "any_size": {
+       "gain": -0.002,
+       "ci95": [
+        -0.015,
+        0.009
+       ]
+      },
+      "same_size": {
+       "gain": 0.002,
+       "ci95": [
+        -0.031,
+        0.028
+       ]
+      }
+     }
+    }
+   },
+   "haiku+kb_bugs": {
+    "caught": 99,
+    "bugs": 163,
+    "any_size": {
+     "auc": 0.796,
+     "ci95": [
+      0.754,
+      0.841
+     ],
+     "pairs": 11550,
+     "steps": 55
+    },
+    "same_size": {
+     "auc": 0.703,
+     "ci95": [
+      0.655,
+      0.751
+     ],
+     "pairs": 937,
+     "steps": 52
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.11,
+       "ci95": [
+        0.039,
+        0.177
+       ]
+      },
+      "any_size": {
+       "gain": 0.065,
+       "ci95": [
+        0.041,
+        0.085
+       ]
+      },
+      "same_size": {
+       "gain": 0.16,
+       "ci95": [
+        0.113,
+        0.218
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.19,
+       "ci95": [
+        0.102,
+        0.284
+       ]
+      },
+      "any_size": {
+       "gain": 0.109,
+       "ci95": [
+        0.064,
+        0.152
+       ]
+      },
+      "same_size": {
+       "gain": 0.144,
+       "ci95": [
+        0.064,
+        0.232
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": 0.067,
+       "ci95": [
+        0.0,
+        0.13
+       ]
+      },
+      "any_size": {
+       "gain": 0.048,
+       "ci95": [
+        0.018,
+        0.07
+       ]
+      },
+      "same_size": {
+       "gain": 0.096,
+       "ci95": [
+        0.032,
+        0.147
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": 0.031,
+       "ci95": [
+        -0.027,
+        0.083
+       ]
+      },
+      "any_size": {
+       "gain": 0.002,
+       "ci95": [
+        -0.009,
+        0.016
+       ]
+      },
+      "same_size": {
+       "gain": -0.002,
+       "ci95": [
+        -0.028,
+        0.031
+       ]
+      }
+     }
+    }
+   }
+  },
+  "packed on the plain months": {
+   "size": {
+    "caught": 91,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.715,
+     "ci95": [
+      0.677,
+      0.757
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.537,
+     "ci95": [
+      0.501,
+      0.567
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.062,
+       "ci95": [
+        -0.005,
+        0.138
+       ]
+      },
+      "any_size": {
+       "gain": 0.039,
+       "ci95": [
+        0.017,
+        0.068
+       ]
+      },
+      "same_size": {
+       "gain": -0.017,
+       "ci95": [
+        -0.076,
+        0.044
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.062,
+       "ci95": [
+        -0.107,
+        -0.011
+       ]
+      },
+      "any_size": {
+       "gain": -0.022,
+       "ci95": [
+        -0.046,
+        -0.005
+       ]
+      },
+      "same_size": {
+       "gain": -0.085,
+       "ci95": [
+        -0.174,
+        -0.015
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": -0.067,
+       "ci95": [
+        -0.135,
+        0.01
+       ]
+      },
+      "any_size": {
+       "gain": -0.051,
+       "ci95": [
+        -0.09,
+        -0.008
+       ]
+      },
+      "same_size": {
+       "gain": -0.172,
+       "ci95": [
+        -0.252,
+        -0.103
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.067,
+       "ci95": [
+        -0.131,
+        -0.006
+       ]
+      },
+      "any_size": {
+       "gain": -0.059,
+       "ci95": [
+        -0.086,
+        -0.031
+       ]
+      },
+      "same_size": {
+       "gain": -0.16,
+       "ci95": [
+        -0.238,
+        -0.095
+       ]
+      }
+     }
+    }
+   },
+   "kb_heuristic": {
+    "caught": 79,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.676,
+     "ci95": [
+      0.637,
+      0.717
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.555,
+     "ci95": [
+      0.504,
+      0.6
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": -0.062,
+       "ci95": [
+        -0.137,
+        0.005
+       ]
+      },
+      "any_size": {
+       "gain": -0.039,
+       "ci95": [
+        -0.068,
+        -0.017
+       ]
+      },
+      "same_size": {
+       "gain": 0.017,
+       "ci95": [
+        -0.043,
+        0.076
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": -0.124,
+       "ci95": [
+        -0.196,
+        -0.051
+       ]
+      },
+      "any_size": {
+       "gain": -0.061,
+       "ci95": [
+        -0.089,
+        -0.038
+       ]
+      },
+      "same_size": {
+       "gain": -0.067,
+       "ci95": [
+        -0.152,
+        -0.002
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": -0.13,
+       "ci95": [
+        -0.225,
+        -0.045
+       ]
+      },
+      "any_size": {
+       "gain": -0.09,
+       "ci95": [
+        -0.131,
+        -0.042
+       ]
+      },
+      "same_size": {
+       "gain": -0.154,
+       "ci95": [
+        -0.227,
+        -0.086
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.13,
+       "ci95": [
+        -0.225,
+        -0.046
+       ]
+      },
+      "any_size": {
+       "gain": -0.099,
+       "ci95": [
+        -0.13,
+        -0.064
+       ]
+      },
+      "same_size": {
+       "gain": -0.143,
+       "ci95": [
+        -0.213,
+        -0.08
+       ]
+      }
+     }
+    }
+   },
+   "kb_bugs": {
+    "caught": 103,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.737,
+     "ci95": [
+      0.706,
+      0.774
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.622,
+     "ci95": [
+      0.574,
+      0.688
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.062,
+       "ci95": [
+        0.012,
+        0.107
+       ]
+      },
+      "any_size": {
+       "gain": 0.022,
+       "ci95": [
+        0.005,
+        0.046
+       ]
+      },
+      "same_size": {
+       "gain": 0.085,
+       "ci95": [
+        0.015,
+        0.174
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.124,
+       "ci95": [
+        0.051,
+        0.197
+       ]
+      },
+      "any_size": {
+       "gain": 0.061,
+       "ci95": [
+        0.038,
+        0.089
+       ]
+      },
+      "same_size": {
+       "gain": 0.067,
+       "ci95": [
+        0.003,
+        0.154
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": -0.005,
+       "ci95": [
+        -0.067,
+        0.057
+       ]
+      },
+      "any_size": {
+       "gain": -0.029,
+       "ci95": [
+        -0.057,
+        0.011
+       ]
+      },
+      "same_size": {
+       "gain": -0.087,
+       "ci95": [
+        -0.131,
+        -0.021
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": -0.005,
+       "ci95": [
+        -0.061,
+        0.041
+       ]
+      },
+      "any_size": {
+       "gain": -0.038,
+       "ci95": [
+        -0.052,
+        -0.016
+       ]
+      },
+      "same_size": {
+       "gain": -0.076,
+       "ci95": [
+        -0.115,
+        -0.018
+       ]
+      }
+     }
+    }
+   },
+   "haiku": {
+    "caught": 104,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.766,
+     "ci95": [
+      0.728,
+      0.8
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.709,
+     "ci95": [
+      0.651,
+      0.768
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.067,
+       "ci95": [
+        -0.009,
+        0.136
+       ]
+      },
+      "any_size": {
+       "gain": 0.051,
+       "ci95": [
+        0.008,
+        0.091
+       ]
+      },
+      "same_size": {
+       "gain": 0.172,
+       "ci95": [
+        0.103,
+        0.253
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.13,
+       "ci95": [
+        0.045,
+        0.225
+       ]
+      },
+      "any_size": {
+       "gain": 0.09,
+       "ci95": [
+        0.043,
+        0.132
+       ]
+      },
+      "same_size": {
+       "gain": 0.154,
+       "ci95": [
+        0.086,
+        0.229
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": 0.005,
+       "ci95": [
+        -0.056,
+        0.068
+       ]
+      },
+      "any_size": {
+       "gain": 0.029,
+       "ci95": [
+        -0.011,
+        0.057
+       ]
+      },
+      "same_size": {
+       "gain": 0.087,
+       "ci95": [
+        0.021,
+        0.132
+       ]
+      }
+     },
+     "haiku+kb_bugs": {
+      "caught": {
+       "gain": 0.0,
+       "ci95": [
+        -0.055,
+        0.049
+       ]
+      },
+      "any_size": {
+       "gain": -0.008,
+       "ci95": [
+        -0.028,
+        0.008
+       ]
+      },
+      "same_size": {
+       "gain": 0.012,
+       "ci95": [
+        -0.008,
+        0.026
+       ]
+      }
+     }
+    }
+   },
+   "haiku+kb_bugs": {
+    "caught": 104,
+    "bugs": 193,
+    "any_size": {
+     "auc": 0.774,
+     "ci95": [
+      0.741,
+      0.803
+     ],
+     "pairs": 15274,
+     "steps": 60
+    },
+    "same_size": {
+     "auc": 0.698,
+     "ci95": [
+      0.642,
+      0.758
+     ],
+     "pairs": 1217,
+     "steps": 57
+    },
+    "against": {
+     "size": {
+      "caught": {
+       "gain": 0.067,
+       "ci95": [
+        0.006,
+        0.131
+       ]
+      },
+      "any_size": {
+       "gain": 0.059,
+       "ci95": [
+        0.031,
+        0.087
+       ]
+      },
+      "same_size": {
+       "gain": 0.16,
+       "ci95": [
+        0.095,
+        0.238
+       ]
+      }
+     },
+     "kb_heuristic": {
+      "caught": {
+       "gain": 0.13,
+       "ci95": [
+        0.047,
+        0.227
+       ]
+      },
+      "any_size": {
+       "gain": 0.099,
+       "ci95": [
+        0.065,
+        0.132
+       ]
+      },
+      "same_size": {
+       "gain": 0.143,
+       "ci95": [
+        0.08,
+        0.213
+       ]
+      }
+     },
+     "kb_bugs": {
+      "caught": {
+       "gain": 0.005,
+       "ci95": [
+        -0.04,
+        0.061
+       ]
+      },
+      "any_size": {
+       "gain": 0.038,
+       "ci95": [
+        0.016,
+        0.052
+       ]
+      },
+      "same_size": {
+       "gain": 0.076,
+       "ci95": [
+        0.018,
+        0.115
+       ]
+      }
+     },
+     "haiku": {
+      "caught": {
+       "gain": 0.0,
+       "ci95": [
+        -0.048,
+        0.056
+       ]
+      },
+      "any_size": {
+       "gain": 0.008,
+       "ci95": [
+        -0.008,
+        0.028
+       ]
+      },
+      "same_size": {
+       "gain": -0.012,
+       "ci95": [
+        -0.026,
+        0.008
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

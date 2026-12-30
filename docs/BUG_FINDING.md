@@ -32,6 +32,14 @@ Reproduce (35 s), and add `--write` to refit the stored weights:
     python -m timemachine.learnbugs data/django__django:2020-01-01:2025-07-01 data/gentoo__portage:2011-01-01:2025-12-01 \
       data/mesonbuild__meson:2018-01-01:2025-12-01 data/yt-dlp__yt-dlp:2021-01-01:2025-12-01 data/qutebrowser__qutebrowser:2014-01-01:2025-12-01
 
+# Haiku on the same benchmark (2026-12-30)
+60 months, 4,356 commits, 193 named bugs (`runs/api_2026_12/risky.py`). Caught in the top 20%: size 91, `kb_heuristic` 79, `kb_bugs` 103, Haiku 104,
+both 104. AUC 0.715 / 0.676 / 0.737 / 0.766 / 0.774. Haiku catches no more bugs, but orders commits of the same size better (0.709 against 0.622).
+
+**What our token savings save:** one request per commit with its whole diff cost $0.293 per 1,000 commits, our packets of 20 cut diffs $0.046 (6.3x less).
+On the 55 months both finished, 163 bugs: 94 against 90 caught, a difference within chance (-11% to +6%). Reading only the 30% that `kb_bugs` ranks
+highest caught 106 of 193 for about $0.014 (found after the fact).
+
 # Earlier step: `kb_change`
 
 `kb_change` replaces the hand-set risk formula with weights learned from past bugs. No LLM, no cost.

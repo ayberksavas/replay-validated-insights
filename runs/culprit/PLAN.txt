@@ -1,0 +1,13 @@
+Written 2026-12-30, before the new reports were downloaded and before any learned score existed.
+Question: given a bug report, which commit of the year before it caused the bug? Truth: a later fix names the commit.
+Reports: GitHub issues (yt-dlp, meson, qutebrowser) closed by a fix that names its culprit, filed before that fix.
+  48 of them were already used to compare the fixed methods ("seen"); the others are "new" and are reported separately.
+Learned ranking: for each project, learned only from the other projects (their fix titles and their reports).
+  Facts, model and strength are chosen on fix titles and inside the training projects, never on the tested project's reports.
+Primary: right commit in the top 5, title + text, all reports, against "code search + git log" (no knowledge base).
+Stop rule: at least +5 points over that baseline AND at least 30% in the top 5. Otherwise the culprit finder is not worth it.
+
+FROZEN 2026-12-30 14:49, before any learned score on a real report. Development used fix titles only (two rounds:
+look-alike wrong commits, then random ones; top 5 on titles 61% -> 69%, git baseline 54%).
+7e8f33f520aa3267ad4fd50dec95cbb639827420 *timemachine/culprit.py
+4438fbe62f065ace5aed02d97b3b9213218582ef *timemachine/learnbugs.py

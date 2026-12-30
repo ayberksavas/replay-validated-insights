@@ -1,0 +1,1624 @@
+{
+ "places": {
+  "git": [
+   1,
+   3,
+   1,
+   1,
+   1,
+   1,
+   99,
+   1,
+   2,
+   99,
+   99,
+   1,
+   1,
+   1,
+   99,
+   1,
+   1,
+   1,
+   99,
+   99,
+   99,
+   99,
+   1,
+   99,
+   2,
+   99,
+   1,
+   3,
+   99,
+   1,
+   2,
+   99,
+   1,
+   1,
+   2,
+   99,
+   99,
+   99,
+   4,
+   2,
+   5,
+   99,
+   3,
+   1,
+   4,
+   99,
+   99,
+   1,
+   2,
+   99,
+   99,
+   1,
+   1,
+   99,
+   1,
+   1,
+   99,
+   3,
+   2,
+   2,
+   99,
+   99,
+   99,
+   99,
+   4,
+   1,
+   99,
+   99,
+   99,
+   1,
+   99,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   99,
+   3,
+   99,
+   1,
+   5,
+   99,
+   5,
+   2,
+   99,
+   4,
+   99,
+   1,
+   99,
+   99,
+   1,
+   99,
+   1,
+   1,
+   99,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   99,
+   99,
+   1,
+   1,
+   99,
+   2,
+   1,
+   1,
+   1,
+   99,
+   1,
+   5,
+   2,
+   1,
+   99,
+   99,
+   99,
+   3,
+   2,
+   1,
+   1,
+   99,
+   99,
+   1,
+   1,
+   99
+  ],
+  "git20": [
+   1,
+   1,
+   1,
+   1,
+   99,
+   1,
+   99,
+   99,
+   99,
+   99,
+   99,
+   99,
+   1,
+   1,
+   3,
+   2,
+   5,
+   1,
+   1,
+   99,
+   99,
+   1,
+   1,
+   99,
+   99,
+   99,
+   99,
+   2,
+   1,
+   1,
+   99,
+   1,
+   1,
+   1,
+   99,
+   99,
+   99,
+   1,
+   1,
+   99,
+   99,
+   99,
+   99,
+   99,
+   1,
+   99,
+   1,
+   99,
+   1,
+   99,
+   1,
+   99,
+   1,
+   99,
+   1,
+   1,
+   99,
+   99,
+   99,
+   1,
+   99,
+   99,
+   99,
+   1,
+   3,
+   99,
+   1,
+   1,
+   99,
+   1,
+   99,
+   1,
+   1,
+   1,
+   1,
+   2,
+   99,
+   1,
+   99,
+   1,
+   99,
+   99,
+   99,
+   99,
+   2,
+   1,
+   99,
+   99,
+   1,
+   99,
+   1,
+   1,
+   1,
+   1,
+   2,
+   99,
+   2,
+   99,
+   99,
+   99,
+   99,
+   1,
+   99,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   1,
+   2,
+   99,
+   99,
+   99,
+   99,
+   1,
+   1,
+   1,
+   1,
+   1,
+   99,
+   1,
+   1,
+   99,
+   99,
+   99,
+   1,
+   99,
+   1,
+   99,
+   99,
+   1,
+   2,
+   99,
+   1
+  ],
+  "kb20": [
+   1,
+   1,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   1,
+   99,
+   1,
+   99,
+   1,
+   99,
+   99,
+   4,
+   99,
+   99,
+   1,
+   1,
+   99,
+   99,
+   99,
+   99,
+   99,
+   99,
+   1,
+   99,
+   1,
+   1,
+   1,
+   99,
+   99,
+   99,
+   1,
+   1,
+   99,
+   99,
+   1,
+   2,
+   1,
+   2,
+   99,
+   1,
+   99,
+   1,
+   99,
+   1,
+   1,
+   1,
+   4,
+   1,
+   1,
+   5,
+   2,
+   99,
+   2,
+   99,
+   99,
+   1,
+   1,
+   99,
+   99,
+   1,
+   1,
+   99,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   99,
+   1,
+   99,
+   1,
+   99,
+   99,
+   99,
+   99,
+   1,
+   99,
+   99,
+   1,
+   1,
+   99,
+   1,
+   1,
+   1,
+   1,
+   99,
+   99,
+   99,
+   1,
+   99,
+   99,
+   1,
+   1,
+   99,
+   1,
+   3,
+   99,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   2,
+   99,
+   3,
+   1,
+   1,
+   2,
+   1,
+   1,
+   1,
+   1,
+   99,
+   1,
+   1,
+   1,
+   99,
+   3,
+   99,
+   1,
+   99,
+   1,
+   1,
+   1,
+   2,
+   2,
+   99,
+   1
+  ],
+  "kb+git": [
+   99,
+   99,
+   1,
+   1,
+   99,
+   1,
+   99,
+   1,
+   1,
+   1,
+   99,
+   2,
+   99,
+   1,
+   99,
+   1,
+   99,
+   99,
+   5,
+   99,
+   99,
+   1,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   99,
+   1,
+   99,
+   1,
+   1,
+   1,
+   99,
+   99,
+   99,
+   5,
+   99,
+   99,
+   99,
+   99,
+   3,
+   1,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   2,
+   99,
+   1,
+   1,
+   2,
+   1,
+   1,
+   2,
+   99,
+   1,
+   99,
+   1,
+   3,
+   1,
+   4,
+   99,
+   5,
+   99,
+   99,
+   1,
+   4,
+   1,
+   3,
+   1,
+   1,
+   2,
+   99,
+   1,
+   1,
+   99,
+   99,
+   99,
+   99,
+   99,
+   2,
+   2,
+   99,
+   5,
+   3,
+   99,
+   1,
+   5,
+   1,
+   1,
+   1,
+   99,
+   1,
+   5,
+   99,
+   99,
+   4,
+   1,
+   99,
+   1,
+   1,
+   99,
+   99,
+   99,
+   99,
+   1,
+   99,
+   99,
+   2,
+   4,
+   99,
+   1,
+   99,
+   99,
+   1,
+   1,
+   1,
+   99,
+   99,
+   99,
+   1,
+   1,
+   99,
+   99,
+   99,
+   1,
+   1,
+   1,
+   1,
+   99,
+   99,
+   4,
+   1,
+   1
+  ],
+  "(git search, no LLM)": [
+   3,
+   2,
+   2,
+   5,
+   99,
+   18,
+   99,
+   99,
+   99,
+   5,
+   99,
+   99,
+   8,
+   1,
+   18,
+   6,
+   3,
+   4,
+   2,
+   99,
+   99,
+   1,
+   5,
+   99,
+   99,
+   99,
+   99,
+   20,
+   4,
+   13,
+   2,
+   1,
+   3,
+   1,
+   99,
+   99,
+   16,
+   1,
+   1,
+   14,
+   99,
+   99,
+   99,
+   99,
+   5,
+   99,
+   1,
+   99,
+   1,
+   99,
+   1,
+   99,
+   1,
+   5,
+   20,
+   3,
+   99,
+   99,
+   99,
+   2,
+   99,
+   99,
+   99,
+   4,
+   3,
+   99,
+   3,
+   8,
+   99,
+   1,
+   99,
+   1,
+   2,
+   3,
+   1,
+   1,
+   99,
+   8,
+   99,
+   1,
+   1,
+   99,
+   99,
+   99,
+   5,
+   5,
+   99,
+   1,
+   3,
+   99,
+   1,
+   2,
+   7,
+   3,
+   7,
+   99,
+   5,
+   99,
+   99,
+   6,
+   99,
+   2,
+   99,
+   18,
+   99,
+   18,
+   17,
+   99,
+   99,
+   5,
+   99,
+   13,
+   2,
+   20,
+   8,
+   99,
+   8,
+   99,
+   2,
+   1,
+   5,
+   1,
+   4,
+   8,
+   2,
+   2,
+   99,
+   99,
+   6,
+   1,
+   99,
+   8,
+   99,
+   99,
+   1,
+   4,
+   99,
+   6
+  ],
+  "(knowledge base, no LLM)": [
+   1,
+   19,
+   1,
+   99,
+   99,
+   1,
+   99,
+   99,
+   1,
+   2,
+   99,
+   1,
+   99,
+   1,
+   99,
+   1,
+   1,
+   99,
+   1,
+   99,
+   99,
+   1,
+   9,
+   9,
+   99,
+   4,
+   99,
+   99,
+   99,
+   3,
+   1,
+   2,
+   2,
+   1,
+   99,
+   99,
+   99,
+   1,
+   1,
+   3,
+   99,
+   11,
+   3,
+   12,
+   1,
+   1,
+   1,
+   99,
+   1,
+   99,
+   1,
+   10,
+   1,
+   2,
+   15,
+   1,
+   2,
+   10,
+   99,
+   1,
+   99,
+   4,
+   11,
+   1,
+   99,
+   99,
+   1,
+   1,
+   99,
+   1,
+   11,
+   1,
+   2,
+   2,
+   1,
+   3,
+   99,
+   1,
+   99,
+   1,
+   1,
+   99,
+   6,
+   99,
+   2,
+   14,
+   99,
+   1,
+   1,
+   3,
+   1,
+   1,
+   19,
+   1,
+   1,
+   99,
+   1,
+   1,
+   99,
+   9,
+   3,
+   1,
+   99,
+   1,
+   9,
+   11,
+   1,
+   99,
+   3,
+   9,
+   99,
+   3,
+   3,
+   99,
+   1,
+   12,
+   1,
+   3,
+   1,
+   1,
+   9,
+   1,
+   99,
+   1,
+   14,
+   1,
+   99,
+   9,
+   9,
+   1,
+   99,
+   8,
+   1,
+   16,
+   1,
+   1,
+   99,
+   4
+  ]
+ },
+ "cost": {
+  "git": 0.126216735,
+  "git20": 0.20091350000000002,
+  "kb20": 0.24361270000000002,
+  "kb+git": 0.092333925
+ },
+ "usage": {
+  "git": {
+   "input_tokens": 2008,
+   "output_tokens": 161298,
+   "cache_creation_input_tokens": 300777,
+   "cache_read_input_tokens": 776981,
+   "n_api_calls": 502,
+   "n_response_cache_hits": 2
+  },
+  "git20": {
+   "input_tokens": 1511210,
+   "output_tokens": 99585,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "n_api_calls": 137,
+   "n_response_cache_hits": 1
+  },
+  "kb20": {
+   "input_tokens": 1974967,
+   "output_tokens": 92232,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "n_api_calls": 137,
+   "n_response_cache_hits": 1
+  },
+  "kb+git": {
+   "input_tokens": 1084,
+   "output_tokens": 120652,
+   "cache_creation_input_tokens": 221759,
+   "cache_read_input_tokens": 417965,
+   "n_api_calls": 271,
+   "n_response_cache_hits": 1
+  }
+ },
+ "requests": {
+  "git": 3.652173913043478,
+  "git20": 1.0,
+  "kb20": 1.0,
+  "kb+git": 1.9710144927536233
+ },
+ "differences": {
+  "kb20 - git20": {
+   "gain": 0.07246376811594203,
+   "ci95": [
+    -0.014492753623188406,
+    0.15942028985507245
+   ],
+   "up": 23,
+   "down": 13,
+   "p": 0.13249816396273673
+  },
+  "kb20 - git": {
+   "gain": 0.0,
+   "ci95": [
+    -0.10144927536231885,
+    0.10144927536231885
+   ],
+   "up": 26,
+   "down": 26,
+   "p": 1.0
+  },
+  "kb+git - git": {
+   "gain": -0.028985507246376812,
+   "ci95": [
+    -0.13043478260869565,
+    0.06521739130434782
+   ],
+   "up": 22,
+   "down": 26,
+   "p": 0.6654658120766186
+  },
+  "kb20 - (knowledge base, no LLM)": {
+   "gain": 0.036231884057971016,
+   "ci95": [
+    -0.043478260869565216,
+    0.11594202898550725
+   ],
+   "up": 18,
+   "down": 13,
+   "p": 0.47312965989112854
+  }
+ },
+ "reports": [
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1773207360,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1661443836,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1651990507,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1697615128,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1475872359,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1719423073,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1654215132,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1475872359,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1761967905,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1752291724,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1524099078,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1524488144,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1754984888,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1628453088,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1690665845,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1721506300,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1690460752,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1780171171,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1709194615,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1639986355,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1786305654,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1762931481,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1756183603,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1687325388,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1739830212,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1424383183,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1659793991,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1612252981,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1786699230,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1767077747,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1678378898,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1672866252,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1689802799,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1721653321,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1663164477,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1678611437,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1751817659,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1640401679,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1795101003,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1719393553,
+   "seen": true
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1440448111,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1644425275,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1637142474,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1776162386,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1796206264,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1486204941,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1771509109,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1667333253,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1669416183,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1652068092,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1632372918,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1641222455,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1721653321,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1752291724,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1413204584,
+   "seen": true
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1611863188,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1651305682,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1730242868,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1673114943,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1767162528,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1729718967,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1424383183,
+   "seen": true
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1473364215,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1720938779,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1720790560,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1750902597,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1654961332,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1653278579,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1779337416,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1655848361,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1644425275,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1662847332,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1649860689,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1689802799,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1735915838,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1753074040,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1641231736,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1761956892,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1754480408,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1713396108,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1733105650,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1720750221,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1654560242,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1779337416,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1751407552,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1796573364,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1786305654,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1673184979,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1654961332,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1646885949,
+   "seen": true
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1551042785,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1787318895,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1730895950,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1611863188,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1668191152,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1655068204,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1648585162,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1755622821,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1667333253,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1631180254,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1719937076,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1421793214,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1693613131,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1719423073,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1647134695,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1657719054,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1709477678,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1663164477,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1650296288,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1756183603,
+   "seen": true
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1519494283,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1720020847,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1781103567,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1612252981,
+   "seen": true
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1425370396,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1776162386,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1650029487,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1637142474,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1732484515,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1775110463,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1756183603,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1767676298,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1786699230,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1425370396,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1729037712,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1783893975,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1654255515,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1668458124,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1631180254,
+   "seen": true
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1655848361,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1698543569,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1762392381,
+   "seen": false
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1418819023,
+   "seen": true
+  },
+  {
+   "project": "qutebrowser__qutebrowser",
+   "now": 1443815961,
+   "seen": true
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1652803158,
+   "seen": false
+  },
+  {
+   "project": "yt-dlp__yt-dlp",
+   "now": 1648065926,
+   "seen": true
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1720750221,
+   "seen": false
+  },
+  {
+   "project": "mesonbuild__meson",
+   "now": 1772815269,
+   "seen": false
+  }
+ ]
+}

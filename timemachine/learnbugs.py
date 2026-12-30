@@ -75,16 +75,16 @@ def sample(rows, per_bug=12, seed=0):
     return out
 
 
-def fit(rows, l2=10.0, iters=8):
+def fit(rows, l2=10.0, iters=8, per_bug=12, free=FREE):
     """Logistic regression where size is nearly free, other facts are pulled to 0, and each project counts the same."""
-    rows = sample(rows)
+    rows = sample(rows, per_bug)
     names, count = list(rows[0]["ranks"]), defaultdict(int)
     for r in rows:
         count[r["repo"]] += 1
     k = len(names)
     X = [[r["ranks"][n] for n in names] + [1.0] for r in rows]
     weight = [math.sqrt(len(rows) / len(count) / count[r["repo"]]) for r in rows]
-    pull, w = [1.0 if n in FREE else l2 for n in names] + [0.0], [0.0] * (k + 1)
+    pull, w = [1.0 if n in free else l2 for n in names] + [0.0], [0.0] * (k + 1)
     for _ in range(iters):
         g = [p * a for p, a in zip(pull, w)]
         h = [[0.0] * (k + 1) for _ in w]

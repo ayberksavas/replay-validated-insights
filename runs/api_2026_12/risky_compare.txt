@@ -1,0 +1,13 @@
+months finished by both: 55, 3784 commits, 163 bugs
+  size     caught 81  AUC 0.731  same size 0.543
+  kb_bugs  caught 88  AUC 0.748  same size 0.607
+  packed   caught 90  AUC 0.776  same size 0.698
+  plain    caught 94  AUC 0.794  same size 0.704
+  packed vs plain: {'caught': (-0.025, [-0.113, 0.06]), 'any_size': (-0.019, [-0.082, 0.042]), 'same_size': (-0.006, [-0.073, 0.084])}
+
+kb_bugs first, Haiku only on the riskiest share (all months; a look after the fact)
+  Haiku reads  30%: caught 106/193  AUC 0.741  same size 0.638
+  Haiku reads  40%: caught 106/193  AUC 0.745  same size 0.636
+  Haiku reads  50%: caught 104/193  AUC 0.754  same size 0.659
+  Haiku reads  70%: caught 104/193  AUC 0.772  same size 0.694
+  Haiku reads 100%: caught 104/193  AUC 0.774  same size 0.698
