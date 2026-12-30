@@ -171,11 +171,11 @@ class Precedents:
         tests = [f["path"] for f in self.kb.commit_files(sha) if f["is_test"]][:2]
         return out + (f"\ntests changed with it: {', '.join(tests)}" if tests and code else "")
 
-    def changes(self, view, title, text, pool, paths, hide=(), budget=4500, code=True, shuffled=False, seed=""):
+    def changes(self, view, title, text, pool, paths, hide=(), budget=4500, code=True, shuffled=False, seed="", shown=SHOWN):
         """-> ([sha], text). code=False: only what was changed and where, for picking files; True: the code itself."""
         hide = set(hide)
         ranked = self.rank(view, title, text, pool, hide)
-        real = [s for x, s in ranked if x >= FLOOR][:SHOWN]
+        real = [s for x, s in ranked if x >= FLOOR][:shown]
         if code:
             real = [s for s in real if self.hunks(view, s)]
         words, got = set(tokenize(text)), []
@@ -208,14 +208,14 @@ class Precedents:
                 out.append(min(made, key=lambda m: abs(len(m[1]) - len(b))))
         return out
 
-    def history(self, view, path, name, hide=(), budget=1500, shuffled=False, seed="") -> str:
+    def history(self, view, path, name, hide=(), budget=1500, shuffled=False, seed="", shown=2) -> str:
         """The latest changes to one function (or file, when name is empty): what the KB adds to an answer."""
         self.refresh()
         hide = set(hide)
         mine = [s for s in reversed(self._of.get(path, ())) if not self._hidden(s, hide)][:40]
         if name:
             mine = [s for s in mine if (path, name) in self.fd.lines(view, s)]
-        mine = [s for s in mine if self.hunks(view, s)][:2]
+        mine = [s for s in mine if self.hunks(view, s)][:shown]
         shas = self._unrelated(view, [(0, s) for s in self._of.get(path, ())], [path], hide, f"{seed}|{path}|{name}", len(mine)) if shuffled else mine
         out = []
         for s in shas:

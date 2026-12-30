@@ -144,6 +144,7 @@ def main():
     kc.add_argument("--limit", type=int, default=None, help="only the latest N tasks")
     kc.add_argument("--knowledge-chars", type=int, default=6000, help="most knowledge per request, in characters")
     kc.add_argument("--extra-files", type=int, default=4, help="candidates the arms more, files and wiki+files add to the first 8")
+    kc.add_argument("--code-chars", type=int, default=200_000, help="whole source files the arms full and max start with, in characters; Claude can ask for the rest")
     kc.add_argument("--retry", action="store_true", help="when an edit of Claude's patch does not apply, show it why and let it answer once more (all arms)")
     kc.add_argument("--run-tests", action="store_true", help="also run the real fix's tests on every patch, in a container (needs Docker, no extra Claude calls)")
     kc.add_argument("--detail-days", type=int, default=365, help="see `tm watch`")
@@ -387,7 +388,7 @@ def run_kbcompare(a, d, repo, db):
             print_task(row, len(seen))
 
     res = compare_knowledge(db, repo, parse_date(a.start), parse_date(a.end), arms=split(a.arms), kinds=split(a.kinds), limit=a.limit,
-                            llm=llm, options={"knowledge_chars": a.knowledge_chars, "extra_files": a.extra_files, "patch_retry": a.retry}, title=a.slug, detail_days=a.detail_days,
+                            llm=llm, options={"knowledge_chars": a.knowledge_chars, "extra_files": a.extra_files, "patch_retry": a.retry, "code_chars": a.code_chars}, title=a.slug, detail_days=a.detail_days,
                             on_task=on_task, runtime=a.sandbox, image=a.docker_image)
     print(render(res))
     out = a.json_out or os.path.join(d, "kbcompare.json")

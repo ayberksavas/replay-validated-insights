@@ -118,7 +118,7 @@ class WikiSearch:
         kept = [l for l in lines if not mentions(l, hide)]
         return kept if len(kept) > 1 else []
 
-    def retrieve(self, text, paths=(), hide=(), budget=6000, section_chars=900, shuffled=False, seed="") -> list[dict]:
+    def retrieve(self, text, paths=(), hide=(), budget=6000, section_chars=900, shuffled=False, seed="", caps=None) -> list[dict]:
         """-> [{"id", "kind", "text"}], best first, at most `budget` characters in total."""
         self.refresh()
         words, paths, chosen, used, per_kind = set(tokenize(text)), list(paths), [], 0, {}
@@ -129,7 +129,7 @@ class WikiSearch:
         hits = sorted(((s * (1.5 if names(sid) else 1.0), sid) for sid, s in hits), key=lambda x: (-x[0], x[1]))
         for _, sid in hits:
             kind = self.sections[sid][0]
-            if per_kind.get(kind, 0) >= CAPS[kind]:
+            if per_kind.get(kind, 0) >= (caps or CAPS).get(kind, CAPS[kind]):
                 continue
             lines = self._usable(sid, hide)
             if not lines:

@@ -25,6 +25,7 @@ import re
 import zlib
 from collections import Counter
 
+from .fullcontext import CODE_CHARS, FullContext
 from .heuristics import KBHeuristic, KBHistory
 from .kb.code import DEF_RE
 from .kb.facts import index_facts, own_numbers
@@ -169,6 +170,8 @@ KNOWLEDGE_ARMS = {
     "ask": ("none", None),               # no KB, but Claude may ask once for code it was not shown
     "kb2": ("kb2", None),                # KB v2 (kb/precedents.py): the code of similar past changes; may ask as well
     "kb2-shuffled": ("kb2-shuffled", None),              # placebo: unrelated past changes, same form; may ask as well
+    "full": ("full", None),              # no savings (fullcontext.py): whole files, any number of requests, no KB
+    "max": ("max", None),                # the same, and everything the KB has
 }
 ASK_ARMS = ("ask", "kb2", "kb2-shuffled")
 ASK_ITEMS, ASK_CHARS = 4, 12_000         # most things one request may name, and most characters of the answer
@@ -460,8 +463,8 @@ def excerpt(text: str, where: str, max_lines: int = 300, window: int = 60) -> st
     return "\n".join(out) + ("\n..." if prev < len(lines) - 1 else "")
 
 
-def apply_edits(code, edits, allowed, errors=None):
-    """Apply search/replace edits to copies of the files; returns (unified diff, applied, failed). When `errors` is a
+def edited_files(code, edits, allowed, errors=None):
+    """Apply search/replace edits to copies of the files; returns ({path: new text}, applied, failed). When `errors` is a
     list, one (edit number, reason) is added to it for each failed edit."""
     new, applied, failed = {}, 0, 0
     errors = [] if errors is None else errors
@@ -482,6 +485,12 @@ def apply_edits(code, edits, allowed, errors=None):
             n = cur.count(find) if find else 0
             errors.append((i, "find is empty" if not find else "find does not occur in the file" if not n else
                            f"find occurs {n} times in the file; it must occur exactly once, so include more of the lines around it"))
+    return new, applied, failed
+
+
+def apply_edits(code, edits, allowed, errors=None):
+    """edited_files as a patch: (unified diff or None, applied, failed)."""
+    new, applied, failed = edited_files(code, edits, allowed, errors)
     parts = []
     for p, text in new.items():
         old = code.read(p)
@@ -502,7 +511,7 @@ class ClaudeInsight(KBHeuristic):
                  whole_functions=False, structured=False, scorer="llm", learn_window=180, learn_min_pos=5, change_history=False,
                  full_diff=False, bug_pairs=False, full_diff_chars=40_000,
                  max_pairs=3, pair_diff_chars=3_000, max_request_chars=150_000,
-                 change_kb=None, knowledge_chars=6_000, extra_files=4, patch_retry=False):
+                 change_kb=None, knowledge_chars=6_000, extra_files=4, patch_retry=False, code_chars=CODE_CHARS):
         super().__init__()
         # change_history: Output 8 shortlist from kb_history (files that similar past work changed) instead of kb_heuristic
         self.history = KBHistory() if change_history else None
@@ -540,6 +549,7 @@ class ClaudeInsight(KBHeuristic):
         self.change_kb, self.knowledge_chars = change_kb, knowledge_chars
         # extra_files: how many candidates the arms "more", "files" and "wiki+files" add to the change_pool
         self.extra_files, self._suggester, self._precedents = extra_files, None, None
+        self.code_chars = code_chars        # whole files the arms full and max start with, in characters
         self.diff_lines, self.per_file = diff_lines, per_file
         self.issue_pool, self.gate_ratio, self.effort = issue_pool, gate_ratio, effort
         self.measure_naive = measure_naive
@@ -921,6 +931,8 @@ class ClaudeInsight(KBHeuristic):
         mode = arm = task.get("knowledge", self.change_kb)
         if mode is not None and mode not in KNOWLEDGE:
             raise ValueError(f"knowledge must be one of {', '.join(KNOWLEDGE)}; got {mode!r}")
+        if mode in ("full", "max"):
+            return FullContext(self, self.code_chars).solve(view, task, task_text(task, 100_000), mode == "max", k)
         mode, extra = KNOWLEDGE_ARMS.get(mode, (None, None))
         if mode is None:
             base = (self.history or super()).predict_change(view, task, max(k, self.change_pool))["files"]
@@ -1079,6 +1091,12 @@ class ClaudeInsight(KBHeuristic):
                 files.append(got["file"])
         return user + "\n\nCODE YOU ASKED FOR (you cannot ask again; write the edits now):\n" + "\n\n".join(parts), files
 
+    def suggester(self, view):
+        kb = self.kb(view)
+        if self._suggester is None or self._suggester.kb is not kb:
+            self._suggester = FileSuggester(kb)
+        return self._suggester
+
     def precedents(self, view):
         kb = self.kb(view)
         if self._precedents is None or self._precedents.kb is not kb:
@@ -1094,9 +1112,7 @@ class ClaudeInsight(KBHeuristic):
         if extra == "code":
             return self.code_shortlist(view, task, len(pool) + self.extra_files)[len(pool):]
         kb = self.kb(view)
-        if self._suggester is None or self._suggester.kb is not kb:
-            self._suggester = FileSuggester(kb)
-        files, info["suggested_by"] = self._suggester.suggest(
+        files, info["suggested_by"] = self.suggester(view).suggest(
             text, pool, view.code, getattr(view, "arch", None), own_numbers(kb, task["number"]), self.extra_files)
         return files
 

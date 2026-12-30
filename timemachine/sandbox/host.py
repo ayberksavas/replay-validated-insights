@@ -19,14 +19,14 @@ import sys
 import tempfile
 from collections import Counter
 
-from ..audit import AuditLog, audit_dir_for, scan
+from ..audit import AuditLog, audit_dir_for, scan, whole_prompt
 from ..gitutil import run_git, require_repo, szz_introducers
 from ..predictor import Flag
 from ..snapshot import IncrementalSnapshot
 from ..timeline import Timeline
 
 # The only modules that exist inside the sandbox.
-SANDBOX_MODULES = ("__init__.py", "store.py", "predictor.py", "heuristics.py", "insight.py",
+SANDBOX_MODULES = ("__init__.py", "store.py", "predictor.py", "heuristics.py", "insight.py", "fullcontext.py",
                    "kb/__init__.py", "kb/base.py", "kb/bm25.py", "kb/code.py", "kb/events.py", "kb/links.py", "kb/memory.py", "kb/evidence.py", "kb/bugs.py", "kb/learn.py", "kb/change_facts.py", "kb/bug_weights.py", "kb/facts.py", "kb/suggest.py", "kb/precedents.py", "kb/lookup.py",
                    "sandbox/__init__.py", "sandbox/jail.py", "sandbox/worker.py",
                    "system/__init__.py", "system/watcher.py", "system/arch.py", "system/systemic.py",
@@ -209,6 +209,12 @@ class SandboxHost:
                 self._served.add(s)
         return text
 
+    def _in_snapshot(self, text) -> bool:
+        """Is this text in the code as of T? Then it is not from the future, even if a later title repeats it."""
+        if self.code is None or self.code.sha is None or "\n" in text:
+            return False
+        return subprocess.run(["git", "-C", self.code.dest, "grep", "-qF", "-e", text, self.code.sha], capture_output=True).returncode == 0
+
     def _py_attrs(self):
         """A git attributes file (host side, outside the sandbox) that turns on git's Python diff driver."""
         path = os.path.join(self.audit_dir, "py.gitattributes")
@@ -261,9 +267,9 @@ class SandboxHost:
                 if self.leak_guard:
                     from ..leakguard import LeakGuard
                     guard = LeakGuard.for_events(self.timeline._ev)
-                    prompt = f"{req.get('system', '')}\n{req.get('user', '')}"
+                    prompt = whole_prompt(req)
                     check = guard.scan(prompt, self.timeline.as_of, self._asked)
-                    in_code = tuple(t for t in check["texts"] if any(t in line for line in self._served))
+                    in_code = tuple(t for t in check["texts"] if any(t in line for line in self._served) or self._in_snapshot(t))
                     if in_code:     # the "future" text is a line of code that existed at T: a later title quoted it
                         check = guard.scan(prompt, self.timeline.as_of, self._asked + in_code)
                         check["in_released_code"] = [t[:80] for t in in_code]
@@ -355,7 +361,7 @@ class SandboxHost:
             return
         import hashlib
         entry = {"T": self.timeline.as_of, "predictor": self.predictor if hasattr(self, "predictor") else None,
-                 "tag": req.get("tag"), "chars": len(req.get("system", "")) + len(req.get("user", "")),
+                 "tag": req.get("tag"), "chars": len(whole_prompt(req)),
                  "system_sha": hashlib.sha256(req.get("system", "").encode()).hexdigest()[:16],
                  "user": req.get("user", ""), "leak_check": check}
         with open(self.prompt_log, "a", encoding="utf-8") as f:

@@ -16,6 +16,9 @@ The last three may ask once for code they were not shown, before they write the 
 - ask           no knowledge: is the missing code the problem?
 - kb2           KB v2: the real code of similar past changes, who uses the code, and past changes to what Claude asks for
 - kb2-shuffled  the same with unrelated past changes (placebo)
+And two without any saving of tokens (fullcontext.py), where Claude may ask as often as it wants:
+- full          whole source files, no KB
+- max           the same and everything the KB has: past changes, lessons, wiki, index facts, notes, and more on request
 Claude picks the files to change and writes the patch; both are scored against the real commit.
 
 All arms run in ONE sandbox, one after the other at the same T, so they share the wiki, the code and the
@@ -41,7 +44,8 @@ METRICS = ("hit@1", "hit@3", "recall@5", "mrr", "patch_f1")
 PAIRS = (("wiki", "none"), ("wiki", "shuffled"), ("wiki", "index"), ("index", "none"), ("shuffled", "none"),
          ("files", "none"), ("files", "more"), ("wiki+files", "none"), ("wiki+files", "more"), ("wiki+files", "files"), ("more", "none"),
          ("lessons", "none"), ("lessons", "lessons-shuffled"), ("lessons", "wiki"), ("lessons-shuffled", "none"),
-         ("kb2", "none"), ("kb2", "ask"), ("kb2", "kb2-shuffled"), ("kb2", "wiki"), ("ask", "none"), ("kb2-shuffled", "ask"))
+         ("kb2", "none"), ("kb2", "ask"), ("kb2", "kb2-shuffled"), ("kb2", "wiki"), ("ask", "none"), ("kb2-shuffled", "ask"),
+         ("max", "full"), ("max", "none"), ("max", "ask"), ("full", "none"), ("full", "ask"))
 MAIN_METRIC = "patch_f1"
 SEARCH = "search only"      # the shared candidate list in its own order, no LLM
 _PR_SUFFIX = re.compile(r"\s*\(#\d+\)\s*$")
@@ -127,6 +131,17 @@ def kb2_verdict(pairs) -> str:
     return "KB v2: no effect shown on patches, the 95% interval of kb2 minus ask includes 0."
 
 
+def max_verdict(pairs) -> str:
+    if "max vs full" not in pairs:
+        return ""
+    a = pairs["max vs full"][MAIN_METRIC]["ci95"]
+    if a[0] > 0:
+        return "The whole KB helps: better patches than with the same whole files and no KB."
+    if a[1] < 0:
+        return "The whole KB hurts: patches are worse than with the same whole files and no KB."
+    return "The whole KB: no effect shown on patches, the 95% interval of max minus full includes 0."
+
+
 # Measured on the live runs of 2026-12-25 and 27 (793 Haiku calls): what a dry run cannot know.
 TOKENS_PER_EST = 1.28     # real input tokens per token of the gateway's 4-characters estimate
 OUTPUT_PER_CALL = 510     # output tokens per request, thinking included
@@ -148,6 +163,8 @@ def estimate_cost(llm, patch_est_chars, ask_est=(0, 0)) -> dict | None:
     est = {"patch_retry": llm.usage["est_input_patch_retry"], "lesson": llm.usage["est_input_lesson"], "localize": llm.usage["est_input_localize"], "ask": llm.usage["est_input_ask"],
            "patch": est_tokens(patch_est_chars) + llm.usage["est_input_patch"], "code asked for": est_tokens(ask_est[1])}
     usd = {k: (est[k] * TOKENS_PER_EST * price[0] + calls[k] * OUTPUT_PER_CALL * price[1]) / 1e6 for k in calls}
+    if llm.est_conversations_usd:
+        calls["conversations"], usd["conversations"] = llm.calls["dry_run_full"], llm.est_conversations_usd
     return {"calls": calls, "usd": {k: round(v, 4) for k, v in usd.items()}, "total_usd": round(sum(usd.values()), 4)}
 
 
@@ -176,7 +193,7 @@ def summarize(rows, arms):
             "candidates_hold_a_right_file": round(statistics.mean(r["in_shortlist"] for r in rows), 3) if rows else None,
             "right_file_offered": {a: round(statistics.mean(r["offered"][a] for r in rows), 3) for a in arms} if rows else {},
             "retries": {a: dict(c) for a in arms if (c := Counter(p["retry"] for r in rows if (p := r.get("preds", {}).get(a)) and p.get("retry")))},
-            "files_verdict": files_verdict(pairs), "lessons_verdict": lessons_verdict(pairs), "kb2_verdict": kb2_verdict(pairs),
+            "files_verdict": files_verdict(pairs), "lessons_verdict": lessons_verdict(pairs), "kb2_verdict": kb2_verdict(pairs), "max_verdict": max_verdict(pairs),
             "verdict": verdict(pairs, len(full))}
 
 
@@ -201,7 +218,7 @@ def compare_knowledge(db_path, repo, start, end, arms=KNOWLEDGE, kinds=("issue",
         else:
             picked.append((t, snap))
     picked.reverse()
-    lessons = any(a.startswith("lessons") for a in arms)
+    lessons = any(a.startswith("lessons") or a == "max" for a in arms)
     rows, usage = [], {a: Counter() for a in arms + (("writer",) if lessons else ())}
     host = SandboxHost(db_path, repo, "claude_insight", options={"measure_naive": False, **(options or {})}, llm=llm,
                        system={"title": title, "detail_days": detail_days, "write_disk": False, "lessons": lessons}, runtime=runtime,
@@ -234,11 +251,11 @@ def compare_knowledge(db_path, repo, start, end, arms=KNOWLEDGE, kinds=("issue",
                    "added": {a: p["info"]["added"] for a, p in preds.items() if p["info"]["added"]},
                    "suggested_by": next((p["info"]["suggested_by"] for p in preds.values() if "suggested_by" in p["info"]), None),
                    # an arm with half-written lessons would look like lessons that do not help
-                   "answered": {a: bool(p["info"]["answered"]) and not (a.startswith("lessons") and p["info"].get("lessons_missing"))
+                   "answered": {a: bool(p["info"]["answered"]) and not ((a.startswith("lessons") or a == "max") and p["info"].get("lessons_missing"))
                                 for a, p in preds.items()},
                    "scores": {SEARCH: arm_score({"files": shortlist}, t, real), **{a: arm_score(p, t, real) for a, p in preds.items()}},
                    "preds": {a: {"files": p["files"][:5], "why": p.get("why", ""), "patch": p.get("patch"),
-                                 "retry": p["info"].get("retry"), "asked": p["info"].get("asked"), "sections": p["info"]["sections"], "knowledge_chars": p["info"]["knowledge_chars"]}
+                                 "retry": p["info"].get("retry"), "asked": p["info"].get("asked"), "turns": p["info"].get("turns"), "sections": p["info"]["sections"], "knowledge_chars": p["info"]["knowledge_chars"]}
                              for a, p in preds.items()}}
             rows.append(row)
             if on_task:
@@ -315,5 +332,5 @@ def render(res) -> str:
                        + ", ".join(f"{k} {e['calls'][k]} for ${e['usd'][k]:.2f}" for k in e["calls"] if e["calls"][k]) + "); saved answers are free")
     if llm.get("mode") == "dry-run" and not llm.get("errors") and s["tasks_answered_by_all"] < s["tasks"]:   # the missing tasks are not a random sample
         return "\n".join(out + ["", "  No verdict: a dry run leaves out every task that still needs an answer from Claude."])
-    first = [f"  {s['verdict']}"] if {"wiki", "shuffled"} <= set(run["arms"]) or not (s["lessons_verdict"] or s["kb2_verdict"]) else []
-    return "\n".join(out + [""] + first + [f"  {s[v]}" for v in ("files_verdict", "lessons_verdict", "kb2_verdict") if s[v]])
+    first = [f"  {s['verdict']}"] if {"wiki", "shuffled"} <= set(run["arms"]) or not (s["lessons_verdict"] or s["kb2_verdict"] or s["max_verdict"]) else []
+    return "\n".join(out + [""] + first + [f"  {s[v]}" for v in ("files_verdict", "lessons_verdict", "kb2_verdict", "max_verdict") if s[v]])
