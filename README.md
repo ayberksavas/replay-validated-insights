@@ -19,6 +19,7 @@ Spec of inputs, outputs and ground-truth rules: `PROJECT.pdf`. Original notes: `
 - `docs/ROADMAP.md`: prioritized next steps.
 - `docs/INSIGHT_PLAN.md`: design and task list for the insight system.
 - `docs/DEMO.md`: demo script.
+- `docs/BULGULAR_VE_DEMO.md`, `docs/GELECEK_PLANI.md` (Turkish): findings, demo commands and cost; what to try next.
 - `docs/CULPRIT.md`: finding the commit that caused a reported bug, the use where the knowledge base clearly helps.
 - `docs/BUG_FINDING.md`: the learned bug predictor `kb_bugs`, its benchmark and results.
 - `docs/FUNCTION_RISK.md`: why ranking commits measures size, and the function-level bug test.

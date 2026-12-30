@@ -1,0 +1,20 @@
+list: done, $0.524, {'input_tokens': 5068885, 'output_tokens': 34009, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0, 'n_response_cache_hits': 7, 'n_api_calls': 131} []
+git: done, $0.078, {'input_tokens': 1700, 'output_tokens': 92941, 'cache_creation_input_tokens': 203346, 'cache_read_input_tokens': 556479, 'n_response_cache_hits': 19, 'n_api_calls': 425} []
+git20: done, $0.160, {'input_tokens': 1446363, 'output_tokens': 30808, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0, 'n_response_cache_hits': 7, 'n_api_calls': 131} []
+kb20: done, $0.204, {'input_tokens': 1886611, 'output_tokens': 30338, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 0, 'n_response_cache_hits': 7, 'n_api_calls': 131} []
+kb+git: done, $0.078, {'input_tokens': 1316, 'output_tokens': 82484, 'cache_creation_input_tokens': 248617, 'cache_read_input_tokens': 580099, 'n_response_cache_hits': 22, 'n_api_calls': 329} []
+
+138 real reports, median 1304 commits each, claude-haiku-5-5, effort low
+  list                       first  34%  top5  55%  $3.80 per 1,000 reports, 1.0 requests each
+  git                        first  46%  top5  60%  $0.56 per 1,000 reports, 3.2 requests each
+  git20                      first  38%  top5  55%  $1.16 per 1,000 reports, 1.0 requests each
+  kb20                       first  49%  top5  61%  $1.48 per 1,000 reports, 1.0 requests each
+  kb+git                     first  43%  top5  62%  $0.57 per 1,000 reports, 2.5 requests each
+  (git search, no LLM)       first  16%  top5  42%
+  (knowledge base, no LLM)   first  38%  top5  54%
+  top5 kb20 - git20: +5.8% [-2.2%, +14.5%]  +21/-13  p=0.229
+  top5 kb20 - list: +5.8% [-3.6%, +15.2%]  +26/-18  p=0.291
+  top5 kb20 - git: +0.7% [-8.0%, +9.4%]  +20/-19  p=1.000
+  top5 kb+git - git: +1.4% [-7.2%, +10.1%]  +19/-17  p=0.868
+  top5 kb20 - (knowledge base, no LLM): +7.2% [+0.7%, +14.5%]  +17/-7  p=0.064
+total $1.044

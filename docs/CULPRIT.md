@@ -44,7 +44,7 @@ random other commits. (Learning against look-alikes taught it to distrust matchi
 - Only bugs whose culprit the developers named, in reports that a fix closed. Bugs with an unclear origin may be harder.
 - 12 of 150 reports are left out: the named commit is newer than the report or more than a year older.
 - GitHub gives the latest text of a report; an edit after the diagnosis could help every method.
-- The baselines are fixed searches. A person, or Claude with git, may do better; that comparison has not been made.
+- The baselines in the table above are fixed searches. Claude with git does better, see below.
 - The checks with git facts and without parts of the knowledge base were done after the result was known.
 - `find` uses weights learned on all five projects, so on their old reports it looks better than the table.
 
@@ -53,5 +53,23 @@ Reports are in `data/<slug>/culprit_reports.json` (not in git: they are other pe
 
     python -m timemachine.culprit test data/django__django data/gentoo__portage data/mesonbuild__meson data/yt-dlp__yt-dlp data/qutebrowser__qutebrowser
 
+## With Claude (Haiku 5.5, 2026-12-30)
+`python -m timemachine.culprit_llm`, the same 138 reports, plan written first (`runs/api_2026_12/PLAN.txt`):
+
+| | first guess | top 5 | per 1,000 reports |
+| --- | --- | --- | --- |
+| plain LLM: every commit subject of the year in one prompt | 34% | 55% | $4.00 |
+| Claude searches git itself | 46% | 60% | $0.59 |
+| 20 best of the git search, ordered by Claude | 38% | 55% | $1.22 |
+| 20 best of the knowledge base, ordered by Claude | **49%** | 61% | $1.56 |
+| knowledge base list, and Claude searches git too | 43% | **62%** | $0.60 |
+| knowledge base alone, no LLM | 38% | 54% | $0 |
+
+- Main comparison, knowledge base list against git list: +5.8 points in the top 5 [-2.2, +14.5], p = 0.23. **Not shown.** On the first guess it
+  is ahead (p = 0.01), which was not the measure chosen beforehand.
+- **Claude searching git itself is as good** (+0.7 points for the knowledge base list) and cheaper. What the knowledge base offers is
+  nearly the same quality without any LLM.
+- More thinking (medium effort) did not help. Haiku may remember some of these public bugs.
+
 ## Next
-Give Claude this shortlist and compare it with a Claude that may search git itself. Try more projects, meson first: why no gain there?
+Give Claude the knowledge base as a search tool, and collect more reports: 138 cannot settle a difference of 5 points. `docs/GELECEK_PLANI.md` (Turkish).

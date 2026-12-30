@@ -8,6 +8,8 @@
    come from blame (`docs/BUG_FINDING.md`). Counts of past changes and fixes add little.
 3. **Which commit caused this bug?** The knowledge base puts the right commit in the top 5 for 54% of 138 real bug reports, against
    28% and 42% for two git searches; each project was held out (`docs/CULPRIT.md`). The first use where the knowledge base clearly helps.
+   With Claude Haiku on top it reaches 61%, but a Haiku that searches git itself reaches 60%.
+4. **Token savings, measured:** our packets read commits 6.3x cheaper than one full diff per request, without a measurable loss (`docs/BUG_FINDING.md`).
 
 ## Done
 - Timestamped SQLite store (commits, per-file changes, issues/PRs, issue events, comments).
