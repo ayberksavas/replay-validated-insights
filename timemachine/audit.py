@@ -63,8 +63,14 @@ class AuditLog:
         self._seq += 1
         system = request.get("system") or ""
         key = str(hash(system))
-        row = {"seq": self._seq, "t": t, "tag": request.get("tag"), "user": request.get("user") or "",
-               "system_id": key}
+        turns = request.get("turns") or []
+        # a conversation is sent again with every turn: log only what is new in it, so that nothing is stored twice
+        row = {"seq": self._seq, "t": t, "tag": request.get("tag"), "system_id": key,
+               "user": turns[-1]["user"] if turns else request.get("user") or "", **({"turn": len(turns)} if turns else {})}
+        prefix = request.get("prefix") or ""
+        if prefix and (t, hash(prefix)) not in self._systems:
+            self._systems.add((t, hash(prefix)))
+            row["prefix"] = prefix
         if key not in self._systems:       # the system prompt is static: store it once
             self._systems.add(key)
             row["system"] = system
@@ -77,6 +83,12 @@ class AuditLog:
                 f.close()
             except OSError:
                 pass
+
+
+def whole_prompt(request) -> str:
+    """Everything the model would read, for the leak check: a conversation counts with all its turns."""
+    turns = request.get("turns") or []
+    return "\n".join([request.get("system") or "", request.get("prefix") or "", request.get("user") or "", *(t["user"] for t in turns)])
 
 
 def _jsonl(path):
@@ -147,7 +159,7 @@ def scan(audit_dir: str, db_path: str, canaries=()) -> dict:
         t = r["t"]
         if t is None:
             continue
-        for label, text in (("user", r["user"]), ("system", r.get("system") or "")):
+        for label, text in (("user", r["user"]), ("system", r.get("system") or ""), ("prefix", r.get("prefix") or "")):
             if not text:
                 continue
             where = {"seq": r["seq"], "t": t, "tag": r["tag"], "in": label}

@@ -22,6 +22,8 @@ tm kbcompare gabrieldemarmiesse/python-on-whales --from 2020-08-01 --to 2026-12-
 | `ask` | no KB, but Claude may ask once for code it was not shown |
 | `kb2` | KB v2: the real code of similar past changes, and who uses the code; may ask as well, and then also gets past changes to what it asked for |
 | `kb2-shuffled` | placebo: unrelated past changes in the same form and about as long; may ask as well |
+| `full` | no savings, no KB: whole source files, and Claude may ask for any file, definition or search as often as it wants |
+| `max` | the same as `full`, plus everything the KB has, and it may also ask for history, commits, issues and wiki pages |
 
 ## How it works
 - A task is an issue that a real commit closed (`docs/NEXT_CHANGE.md`), replayed one second before that commit.
@@ -264,6 +266,56 @@ $0.66 (748 calls), 0 errors, 0 leaks, every issue answered in every version. Fil
 - On click the KB made Claude pick the wrong file first more often (4 issues worse, 1 better, against `ask`): the past changes in the
   file-picking request do not help.
 - Many pairs are compared here, so an interval that barely excludes 0 is weak evidence.
+
+## Everything at once, without saving tokens (`full` and `max`, 2026-12-30)
+```
+tm kbcompare pallets/click --from 2014-01-01 --to 2026-12-01 --arms none,ask,full,max --llm dry-run
+```
+What is the best score this setup can reach with Haiku? `timemachine/fullcontext.py`:
+- **Whole files, never cut**, closest to the task first, up to 200,000 characters (`--code-chars`). The rest is listed with the names it
+  defines, and Claude can ask for it. No separate file-picking step.
+- **Any number of requests** (at most 30 turns, against endless loops). Claude keeps its own reasoning between turns.
+- It hears when an edit does not apply or a file no longer parses, up to 5 times. It never hears anything about the real fix or its tests.
+- `max` adds, in one prompt: similar past changes with code, lessons, wiki, index facts, files that similar work changed, dated notes.
+- Both get exactly the same files and rules, so **`max` minus `full` is the effect of the KB**. There is no placebo for `max`; a gain over
+  `full` could still come from more text of any kind.
+
+**Price of long prompts.** Haiku 5.5 costs 5x for a request over 100,000 tokens, text from the prompt cache included. The gateway did not
+know this; it does now, also for `--max-cost`. No earlier run had such long prompts. This is why the first prompt stays below that line.
+
+**Checks without paid calls**: all 110 issues with a stand-in that asks for a search, a definition, history, an issue, wiki pages and files:
+1,320 conversation requests, 0 leaks, 0 refused. First prompt about 67,000-70,000 tokens in `full` and 81,000-83,000 in `max`; 4% of
+the requests passed 100,000. Estimated live cost: click $2.63 by the dry run ($2.16 with the stand-in), python-on-whales $3.41 ($2.88). Both
+assume long answers and 5 to 6 turns each. With a cap of $2 per project a run may therefore stop before the last issues; answers are
+saved, so it can be continued. 
+
+### Live result: click, 49 issues, Haiku 5.5
+$0.84 ($0.09 of it for a first check of 3 issues), 0 errors, 0 leaks, every issue answered in every version. python-on-whales has not been run.
+Files: `runs/kbcompare/click_max.*`, `click_max_tested.json`.
+
+| | none | ask | full | max |
+|---|---|---|---|---|
+| solved by the real tests (34) | 5 | 9 | **11** | 10 |
+| patch_f1 (49) | 0.173 | 0.221 | **0.277** | 0.256 |
+| right file first (hit@1) | 0.816 | 0.816 | 0.939 | 0.939 |
+
+| patch_f1 | difference | 95% interval |
+|---|---|---|
+| full minus none | +0.104 | [+0.050, +0.168] |
+| full minus ask | +0.056 | [+0.007, +0.111] |
+| max minus full | -0.021 | [-0.065, +0.014] |
+
+- **Whole files are the best setup so far.** `full` solves 6 issues that `none` does not and loses none (sign test p = 0.03); against `ask`
+  it gains 2 and loses none, which is too few to be sure.
+- **The whole KB adds nothing to it**: `max` solves the same issues as `full` except #2516, which it loses.
+- hit@1 is not a fair comparison here: `full` and `max` are scored on the files they really changed, the others on the files they planned to change.
+- Unlimited requests were hardly used: 38 of 49 conversations in `full` and 42 in `max` ended after one answer. Most issues had what they needed.
+
+**Why 23 judged issues still fail in `full`** (one reading of the patches against the real tests):
+- 3 patches pass every test of the real fix but break one other test (#420, #1394, #3105).
+- Several look like reasonable fixes under another name or design than the test demands: `get_invalid_choice_fail_message` instead of
+  `get_invalid_choice_message` (#2621), `hide` instead of `hidden` (#2609), a limit in seconds instead of steps (#676). No context
+  available at T can reveal such a name, so the test score has a ceiling well below 34 on click.
 
 ## Limits
 - Line overlap punishes a correct fix that is written differently; the test score does not, but only 51 of the 110 issues have it.

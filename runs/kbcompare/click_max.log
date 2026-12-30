@@ -1,0 +1,139 @@
+audit: 0 HIGH, 0 warnings, 3553 host requests, 658 prompts (0 refused by LeakGuard) -> /private/var/folders/hh/9wvv0nj16gvchcc8pz47smqm0000gn/T/tm_sandbox_claude_insight_ssnqctkd.audit
+
+== KNOWLEDGE COMPARISON ==  pallets/click  2014-01-01 -> 2026-12-01 | arms: none,ask,full,max | Claude: claude-haiku-5-5, live
+[1] 2014-04-27  issue #38: optparse optimizations break gettext
+     none: HIT f1 0.40  ask: HIT f1 1.00  full: HIT f1 0.67  max: HIT f1 1.00
+[2] 2014-05-02  issue #53: Help doesn't show up if help is a longer string?
+     none: HIT f1 0.07  ask: HIT f1 0.07  full: HIT f1 0.07  max: HIT f1 0.07
+[3] 2014-05-06  issue #42: Feature: override defaults from a config file
+     none: HIT f1 0.22  ask: HIT f1 0.20  full: HIT f1 0.54  max: HIT f1 0.41
+[4] 2014-05-11  issue #77: File arguments documentation is confusing
+     none: miss f1 0.00  ask: miss f1 0.29  full: HIT f1 0.29  max: HIT f1 0.29
+[5] 2014-05-21  issue #87: Multiple options passed via environment variables are split by charact
+     none: HIT f1 0.14  ask: HIT f1 0.20  full: HIT f1 0.00  max: HIT f1 0.00
+[6] 2014-05-29  issue #103: Write argument errors to stderr
+     none: miss f1 0.00  ask: miss f1 0.00  full: HIT f1 0.67  max: HIT f1 0.36
+[7] 2014-05-30  issue #107: _tempfilepager typo
+     none: HIT f1 1.00  ask: HIT f1 1.00  full: HIT f1 1.00  max: HIT f1 1.00
+[8] 2014-06-04  issue #120: add option for displaying full help when missing required args
+     none: miss f1 0.00  ask: miss f1 0.00  full: HIT f1 0.00  max: HIT f1 0.00
+[9] 2014-06-26  issue #165: Issues with dots '.' in the method documentation
+     none: HIT f1 0.75  ask: HIT f1 0.75  full: HIT f1 0.75  max: HIT f1 0.75
+[10] 2014-08-11  issue #186: Can't pad progress bars labels from the left
+     none: HIT f1 0.67  ask: HIT f1 0.67  full: HIT f1 0.67  max: HIT f1 0.67
+[11] 2014-09-09  issue #216: HelpFormatter width unnecessarily(?) constrained to 78 characters
+     none: HIT f1 0.28  ask: HIT f1 0.14  full: HIT f1 0.46  max: HIT f1 0.48
+[12] 2015-03-31  issue #222: unexpected behaviour with options and argument with nargs=-1
+     none: miss f1 0.00  ask: miss f1 0.00  full: HIT f1 0.00  max: HIT f1 0.00
+[13] 2015-03-31  issue #239: Different types for multi value options
+     none: HIT f1 0.28  ask: HIT f1 0.25  full: HIT f1 0.18  max: HIT f1 0.23
+[14] 2015-06-10  issue #357: Opening a File for reading with atomic=True truncates file
+     none: miss f1 0.00  ask: miss f1 0.00  full: miss f1 0.00  max: miss f1 0.00
+[15] 2015-08-08  issue #403: Crash when PAGER=""
+     none: HIT f1 0.00  ask: HIT f1 0.00  full: HIT f1 0.00  max: HIT f1 0.00
+[16] 2015-09-15  issue #418: ProgressBar should flush only when necessary
+     none: HIT f1 0.03  ask: HIT f1 0.00  full: HIT f1 0.12  max: HIT f1 0.06
+[17] 2015-09-15  issue #415: Chain doesn't work with nested groups
+     none: HIT f1 0.07  ask: HIT f1 0.00  full: HIT f1 0.06  max: HIT f1 0.06
+[18] 2015-09-15  issue #412: Context is closed *after* it is poped
+     none: HIT f1 0.80  ask: HIT f1 0.80  full: HIT f1 0.80  max: HIT f1 0.80
+[19] 2015-09-16  issue #420: Make it easier to only specify off flag
+     none: HIT f1 0.00  ask: HIT f1 0.00  full: HIT f1 0.59  max: HIT f1 0.00
+[20] 2015-11-06  issue #444: Mapping of '-' to stdout fails when resolve_path=True
+     none: HIT f1 0.04  ask: HIT f1 0.04  full: HIT f1 0.04  max: HIT f1 0.04
+[21] 2015-11-24  issue #463: defaults for arguments with nargs>1 not picked up
+     none: miss f1 0.00  ask: miss f1 0.00  full: HIT f1 0.01  max: HIT f1 0.01
+[22] 2015-11-25  issue #464: UnboundLocalError: local variable 'clear_width' referenced before assi
+     none: HIT f1 0.00  ask: HIT f1 0.00  full: HIT f1 0.00  max: HIT f1 0.00
+[23] 2016-03-23  issue #471: Bash completion for MultiCommands returns subcommands twice until it s
+     none: HIT f1 0.16  ask: HIT f1 0.16  full: HIT f1 0.16  max: HIT f1 0.16
+[24] 2016-05-07  issue #577: CHANGES missing version 6.6
+     none: miss f1 0.00  ask: miss f1 0.00  full: miss f1 0.00  max: miss f1 0.00
+[25] 2018-03-31  issue #776: File('x') should default to stdout not stdin
+     none: miss f1 0.00  ask: miss f1 0.50  full: HIT f1 0.50  max: HIT f1 0.50
+[26] 2020-11-01  issue #676: Avoid rendering on highly frequent updates in progressbar
+     none: HIT f1 0.00  ask: HIT f1 0.00  full: HIT f1 0.00  max: HIT f1 0.00
+[27] 2021-01-14  issue #1752: Use of deprecated & insecure tempfile.mktemp()
+     none: miss f1 0.33  ask: miss f1 0.33  full: HIT f1 0.29  max: HIT f1 0.40
+[28] 2021-03-05  issue #1749: Traceback when CLI option has bad default could be more helpful
+     none: HIT f1 0.11  ask: HIT f1 0.11  full: HIT f1 0.71  max: HIT f1 0.71
+[29] 2024-11-02  issue #2356: `show_choices=False` seems to have no effect
+     none: HIT f1 0.00  ask: HIT f1 0.00  full: HIT f1 0.00  max: HIT f1 0.00
+[30] 2024-11-02  issue #2516: Split extra help item computing with help record rendering
+     none: HIT f1 0.03  ask: HIT f1 0.62  full: HIT f1 0.37  max: HIT f1 0.39
+[31] 2024-11-03  issue #2522: `CliRunner`: restrict `mix_stderr` influence to `<output>`; keep `<std
+     none: HIT f1 0.11  ask: HIT f1 0.29  full: HIT f1 0.41  max: HIT f1 0.44
+[32] 2024-11-03  issue #2695: show envvar in error hint
+     none: HIT f1 0.13  ask: HIT f1 0.00  full: HIT f1 0.50  max: HIT f1 0.50
+[33] 2024-11-03  issue #2609: `progressbar(hide=True)` option for hiding the progress bar
+     none: HIT f1 0.06  ask: HIT f1 0.10  full: HIT f1 0.10  max: HIT f1 0.05
+[34] 2024-11-03  issue #2396: Issue UserWarning when overriding Parameter name
+     none: HIT f1 0.00  ask: HIT f1 0.00  full: miss f1 0.00  max: miss f1 0.00
+[35] 2024-11-03  issue #2746: `flag_value` is not taken into account with `envvar`
+     none: HIT f1 0.00  ask: HIT f1 0.00  full: HIT f1 0.00  max: HIT f1 0.00
+[36] 2024-11-03  issue #2621: Allow customizing fail message for invalid choice in `click.types.Choi
+     none: HIT f1 0.76  ask: HIT f1 0.61  full: HIT f1 0.63  max: HIT f1 0.82
+[37] 2024-11-03  issue #1394: Command w/o args displaying usage should return non-zero
+     none: HIT f1 0.14  ask: HIT f1 0.14  full: HIT f1 0.14  max: HIT f1 0.12
+[38] 2024-11-03  issue #2644: Click doesn't close file options during shell completion
+     none: HIT f1 0.00  ask: HIT f1 0.00  full: HIT f1 0.00  max: HIT f1 0.00
+[39] 2024-11-09  issue #2674: echo_via_pager with generators leaves terminal in broken state
+     none: HIT f1 0.00  ask: HIT f1 0.76  full: HIT f1 0.73  max: HIT f1 0.17
+[40] 2024-11-29  issue #2263: Mark parameter as deprecated
+     none: HIT f1 0.06  ask: HIT f1 0.06  full: HIT f1 0.25  max: HIT f1 0.17
+[41] 2024-12-19  issue #2817: Set the `catch_exceptions` value for the whole runner
+     none: HIT f1 0.63  ask: HIT f1 0.63  full: HIT f1 0.55  max: HIT f1 0.55
+[42] 2025-01-12  issue #605: Python Enum support for click.Choice
+     none: HIT f1 0.02  ask: HIT f1 0.03  full: HIT f1 0.06  max: HIT f1 0.05
+[43] 2025-07-21  issue #2703: zsh completion still misbehaving in the presence of `:`
+     none: HIT f1 0.09  ask: HIT f1 0.09  full: HIT f1 0.08  max: HIT f1 0.08
+[44] 2025-08-09  issue #2995: Incorrect handling of quoted & escaped parameters for Fish completions
+     none: HIT f1 0.00  ask: HIT f1 0.00  full: HIT f1 0.00  max: HIT f1 0.00
+[45] 2026-04-29  issue #2968: backspace and line-wrapping acting strange on Linux
+     none: HIT f1 0.50  ask: HIT f1 0.26  full: HIT f1 0.30  max: HIT f1 0.35
+[46] 2026-04-29  issue #3043: Multi-line help text is not handled correctly in fish
+     none: HIT f1 0.00  ask: HIT f1 0.07  full: HIT f1 0.15  max: HIT f1 0.13
+[47] 2026-04-29  issue #3107: Suggest `Did you mean` for misspelled commands
+     none: HIT f1 0.03  ask: HIT f1 0.03  full: HIT f1 0.03  max: HIT f1 0.03
+[48] 2026-05-08  issue #3105: `FuncParamType` should use `ValueError` for `self.fail(message)`
+     none: HIT f1 0.55  ask: HIT f1 0.55  full: HIT f1 0.55  max: HIT f1 0.55
+[49] 2026-05-23  issue #3043: Multi-line help text is not handled correctly in fish
+     none: HIT f1 0.00  ask: HIT f1 0.07  full: HIT f1 0.16  max: HIT f1 0.16
+
+== KNOWLEDGE COMPARISON ==  49 tasks run, 49 answered in every arm (49 mined, skipped 0), 1312.9 s
+the 8 candidate files hold a right one in 96% of the tasks (no arm can do better on hit@1)
+
+                         search only              none               ask              full               max
+  hit@1                        0.571             0.816             0.816             0.939             0.939
+  hit@3                        0.776             0.939             0.939             0.980             0.980
+  recall@5                     0.683             0.756             0.756             0.748             0.748
+  mrr                          0.709             0.875             0.875             0.956             0.956
+  patch_f1                         -             0.173             0.221             0.277             0.256
+  patched                          -             0.898             0.980             0.980             0.980
+
+  per-task difference (95% interval; tasks better / worse / same)
+  ask vs none                  hit@1     +0.000  [+0.000, +0.000]  0 / 0 / 49
+  ask vs none                  patch_f1  +0.049  [+0.002, +0.107]  12 / 11 / 26
+  max vs full                  hit@1     +0.000  [+0.000, +0.000]  0 / 0 / 49
+  max vs full                  patch_f1  -0.021  [-0.065, +0.014]  10 / 10 / 29
+  max vs none                  hit@1     +0.122  [+0.020, +0.225]  7 / 1 / 41
+  max vs none                  patch_f1  +0.084  [+0.040, +0.135]  19 / 9 / 21
+  max vs ask                   hit@1     +0.122  [+0.020, +0.225]  7 / 1 / 41
+  max vs ask                   patch_f1  +0.035  [-0.012, +0.084]  17 / 9 / 23
+  full vs none                 hit@1     +0.122  [+0.020, +0.225]  7 / 1 / 41
+  full vs none                 patch_f1  +0.104  [+0.050, +0.168]  19 / 9 / 21
+  full vs ask                  hit@1     +0.122  [+0.020, +0.225]  7 / 1 / 41
+  full vs ask                  patch_f1  +0.056  [+0.007, +0.111]  17 / 9 / 23
+
+  none              knowledge ~0 tokens per task, 0 API calls, $0.000
+  ask               knowledge ~0 tokens per task, 0 API calls, $0.000
+  full              knowledge ~0 tokens per task, 56 API calls, $0.464
+  max               knowledge ~10,731 tokens per task, 56 API calls, $0.291
+  ask asked for code in 19 of 49 tasks: 29 things, 28 found
+  full asked for code in 10 of 49 tasks: 17 things, 16 found
+  max asked for code in 6 of 49 tasks: 9 things, 8 found
+  lesson agent: 324 fixes read, 231 lessons kept, 80 taught nothing, 13 rejected for invented names, 0 unreadable, 0 still missing; 0 API calls, $0.000
+  leak audit: 0 HIGH, 0 warnings over 658 prompts
+
+  The whole KB: no effect shown on patches, the 95% interval of max minus full includes 0.
+json: runs/kbcompare/click_max.json

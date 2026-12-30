@@ -41,7 +41,7 @@ def signatures(lines) -> list:
     return [l.rstrip() for l in lines if re.match(r"\s*(?:async\s+def|def|class|func|function|fn)\s+\w", l)]
 
 
-def find(code, name="", path="", prefer=()) -> dict | None:
+def find(code, name="", path="", prefer=(), max_lines=MAX_LINES) -> dict | None:
     """-> {"file", "name", "text"} or None. name: `f`, `C` or `C.f`; path: where to look (any file when it is empty)."""
     parts = [p for p in re.findall(r"\w+", name or "") if p]
     if path and not code.exists(path):
@@ -52,7 +52,7 @@ def find(code, name="", path="", prefer=()) -> dict | None:
         if not path:
             return None
         lines = code.read(path).splitlines()
-        body = lines if len(lines) <= MAX_LINES * 2 else signatures(lines) or lines[:MAX_LINES]
+        body = lines if len(lines) <= max_lines * 2 else signatures(lines) or lines[:max_lines]
         return {"file": path, "name": "", "text": "\n".join(body)}
     # the file that was named, then the files already in play, then the rest of the source, then the tests
     order = dict.fromkeys(([path] if path else []) + [p for p in prefer if code.exists(p)] + code.files()
@@ -70,8 +70,8 @@ def find(code, name="", path="", prefer=()) -> dict | None:
         lines, shown = text.splitlines(), []
         for a, b in found[-2:]:         # of several (overloads), the last ones hold the code
             body = lines[a:b]
-            if len(body) > MAX_LINES:
-                body = body[:MAX_LINES // 2] + ["..."] + signatures(body[MAX_LINES // 2:])[:60]
+            if len(body) > max_lines:
+                body = body[:max_lines // 2] + ["..."] + signatures(body[max_lines // 2:])[:60]
             shown.append("\n".join(body))
         return {"file": p, "name": parts[-1], "text": "\n...\n".join(shown)}
     return None
